@@ -2,7 +2,10 @@
 """Erzeugt alle Icon- und Logo-Dateien von PIHKX aus einer SVG-Vorlage.
 
 Aufruf (im Projektordner):
-    python3 tools/erzeuge_icons.py [a|b|c]      # Standard: a
+    python3 tools/erzeuge_icons.py [a|b|c]      # Standard: c (Tacho)
+
+Gibt es zur Variante eine Datei pihkx-<v>-klein.svg (ohne Schriftzug), wird sie
+für kleine Größen (bis 48 px), die Installer-Bilder und die Wortmarke benutzt.
 
 Benötigt: Python 3, Pillow, Playwright mit Chromium/Chrome (rendert die SVG).
 Erzeugt:
@@ -63,6 +66,9 @@ async def main(variante: str):
     vorlage = os.path.join(WURZEL, "resources", "logo", f"pihkx-{variante}.svg")
     svg = open(vorlage, encoding="utf-8").read()
     svg_rand = randlos(svg)
+    klein_pfad = os.path.join(WURZEL, "resources", "logo", f"pihkx-{variante}-klein.svg")
+    svg_k = open(klein_pfad, encoding="utf-8").read() if os.path.exists(klein_pfad) else svg
+    svg_k_rand = randlos(svg_k)
     res = os.path.join(WURZEL, "resources")
     win = os.path.join(WURZEL, "windows")
     bilder = os.path.join(WURZEL, "docs", "bilder")
@@ -77,15 +83,19 @@ async def main(variante: str):
         # macOS: icns aus 1024er Rendering
         mac1024 = os.path.join(tmp, "mac1024.png")
         await rendere(seite, seite_svg(svg, 1024), 1024, 1024, mac1024)
-        Image.open(mac1024).save(os.path.join(res, "pihkx.icns"),
-                                 sizes=[(16, 16), (32, 32), (64, 64), (128, 128), (256, 256), (512, 512), (1024, 1024)])
+        kleine = []
+        for g in (16, 32, 64):
+            pfad = os.path.join(tmp, f"mac{g}.png")
+            await rendere(seite, seite_svg(svg_k if g <= 32 else svg, g), g, g, pfad)
+            kleine.append(Image.open(pfad).convert("RGBA"))
+        Image.open(mac1024).save(os.path.join(res, "pihkx.icns"), append_images=kleine)
 
         # Windows: ico aus randlosen Renderings je Größe (schärfer als Herunterskalieren)
         groessen = [16, 24, 32, 48, 64, 128, 256]
         bilder_ico = []
         for g in groessen:
             pfad = os.path.join(tmp, f"win{g}.png")
-            await rendere(seite, seite_svg(svg_rand, g), g, g, pfad)
+            await rendere(seite, seite_svg(svg_k_rand if g <= 48 else svg_rand, g), g, g, pfad)
             bilder_ico.append(Image.open(pfad).convert("RGBA"))
         bilder_ico[-1].save(os.path.join(res, "pihkx.ico"), sizes=[(g, g) for g in groessen],
                             append_images=bilder_ico[:-1])
@@ -96,13 +106,13 @@ async def main(variante: str):
             b, h = 164 * faktor, 314 * faktor
             icon = 112 * faktor
             html = (f'<html><body style="margin:0;width:{b}px;height:{h}px;'
-                    f'background:linear-gradient(#1f3fbf,#081638);font-family:Inter,DejaVu Sans,sans-serif;'
+                    f'background:linear-gradient(#ffffff,#e3e9f5);font-family:Inter,DejaVu Sans,sans-serif;'
                     f'display:flex;flex-direction:column;align-items:center">'
                     f'<div style="margin-top:{54*faktor}px;width:{icon}px;height:{icon}px">'
-                    + svg_rand.replace("<svg ", f'<svg width="{icon}" height="{icon}" ', 1)
-                    + f'</div><div style="color:#fff;font-weight:800;font-size:{30*faktor}px;'
+                    + svg_k_rand.replace("<svg ", f'<svg width="{icon}" height="{icon}" ', 1)
+                    + f'</div><div style="color:#0f2560;font-weight:800;font-size:{30*faktor}px;'
                     f'letter-spacing:{2*faktor}px;margin-top:{18*faktor}px">PIHKX</div>'
-                    f'<div style="color:#c9d3f2;font-size:{11*faktor}px;margin-top:{4*faktor}px;text-align:center;'
+                    f'<div style="color:#4a5568;font-size:{11*faktor}px;margin-top:{4*faktor}px;text-align:center;'
                     f'line-height:1.3">IHK-Abschlussprüfung<br>Fachinformatiker/-in</div></body></html>')
             pfad = os.path.join(tmp, f"gross{name}.png")
             await rendere(seite, html, b, h, pfad)
@@ -111,7 +121,7 @@ async def main(variante: str):
             k = 55 * faktor
             pfad = os.path.join(tmp, f"klein{name}.png")
             html = (f'<html><body style="margin:0;background:#fff;width:{k}px;height:{k}px">'
-                    + svg.replace("<svg ", f'<svg width="{k}" height="{k}" ', 1) + "</body></html>")
+                    + svg_k.replace("<svg ", f'<svg width="{k}" height="{k}" ', 1) + "</body></html>")
             await rendere(seite, html, k, k, pfad)
             Image.open(pfad).convert("RGB").save(os.path.join(win, f"wizard-klein-{name}.bmp"))
 
@@ -120,9 +130,9 @@ async def main(variante: str):
         await rendere(seite, seite_svg(svg, 512), 512, 512, os.path.join(bilder, "pihkx-logo.pdf"), pdf=True)
         wort = ('<html><body style="margin:0;background:transparent;font-family:Inter,DejaVu Sans,sans-serif">'
                 '<div style="display:flex;align-items:center;gap:36px;width:1400px;height:420px;padding:0 20px;box-sizing:border-box">'
-                + svg.replace("<svg ", '<svg width="400" height="400" ', 1)
+                + svg_k.replace("<svg ", '<svg width="400" height="400" ', 1)
                 + '<div><div style="font-size:170px;font-weight:800;color:#0a1f78;letter-spacing:6px;line-height:1">'
-                  'PIHK<span style="color:#38a85a">X</span></div>'
+                  'PIHK<span style="color:#2f9e55">X</span></div>'
                   '<div style="font-size:40px;color:#4a5568;margin-top:14px">Hilfsprogramm für die IHK-Abschlussprüfung'
                   '<br>Fachinformatiker/-in</div></div></div></body></html>')
         await rendere(seite, wort, 1400, 420, os.path.join(bilder, "pihkx-wortmarke.png"))
@@ -133,7 +143,7 @@ async def main(variante: str):
 
 
 if __name__ == "__main__":
-    variante = sys.argv[1] if len(sys.argv) > 1 else "a"
+    variante = sys.argv[1] if len(sys.argv) > 1 else "c"
     if variante not in ("a", "b", "c"):
         sys.exit("Variante a, b oder c angeben")
     asyncio.run(main(variante))
