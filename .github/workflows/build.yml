@@ -74,7 +74,11 @@ jobs:
         run: |
           $dist = "dist\PIHKX-${{ steps.ver.outputs.version }}"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
-          Copy-Item build\src\app\PIHKX.exe $dist\
+          # Ort der EXE haengt von CMAKE_RUNTIME_OUTPUT_DIRECTORY ab (qt_standard_project_setup)
+          $exe = Get-ChildItem -Path build -Recurse -Filter PIHKX.exe | Select-Object -First 1
+          if (-not $exe) { throw "PIHKX.exe nicht im Build-Ordner gefunden" }
+          Write-Host "EXE: $($exe.FullName)"
+          Copy-Item $exe.FullName $dist\
           windeployqt --release --no-compiler-runtime --dir $dist "$dist\PIHKX.exe"
           # MSVC-Laufzeit-DLLs direkt beilegen (kein separates vc_redist noetig)
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -116,7 +120,9 @@ jobs:
       - name: Paketieren (macOS)
         if: runner.os == 'macOS'
         run: |
-          cd build/src/app
+          APP=$(find build -maxdepth 4 -type d -name PIHKX.app | head -1)
+          [ -n "$APP" ] || { echo "PIHKX.app nicht gefunden"; exit 1; }
+          cd "$(dirname "$APP")"
           macdeployqt PIHKX.app
           # Ad-hoc-Signatur (ohne Apple-Entwicklerkonto), noetig auf Apple Silicon
           codesign --force --deep --sign - PIHKX.app
