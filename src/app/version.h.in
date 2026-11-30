@@ -1,0 +1,7 @@
+#pragma once
+
+#define PIHKX_APP_NAME "PIHKX"
+#define PIHKX_APP_VERSION "@PROJECT_VERSION@"
+#define PIHKX_ORGANIZATION "zenmeister"
+#define PIHKX_DOMAIN "zenmeister.de"
+#define PIHKX_AUTHOR "Frank Zimmermann"
