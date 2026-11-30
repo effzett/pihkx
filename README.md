@@ -16,10 +16,11 @@ Zweck: in der Prüfung schnell und präzise sehen,
 | Ordner | Inhalt |
 |---|---|
 | `src/core/` | Rechenkern in reinem C++17 (ohne Qt): Notenschlüssel, Regelwerke, Bewertung, Simulation |
-| `src/app/` | Qt-6-Oberfläche (zurzeit eine vorläufige Prüfansicht) |
+| `src/daten/` | Prüferliste und Prüflingsdatei (JSON, Qt Core), Prüfung der Ausschussbesetzung |
+| `src/app/` | Qt-6-Oberfläche (zurzeit eine vorläufige Prüfansicht und der Dialog „Prüfer und Ausschüsse“) |
 | `tests/` | Einzeltests und Vergleichstest gegen die Rechenlogik von PIHK 3.6.0 (`tests/legacy/`) |
 | `windows/`, `macos/` | Windows-Installer (Inno Setup), macOS-Installationsskript |
-| `docs/` | Befunde aus PIHK 3, Planung |
+| `docs/` | Befunde aus PIHK 3, Dateiformate |
 
 ## Regeln
 

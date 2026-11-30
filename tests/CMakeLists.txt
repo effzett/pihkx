@@ -11,3 +11,9 @@ target_include_directories(test_vergleich_pihk3 PRIVATE ${CMAKE_CURRENT_SOURCE_D
 target_link_libraries(test_vergleich_pihk3 PRIVATE pihkx_core)
 add_test(NAME vergleich_pihk3 COMMAND test_vergleich_pihk3)
 set_tests_properties(vergleich_pihk3 PROPERTIES TIMEOUT 1800)
+
+if(TARGET pihkx_daten)
+    add_executable(test_daten test_daten.cpp)
+    target_link_libraries(test_daten PRIVATE pihkx_daten)
+    add_test(NAME daten COMMAND test_daten)
+endif()

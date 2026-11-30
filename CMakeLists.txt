@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(PIHKX_BUILD_APP "Qt-Anwendung bauen" ON)
+option(PIHKX_BUILD_APP "Qt-Anwendung bauen (benötigt Qt 6)" ON)
 option(PIHKX_BUILD_TESTS "Tests bauen" ON)
 
 if(MSVC)
@@ -30,6 +30,24 @@ add_library(pihkx_core STATIC
     src/core/rechner.cpp
 )
 target_include_directories(pihkx_core PUBLIC src/core)
+
+# ---------------------------------------------------------------------------
+# Daten (Prüferliste, Prüflingsdatei) – benötigt Qt Core
+if(PIHKX_BUILD_APP)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets)
+    qt_standard_project_setup()
+
+    add_library(pihkx_daten STATIC
+        src/daten/jsondatei.h
+        src/daten/jsondatei.cpp
+        src/daten/pruefer.h
+        src/daten/pruefer.cpp
+        src/daten/pruefling.h
+        src/daten/pruefling.cpp
+    )
+    target_include_directories(pihkx_daten PUBLIC src/daten)
+    target_link_libraries(pihkx_daten PUBLIC pihkx_core Qt6::Core)
+endif()
 
 # ---------------------------------------------------------------------------
 if(PIHKX_BUILD_TESTS)

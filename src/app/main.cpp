@@ -2,6 +2,9 @@
 #include "version.h"
 
 #include <QApplication>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QTranslator>
 
 int main(int argc, char *argv[])
 {
@@ -11,6 +14,13 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(PIHKX_DOMAIN);
     QCoreApplication::setApplicationName(PIHKX_APP_NAME);
     QCoreApplication::setApplicationVersion(PIHKX_APP_VERSION);
+
+    // deutsche Texte für Qt-Standarddialoge und -knöpfe
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+    QTranslator qtDe;
+    if (qtDe.load(QStringLiteral(":/i18n/qtbase_de.qm"))
+        || qtDe.load(QStringLiteral("qtbase_de"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        app.installTranslator(&qtDe);
 
     Hauptfenster w;
     w.show();
