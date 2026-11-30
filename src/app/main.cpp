@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(PIHKX_ORGANIZATION);
     QCoreApplication::setOrganizationDomain(PIHKX_DOMAIN);
     QCoreApplication::setApplicationName(PIHKX_APP_NAME);
-    QCoreApplication::setApplicationVersion(PIHKX_APP_VERSION);
+    QCoreApplication::setApplicationVersion(PIHKX_APP_VERSION_ANZEIGE);
 #ifndef Q_OS_MACOS
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/symbole/pihkx-256.png")));
 #endif

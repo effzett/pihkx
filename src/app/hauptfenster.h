@@ -48,7 +48,8 @@ private:
     void fuelleAusschussAuswahl(const QString &auswahlId);
     void ausschussGewechselt();
     void fuellePrueferTabelle();
-    void prueferTabelleGeaendert(QTableWidgetItem *item);
+    void aktualisiereBesetzung();
+    void prueferHaekchenGeaendert(int zeile, int spalte, const QString &id, bool an);
 
     // Prüflingsdatei
     void neu();

@@ -42,11 +42,16 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             VERSION="$GITHUB_REF_NAME"
+            BUILD=""
           else
             VERSION=$(perl -ne 'print $1 if /set\(PIHKX_VERSION\s+"([^"]+)"/' CMakeLists.txt)
           fi
-          echo "Version: $VERSION"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            BUILD="dev.${GITHUB_RUN_NUMBER}+${GITHUB_SHA::7}"
+          fi
+          echo "Version: $VERSION  Build: ${BUILD:-(Release)}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
 
       - name: Qt installieren
         uses: jurplel/install-qt-action@v4
@@ -64,7 +69,7 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSDIR=%%i"
           echo Visual Studio: %VSDIR%
           call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DPIHKX_VERSION=${{ steps.ver.outputs.version }} || exit /b 1
+          cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DPIHKX_VERSION=${{ steps.ver.outputs.version }} "-DPIHKX_BUILD=${{ steps.ver.outputs.build }}" || exit /b 1
           cmake --build build || exit /b 1
           ctest --test-dir build --output-on-failure || exit /b 1
 
@@ -113,7 +118,7 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
-            -DPIHKX_VERSION=${{ steps.ver.outputs.version }}
+            -DPIHKX_VERSION=${{ steps.ver.outputs.version }} "-DPIHKX_BUILD=${{ steps.ver.outputs.build }}"
           cmake --build build -j"$(sysctl -n hw.ncpu)"
           ctest --test-dir build --output-on-failure
 
