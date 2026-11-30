@@ -40,7 +40,7 @@ private:
     void zeigeAusschuss();
     void ausschussGeaendert();
     void fuelleMitglieder();
-    void mitgliedUmgeschaltet(QListWidgetItem *item);
+    void mitgliedUmgeschaltet(const QString &id, bool an);
     void verschiebeMitglied(int richtung);
     void neuerAusschuss();
     void loescheAusschuss();
