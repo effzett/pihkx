@@ -49,7 +49,8 @@ struct Regelwerk {
 
     static const std::vector<Regelwerk> &alle();
     static const Regelwerk *finde(const std::string &id);
-    static const Regelwerk &standard();  // FIAE
+    static const char *const StandardId;   // Voreinstellung: "FISI-2020"
+    static const Regelwerk &standard();     // Systemintegration
 };
 
 } // namespace pihkx

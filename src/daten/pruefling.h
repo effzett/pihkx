@@ -26,7 +26,7 @@ struct PrueferEintrag {
 struct Pruefling {
     static constexpr int FormatVersion = 1;
 
-    QString regelwerk = QStringLiteral("FIAE-2020");
+    QString regelwerk = QString::fromLatin1(Regelwerk::StandardId);
     QString name;
     QString nummer;
     QDate datum;

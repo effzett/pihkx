@@ -28,6 +28,7 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   MEP-Simulation als Vorschau, bevor ein Bereich gewählt ist.
 - Neues Programmsymbol (Tacho mit Notengrenzen), Windows-Installer mit eigener AppId,
   macOS-Installationsskript, Handbuch (LaTeX).
+- Voreingestellte Fachrichtung: Systemintegration.
 - Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
 
 ### Geändert gegenüber PIHK 3.6.0

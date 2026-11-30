@@ -278,7 +278,7 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     // ---------------- Einstellungen, Prüferliste ----------------
     QSettings st;
     m_lade = true;
-    const int idx = m_regelwerk->findData(st.value("regelwerk", "FIAE-2020"));
+    const int idx = m_regelwerk->findData(st.value("regelwerk", QString::fromLatin1(Regelwerk::StandardId)));
     m_regelwerk->setCurrentIndex(idx >= 0 ? idx : 0);
     m_lade = false;
     restoreGeometry(st.value("fenster/geometrie").toByteArray());
