@@ -1,0 +1,17 @@
+# Build-Verzeichnisse
+/build*/
+/dist/
+CMakeLists.txt.user*
+CMakeUserPresets.json
+*.autosave
+
+# Qt Creator / IDEs
+.qtc_clangd/
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
