@@ -111,6 +111,7 @@ static void testUngenuegendDurchMepBehebbar()
 
 static void testRegelwerke()
 {
+    CHECK(Regelwerk::standard().id == "FISI-2020");
     CHECK_EQ(static_cast<int>(Regelwerk::alle().size()), 4);
     for (const auto &rw : Regelwerk::alle()) {
         int summe = 0;
