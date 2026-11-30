@@ -19,8 +19,10 @@ Zweck: in der Prüfung schnell und präzise sehen,
 | `src/daten/` | Prüferliste und Prüflingsdatei (JSON, Qt Core), Prüfung der Ausschussbesetzung |
 | `src/app/` | Qt-6-Oberfläche (zurzeit eine vorläufige Prüfansicht und der Dialog „Prüfer und Ausschüsse“) |
 | `tests/` | Einzeltests und Vergleichstest gegen die Rechenlogik von PIHK 3.6.0 (`tests/legacy/`) |
-| `windows/`, `macos/` | Windows-Installer (Inno Setup), macOS-Installationsskript |
-| `docs/` | Befunde aus PIHK 3, Dateiformate |
+| `windows/`, `macos/` | Windows-Installer (Inno Setup, mit Bildern), macOS-Installationsskript |
+| `resources/` | App-Symbole (`pihkx.icns`, `pihkx.ico`, `pihkx-256.png`); Vorlagen in `resources/logo/` (Varianten a, b, c) |
+| `tools/` | `erzeuge_icons.py`: erzeugt alle Symbole und Logo-Bilder aus einer Vorlage |
+| `docs/` | Befunde aus PIHK 3, Dateiformate, `bilder/` für die Doku (PNG + PDF für LaTeX) |
 
 ## Regeln
 
