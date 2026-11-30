@@ -37,6 +37,17 @@ if(PIHKX_BUILD_APP)
     find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets)
     qt_standard_project_setup()
 
+    # Qt 6.8 (FindWrapOpenGL) linkt auf macOS fest "-framework AGL"; das
+    # macOS-26-SDK hat AGL nicht mehr -> "ld: framework 'AGL' not found".
+    # PIHKX nutzt kein OpenGL, AGL wird daher aus dem Ziel entfernt.
+    if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+        get_target_property(_pihkx_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+        if(_pihkx_gl_libs)
+            list(FILTER _pihkx_gl_libs EXCLUDE REGEX "AGL")
+            set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_pihkx_gl_libs}")
+        endif()
+    endif()
+
     add_library(pihkx_daten STATIC
         src/daten/jsondatei.h
         src/daten/jsondatei.cpp
