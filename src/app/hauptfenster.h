@@ -63,6 +63,12 @@ private:
     void setzeGeaendert(bool geaendert);
     void aktualisiereTitel();
 
+    // Ausgabeblatt und Hilfe
+    void ausgabeblatt(bool niederschrift);
+    void zeigeHandbuch();
+    void zeigeRegularien();
+    void ueberPihkx();
+
     pihkx::Rechner m_rechner;
     pihkx::PrueferListe m_liste;
     QString m_listePfad;

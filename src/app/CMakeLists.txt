@@ -23,6 +23,16 @@ target_link_libraries(PIHKX PRIVATE pihkx_core pihkx_daten Qt6::Widgets)
 # Fenstersymbol (Windows/Linux; macOS nimmt das Bundle-Icon)
 qt_add_resources(PIHKX "symbole" PREFIX "/symbole" BASE "${CMAKE_SOURCE_DIR}/resources" FILES "${CMAKE_SOURCE_DIR}/resources/pihkx-256.png")
 
+# Regularien (Text der FIAusbV) und Handbuch (PDF, falls schon gebaut) einbetten
+qt_add_resources(PIHKX "regularien" PREFIX "/regularien" BASE "${CMAKE_SOURCE_DIR}/resources/regularien"
+    FILES "${CMAKE_SOURCE_DIR}/resources/regularien/fiausbv.html")
+if(EXISTS "${CMAKE_SOURCE_DIR}/docs/handbuch/pihkx.pdf")
+    qt_add_resources(PIHKX "handbuch" PREFIX "/handbuch" BASE "${CMAKE_SOURCE_DIR}/docs/handbuch"
+        FILES "${CMAKE_SOURCE_DIR}/docs/handbuch/pihkx.pdf")
+else()
+    message(STATUS "docs/handbuch/pihkx.pdf fehlt - Handbuch wird nicht eingebettet")
+endif()
+
 # Qt-eigene deutsche Texte (Knöpfe wie "Abbrechen") einbetten, falls vorhanden
 find_file(PIHKX_QTBASE_DE qtbase_de.qm
     PATHS "${QT6_INSTALL_PREFIX}/translations" "${QT6_INSTALL_PREFIX}/share/qt6/translations"

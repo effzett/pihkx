@@ -30,6 +30,11 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   macOS-Installationsskript, Handbuch (LaTeX).
 - Voreingestellte Fachrichtung: Systemintegration.
 - Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
+- Ausgabeblatt als PDF in zwei Varianten: im Stil der IHK-Niederschrift (Rechenweg Zeile für
+  Zeile, Ankreuzfeld, Unterschriften) und als Übersicht (Bereiche, Bestehensregeln, Rechenweg
+  mit ungerundeten Zwischenwerten, MEP-Grenzen, Ausschuss).
+- Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
+  Inhaltsverzeichnis), Über PIHKX.
 - Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und
   Rechenweg stimmen mit dem Formular der IHK überein.
 - Testbuilds zeigen eine Build-Kennung in Titel und Prüflingsdatei
@@ -46,5 +51,5 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   Ankreuzfeldern (vorher im macOS-Dunkelmodus nicht sichtbar, Anhaken im Dialog ohne Wirkung).
 
 ### Noch nicht übernommen aus PIHK
-- Timer für die Präsentation, Bericht (PDF über einen Ordner), Ausgabeblatt,
-  einstellbares Dateinamensmuster.
+- Timer für die Präsentation, Bericht (PDF über einen Ordner), einstellbares
+  Dateinamensmuster.
