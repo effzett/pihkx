@@ -125,11 +125,26 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist/dmg"
           cp -R PIHKX.app "$GITHUB_WORKSPACE/dist/dmg/"
           cd "$GITHUB_WORKSPACE/dist"
-          hdiutil create -volname "PIHKX ${{ steps.ver.outputs.version }}" \
-            -srcfolder dmg -ov -format UDZO \
-            "PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+          VOL="PIHKX ${{ steps.ver.outputs.version }}"
+          DMG="PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+          hdiutil create -volname "$VOL" -srcfolder dmg -ov -format UDRW roh.dmg
+          # Volume-Symbol setzen (best effort: ohne SetFile bleibt das Standardsymbol)
+          MNT=$(mktemp -d)
+          if hdiutil attach roh.dmg -nobrowse -noverify -mountpoint "$MNT"; then
+            cp "$GITHUB_WORKSPACE/resources/pihkx.icns" "$MNT/.VolumeIcon.icns"
+            SETFILE=$(xcrun --find SetFile 2>/dev/null || true)
+            if [ -n "$SETFILE" ]; then
+              "$SETFILE" -c icnC "$MNT/.VolumeIcon.icns" || true
+              "$SETFILE" -a C "$MNT" || true
+            else
+              echo "SetFile nicht gefunden - DMG ohne eigenes Symbol"
+            fi
+            hdiutil detach "$MNT"
+          fi
+          hdiutil convert roh.dmg -format UDZO -ov -o "$DMG"
+          rm -f roh.dmg
           # Kopie mit festem Namen fuer install-macos.sh (releases/latest/download/...)
-          cp "PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg" PIHKX-macos-arm64.dmg
+          cp "$DMG" PIHKX-macos-arm64.dmg
 
       - name: Artefakt hochladen
         uses: actions/upload-artifact@v7

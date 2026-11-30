@@ -20,6 +20,9 @@ qt_add_executable(PIHKX ${PIHKX_APP_SOURCES})
 target_include_directories(PIHKX PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(PIHKX PRIVATE pihkx_core pihkx_daten Qt6::Widgets)
 
+# Fenstersymbol (Windows/Linux; macOS nimmt das Bundle-Icon)
+qt_add_resources(PIHKX "symbole" PREFIX "/symbole" BASE "${CMAKE_SOURCE_DIR}/resources" FILES "${CMAKE_SOURCE_DIR}/resources/pihkx-256.png")
+
 # Qt-eigene deutsche Texte (Knöpfe wie "Abbrechen") einbetten, falls vorhanden
 find_file(PIHKX_QTBASE_DE qtbase_de.qm
     PATHS "${QT6_INSTALL_PREFIX}/translations" "${QT6_INSTALL_PREFIX}/share/qt6/translations"

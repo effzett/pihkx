@@ -2,6 +2,7 @@
 #include "version.h"
 
 #include <QApplication>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
@@ -14,6 +15,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(PIHKX_DOMAIN);
     QCoreApplication::setApplicationName(PIHKX_APP_NAME);
     QCoreApplication::setApplicationVersion(PIHKX_APP_VERSION);
+#ifndef Q_OS_MACOS
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/symbole/pihkx-256.png")));
+#endif
 
     // deutsche Texte für Qt-Standarddialoge und -knöpfe
     QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
