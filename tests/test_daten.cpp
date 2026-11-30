@@ -1,0 +1,193 @@
+// Tests für Prüferliste, Prüflingsdatei und Besetzungsprüfung
+#include "mini_test.h"
+#include "pruefer.h"
+#include "pruefling.h"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QJsonDocument>
+#include <QTemporaryDir>
+
+using namespace pihkx;
+
+static void schreibe(const QString &pfad, const QByteArray &inhalt)
+{
+    QFile f(pfad);
+    f.open(QIODevice::WriteOnly);
+    f.write(inhalt);
+}
+
+static void testPrueferListe(const QString &dir)
+{
+    PrueferListe l;
+    Pruefer &a = l.neuerPruefer(QString::fromUtf8("Zoë Müller / IT\\Leitung \"Chefin\""));
+    a.gruppe = Gruppe::Arbeitgeber;
+    a.telefonFirma = "0511 123";
+    a.telefonPrivat = "0170 999";
+    const QString idA = a.id;
+    const QString idB = l.neuerPruefer("Anton Berg").id;   // bewusst nach Zoë: Reihenfolge muss bleiben
+    const QString idC = l.neuerPruefer("Carla Diaz").id;
+    Ausschuss &aus = l.neuerAusschuss("FIAE 2", "FIAE-2020");
+    aus.mitglieder = {idC, idA, idB};
+    l.neuerAusschuss("FISI 1", "FISI-2020").mitglieder = {idB};
+
+    const QString pfad = dir + "/unter/ordner/pruefer.json";
+    QString fehler;
+    CHECK(l.speichern(pfad, &fehler));
+
+    PrueferListe g;
+    CHECK(g.laden(pfad, &fehler));
+    CHECK_EQ(g.pruefer.size(), 3);
+    CHECK(g.pruefer[0].name == QString::fromUtf8("Zoë Müller / IT\\Leitung \"Chefin\""));
+    CHECK(g.pruefer[1].name == "Anton Berg");
+    CHECK(g.pruefer[0].gruppe == Gruppe::Arbeitgeber);
+    CHECK(g.pruefer[0].telefonPrivat == "0170 999");
+    CHECK_EQ(g.ausschuesse.size(), 2);
+    CHECK((g.ausschuesse[0].mitglieder == QStringList{idC, idA, idB}));
+    CHECK_EQ(g.ausschuesseFuer("FIAE-2020").size(), 1);
+    CHECK_EQ(g.ausschuesseMitPruefer(idB).size(), 2);
+
+    g.entfernePruefer(idB);
+    CHECK_EQ(g.pruefer.size(), 2);
+    CHECK((g.ausschuesse[0].mitglieder == QStringList{idC, idA}));
+    CHECK(g.ausschuesse[1].mitglieder.isEmpty());
+
+    // fehlende Datei: kein Fehler, leere Liste
+    PrueferListe leer;
+    CHECK(leer.laden(dir + "/gibtsnicht.json", &fehler));
+    CHECK(leer.pruefer.isEmpty());
+
+    // kaputte Datei: Fehler mit Meldung
+    schreibe(dir + "/kaputt.json", "{ \"format\": ");
+    fehler.clear();
+    CHECK(!leer.laden(dir + "/kaputt.json", &fehler));
+    CHECK(!fehler.isEmpty());
+
+    // fremdes Format
+    schreibe(dir + "/fremd.json", "{\"format\":\"etwas\"}");
+    CHECK(!leer.laden(dir + "/fremd.json", &fehler));
+}
+
+static Pruefling beispiel()
+{
+    Pruefling p;
+    p.regelwerk = "FISI-2020";
+    p.name = QString::fromUtf8("Jörg Groß");
+    p.nummer = "123456789";
+    p.datum = QDate(2026, 11, 24);
+    p.punkte.teil1 = 50; p.punkte.doku = 55; p.punkte.praesentation = 55;
+    p.punkte.schrift1 = 45; p.punkte.schrift2 = 40; p.punkte.wiso = 55;
+    p.punkte.mep = Mep::Schrift1; p.punkte.mepPunkte = 59;
+    p.ausschussId = "a1";
+    p.ausschussName = "FISI 1";
+    p.pruefer = {{"p1", "Anna", true, false, true}, {"p2", "Bernd", false, true, true},
+                 {"p3", "Carla", false, false, true}, {"p4", "Dieter", false, false, false}};
+    p.pruefungszeitSekunden = 900;
+    return p;
+}
+
+static void testPruefling(const QString &dir)
+{
+    const Pruefling p = beispiel();
+    const QString pfad = dir + "/" + p.dateinamenVorschlag();
+    CHECK(p.dateinamenVorschlag() == QString::fromUtf8("Jörg_Groß_20261124_123456789.json"));
+    QString fehler;
+    CHECK(p.speichern(pfad, "0.1.0", &fehler));
+
+    Pruefling g;
+    CHECK(Pruefling::laden(pfad, g, &fehler));
+    CHECK(g.regelwerk == "FISI-2020");
+    CHECK(g.name == p.name);
+    CHECK(g.datum == QDate(2026, 11, 24));
+    CHECK_EQ(g.punkte.schrift2, 40);
+    CHECK(g.punkte.mep == Mep::Schrift1);
+    CHECK_EQ(g.punkte.mepPunkte, 59);
+    CHECK_EQ(g.pruefer.size(), 3);   // Dieter war nicht beteiligt
+    CHECK(g.pruefer[0].k1 && g.pruefer[0].anwesend && !g.pruefer[0].k2);
+    CHECK_EQ(g.pruefungszeitSekunden, 900);
+
+    // Ergebnisse werden nicht gespeichert
+    QFile f(pfad);
+    f.open(QIODevice::ReadOnly);
+    const QByteArray roh = f.readAll();
+    CHECK(!roh.contains("gesamt"));
+    CHECK(roh.contains("\"datum\": \"2026-11-24\""));
+
+    // Fehlerfälle
+    QJsonObject o = p.toJson("0.1.0");
+    QJsonObject pk = o["punkte"].toObject();
+    pk["teil1"] = 101;
+    o["punkte"] = pk;
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    o = p.toJson("0.1.0");
+    pk = o["punkte"].toObject();
+    pk["teil1"] = "50";
+    o["punkte"] = pk;
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    o = p.toJson("0.1.0");
+    o["regelwerk"] = "XYZ";
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    o = p.toJson("0.1.0");
+    o["datum"] = "24.11.2026";
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    o = p.toJson("0.1.0");
+    o["version"] = 99;
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    o = p.toJson("0.1.0");
+    o["mep"] = QJsonObject{{"bereich", "teil1"}, {"punkte", 10}};
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    fehler.clear();
+    CHECK(!Pruefling::laden(dir + "/fehlt.json", g, &fehler));
+    CHECK(!fehler.isEmpty());
+
+    // ohne MEP
+    Pruefling ohne = beispiel();
+    ohne.punkte.mep = Mep::Keine;
+    CHECK(Pruefling::fromJson(ohne.toJson("0.1.0"), g, &fehler));
+    CHECK(g.punkte.mep == Mep::Keine);
+}
+
+static void testBesetzung()
+{
+    QList<PrueferEintrag> ok = {{"1", "A", true, false, true}, {"2", "B", false, true, true}, {"3", "C", false, false, true}};
+    CHECK(pruefeBesetzung(ok).inOrdnung());
+
+    QList<PrueferEintrag> l = ok;
+    l[2].anwesend = false;
+    CHECK(!pruefeBesetzung(l).fehler.isEmpty());   // < 3 anwesend
+
+    l = ok;
+    l[2].k1 = true;
+    CHECK(!pruefeBesetzung(l).fehler.isEmpty());   // 2 Erstkorrektoren
+
+    l = ok;
+    l[0].k2 = true;
+    l[1].k2 = false;
+    CHECK(!pruefeBesetzung(l).fehler.isEmpty());   // A ist K1 und K2
+
+    l = ok;
+    l.append({"4", "D", false, false, true});
+    l[0].anwesend = false;
+    const auto b = pruefeBesetzung(l);
+    CHECK(b.fehler.isEmpty());
+    CHECK_EQ(b.hinweise.size(), 1);               // Korrektor nicht anwesend
+
+    CHECK(!pruefeBesetzung({}).fehler.isEmpty());
+}
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    QTemporaryDir tmp;
+    CHECK(tmp.isValid());
+    testPrueferListe(tmp.path());
+    testPruefling(tmp.path());
+    testBesetzung();
+    TEST_ENDE();
+}

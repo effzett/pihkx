@@ -1,12 +1,11 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
-qt_standard_project_setup()
-
 configure_file(version.h.in ${CMAKE_CURRENT_BINARY_DIR}/version.h @ONLY)
 
 set(PIHKX_APP_SOURCES
     main.cpp
     hauptfenster.h
     hauptfenster.cpp
+    prueferdialog.h
+    prueferdialog.cpp
 )
 
 if(APPLE)
@@ -19,7 +18,20 @@ endif()
 
 qt_add_executable(PIHKX ${PIHKX_APP_SOURCES})
 target_include_directories(PIHKX PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries(PIHKX PRIVATE pihkx_core Qt6::Widgets)
+target_link_libraries(PIHKX PRIVATE pihkx_core pihkx_daten Qt6::Widgets)
+
+# Qt-eigene deutsche Texte (Knöpfe wie "Abbrechen") einbetten, falls vorhanden
+find_file(PIHKX_QTBASE_DE qtbase_de.qm
+    PATHS "${QT6_INSTALL_PREFIX}/translations" "${QT6_INSTALL_PREFIX}/share/qt6/translations"
+          /usr/share/qt6/translations
+    NO_DEFAULT_PATH NO_CACHE)
+if(PIHKX_QTBASE_DE)
+    message(STATUS "Qt-Uebersetzung: ${PIHKX_QTBASE_DE}")
+    get_filename_component(PIHKX_QTBASE_DE_DIR "${PIHKX_QTBASE_DE}" DIRECTORY)
+    qt_add_resources(PIHKX "uebersetzung" PREFIX "/i18n" BASE "${PIHKX_QTBASE_DE_DIR}" FILES "${PIHKX_QTBASE_DE}")
+else()
+    message(STATUS "Qt-Uebersetzung qtbase_de.qm nicht gefunden - Standardknoepfe bleiben englisch")
+endif()
 
 if(APPLE)
     # Qt 6.8 + macOS-26-SDK: __yield ist ohne <arm_acle.h> nicht deklariert
