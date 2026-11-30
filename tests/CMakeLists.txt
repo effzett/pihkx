@@ -17,3 +17,8 @@ if(TARGET pihkx_daten)
     target_link_libraries(test_daten PRIVATE pihkx_daten)
     add_test(NAME daten COMMAND test_daten)
 endif()
+
+# Versionsnummer in CMakeLists.txt, Handbuch und CHANGELOG.md gleich?
+add_test(NAME versionen
+         COMMAND ${CMAKE_COMMAND} -DVERSION=${PROJECT_VERSION} -DQUELLE=${PROJECT_SOURCE_DIR}
+                 -P ${PROJECT_SOURCE_DIR}/cmake/pruefe_versionen.cmake)
