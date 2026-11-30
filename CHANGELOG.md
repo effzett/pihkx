@@ -1,0 +1,43 @@
+# Änderungshistorie PIHKX
+
+Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
+[Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`).
+
+**Versionsnummer an drei Stellen gleich halten** (ein Test in `ctest` prüft das):
+`PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
+Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
+
+## [0.1.0] – unveröffentlicht
+
+Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu aufgebaut.
+
+### Neu
+- Rechenkern in reinem C++17: Notenschlüssel, Regelwerke aller vier Fachrichtungen
+  Fachinformatiker/-in nach FIAusbV 2020, Bewertung, Bestehensregeln, Zulässigkeit der
+  mündlichen Ergänzungsprüfung (MEP), Simulation Präsentation + Fachgespräch und MEP.
+- Vergleichstest gegen die Rechenlogik von PIHK 3.6.0: keine Abweichung in 116 Mio. Fällen
+  (Standardlauf in `ctest`: 2,8 Mio. Fälle).
+- Prüferliste als eigene Datei: Prüfer mit fester ID, optional Gruppe (Arbeitgeber,
+  Arbeitnehmer, Lehrkraft), Telefon Firma/privat, E-Mail, Bemerkung; Ausschüsse je
+  Fachrichtung, ein Prüfer in mehreren Ausschüssen möglich; Dialog „Prüfer und Ausschüsse“.
+- Prüflingsdatei (JSON, Formatversion 1) mit Prüfling, Datum, Punkten, MEP, Ausschuss und
+  Rollen (Erst-/Zweitkorrektur, anwesend); Ergebnisse werden nicht gespeichert, sondern
+  immer neu berechnet.
+- Prüfung der Ausschussbesetzung mit Hinweis, wenn ein Korrektor nicht anwesend ist.
+- Vorläufige Prüfansicht mit Simulationen; Klick auf eine Simulationszeile übernimmt den Wert;
+  MEP-Simulation als Vorschau, bevor ein Bereich gewählt ist.
+- Neues Programmsymbol (Tacho mit Notengrenzen), Windows-Installer mit eigener AppId,
+  macOS-Installationsskript, Handbuch (LaTeX).
+- Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
+
+### Geändert gegenüber PIHK 3.6.0
+- Simulationen zeigen immer eine Zeile für 0 Punkte.
+- Prüferliste wird sofort gespeichert (mit Sicherungskopie) statt beim Beenden nach Rückfrage;
+  „Abbrechen“ im Dialog verwirft Änderungen.
+- Prüflingsdateien: neues Format (ISO-Datum, Zahlen statt Text); kaputte oder ungültige
+  Dateien werden mit Meldung abgelehnt; fehlt der Ausschuss in der Prüferliste, werden Prüfer
+  und Rollen aus der Datei angezeigt.
+
+### Noch nicht übernommen aus PIHK
+- Timer für die Präsentation, Bericht (PDF über einen Ordner), Ausgabeblatt,
+  einstellbares Dateinamensmuster.
