@@ -3,6 +3,7 @@
 #include "version.h"
 
 #include <QAction>
+#include <QCheckBox>
 #include <QCloseEvent>
 #include <QDateEdit>
 #include <QDir>
@@ -272,7 +273,6 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
         ausschussGewechselt();
         setzeGeaendert(true);
     });
-    connect(m_prueferTabelle, &QTableWidget::itemChanged, this, &Hauptfenster::prueferTabelleGeaendert);
     connect(verwalten, &QPushButton::clicked, this, &Hauptfenster::prueferVerwalten);
 
     // ---------------- Einstellungen, Prüferliste ----------------
@@ -608,7 +608,7 @@ void Hauptfenster::ausschussGewechselt()
 
 void Hauptfenster::fuellePrueferTabelle()
 {
-    const QSignalBlocker sperre(m_prueferTabelle);
+    m_prueferTabelle->clearContents();
     m_prueferTabelle->setRowCount(static_cast<int>(m_eintraege.size()));
     for (int r = 0; r < m_eintraege.size(); ++r) {
         const PrueferEintrag &e = m_eintraege[r];
@@ -617,14 +617,29 @@ void Hauptfenster::fuellePrueferTabelle()
         if (!m_liste.findePruefer(e.id))
             name->setToolTip(tr("Nicht (mehr) in der Prüferliste"));
         m_prueferTabelle->setItem(r, 0, name);
+        // Echte QCheckBox-Widgets statt ankreuzbarer Tabelleneinträge: Letztere
+        // zeichnet der macOS-Stil im Dunkelmodus praktisch unsichtbar.
         const bool werte[3] = {e.k1, e.k2, e.anwesend};
         for (int c = 0; c < 3; ++c) {
-            auto *it = new QTableWidgetItem;
-            it->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
-            it->setCheckState(werte[c] ? Qt::Checked : Qt::Unchecked);
-            m_prueferTabelle->setItem(r, c + 1, it);
+            auto *zelle = new QWidget;
+            auto *lay = new QHBoxLayout(zelle);
+            lay->setContentsMargins(0, 0, 0, 0);
+            lay->setAlignment(Qt::AlignCenter);
+            auto *box = new QCheckBox(zelle);
+            box->setChecked(werte[c]);
+            lay->addWidget(box);
+            const QString id = e.id;
+            connect(box, &QCheckBox::toggled, this, [this, r, c, id](bool an) {
+                prueferHaekchenGeaendert(r, c, id, an);
+            });
+            m_prueferTabelle->setCellWidget(r, c + 1, zelle);
         }
     }
+    aktualisiereBesetzung();
+}
+
+void Hauptfenster::aktualisiereBesetzung()
+{
     const BesetzungsBefund b = pruefeBesetzung(m_eintraege);
     QStringList zeilen;
     for (const QString &f : b.fehler)
@@ -636,19 +651,18 @@ void Hauptfenster::fuellePrueferTabelle()
     m_besetzung->setText(zeilen.join(QStringLiteral("<br>")));
 }
 
-void Hauptfenster::prueferTabelleGeaendert(QTableWidgetItem *item)
+void Hauptfenster::prueferHaekchenGeaendert(int zeile, int spalte, const QString &id, bool an)
 {
-    if (!item || item->column() == 0 || item->row() >= m_eintraege.size())
+    if (zeile < 0 || zeile >= m_eintraege.size() || m_eintraege[zeile].id != id)
         return;
-    PrueferEintrag &e = m_eintraege[item->row()];
-    const bool an = item->checkState() == Qt::Checked;
-    switch (item->column()) {
-    case 1: e.k1 = an; break;
-    case 2: e.k2 = an; break;
-    case 3: e.anwesend = an; break;
+    PrueferEintrag &e = m_eintraege[zeile];
+    switch (spalte) {
+    case 0: e.k1 = an; break;
+    case 1: e.k2 = an; break;
+    case 2: e.anwesend = an; break;
     }
     setzeGeaendert(true);
-    fuellePrueferTabelle();
+    aktualisiereBesetzung();
 }
 
 // ======================================================================
@@ -793,7 +807,7 @@ bool Hauptfenster::schreibe(const QString &pfad)
             return false;
     }
     QString fehler;
-    if (!p.speichern(pfad, QStringLiteral(PIHKX_APP_VERSION), &fehler)) {
+    if (!p.speichern(pfad, QStringLiteral(PIHKX_APP_VERSION_ANZEIGE), &fehler)) {
         QMessageBox::critical(this, tr("Nicht gespeichert"), fehler);
         return false;
     }
@@ -849,6 +863,6 @@ void Hauptfenster::aktualisiereTitel()
     const QString datei = m_dateiPfad.isEmpty() ? tr("Unbenannt") : QFileInfo(m_dateiPfad).fileName();
     setWindowTitle(QStringLiteral("%1%2 – %3 %4")
                        .arg(datei, m_geaendert ? QStringLiteral(" *") : QString(),
-                            QStringLiteral(PIHKX_APP_NAME), QStringLiteral(PIHKX_APP_VERSION)));
+                            QStringLiteral(PIHKX_APP_NAME), QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
     setWindowModified(m_geaendert);
 }

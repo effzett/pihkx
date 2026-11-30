@@ -6,6 +6,29 @@ set(PIHKX_VERSION "0.1.0" CACHE STRING "Versionsnummer von PIHKX")
 
 project(PIHKX VERSION ${PIHKX_VERSION} LANGUAGES CXX)
 
+# Build-Kennung für Testbuilds (leer = Release). Die CI setzt sie bei Builds
+# ohne Tag auf "dev.<Lauf>+<Commit>"; lokal wird der Git-Commit verwendet.
+if(NOT DEFINED PIHKX_BUILD)
+    find_package(Git QUIET)
+    set(_pihkx_build "lokal")
+    if(GIT_FOUND)
+        execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+                        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                        OUTPUT_VARIABLE _pihkx_hash OUTPUT_STRIP_TRAILING_WHITESPACE
+                        ERROR_QUIET RESULT_VARIABLE _pihkx_git_rc)
+        if(_pihkx_git_rc EQUAL 0 AND _pihkx_hash)
+            set(_pihkx_build "lokal+${_pihkx_hash}")
+        endif()
+    endif()
+    set(PIHKX_BUILD "${_pihkx_build}" CACHE STRING "Build-Kennung (leer für Releases)")
+endif()
+if(PIHKX_BUILD)
+    set(PIHKX_VERSION_ANZEIGE "${PIHKX_VERSION}-${PIHKX_BUILD}")
+else()
+    set(PIHKX_VERSION_ANZEIGE "${PIHKX_VERSION}")
+endif()
+message(STATUS "PIHKX ${PIHKX_VERSION_ANZEIGE}")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

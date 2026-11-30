@@ -30,6 +30,10 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   macOS-Installationsskript, Handbuch (LaTeX).
 - Voreingestellte Fachrichtung: Systemintegration.
 - Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
+- Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und
+  Rechenweg stimmen mit dem Formular der IHK überein.
+- Testbuilds zeigen eine Build-Kennung in Titel und Prüflingsdatei
+  (z. B. `0.1.0-dev.17+ab12cd3`); Releases nur die Versionsnummer.
 
 ### Geändert gegenüber PIHK 3.6.0
 - Simulationen zeigen immer eine Zeile für 0 Punkte.
@@ -38,6 +42,8 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Prüflingsdateien: neues Format (ISO-Datum, Zahlen statt Text); kaputte oder ungültige
   Dateien werden mit Meldung abgelehnt; fehlt der Ausschuss in der Prüferliste, werden Prüfer
   und Rollen aus der Datei angezeigt.
+- Prüfertabelle: K1/K2/anwesend als echte Ankreuzfelder (vorher im macOS-Dunkelmodus
+  nicht sichtbar).
 
 ### Noch nicht übernommen aus PIHK
 - Timer für die Präsentation, Bericht (PDF über einen Ordner), Ausgabeblatt,

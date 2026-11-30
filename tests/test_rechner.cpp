@@ -122,6 +122,67 @@ static void testRegelwerke()
     }
 }
 
+// Fälle aus echten IHK-Niederschriften (FISI, Winter 2025/26), anonymisiert:
+// nur die Punktwerte und die von der IHK eingetragenen Ergebnisse.
+struct NiederschriftFall {
+    int t1, doku, praes, s1, s2, wiso;
+    int projekt, teil2, gesamt;
+    bool bestanden;
+};
+
+static void testNiederschriften()
+{
+    const NiederschriftFall faelle[] = {
+        // Projekt (Doku*50+Präs*50):100, Teil 2 Summe:80, Gesamt (Summe T1 + Summe T2):100
+        {29, 77, 67, 26, 15, 47, 72, 56, 51, false},  // 4480:80 = 56; 5060:100 = 50,6 -> 51
+        {85, 79, 77, 80, 91, 75, 78, 80, 81, true},   // 6360:80 = 79,5 -> 80
+        {79, 70, 58, 67, 67, 73, 64, 66, 69, true},   // 6850:100 = 68,5 -> 69
+        {75, 52, 79, 63, 59, 70, 66, 65, 67, true},   // 6550:100 = 65,5 -> 66 (Projekt)
+        {76, 92, 93, 66, 66, 87, 93, 86, 84, true},   // 92,5 -> 93; 6840:80 = 85,5 -> 86
+    };
+    Rechner r;
+    for (const auto &f : faelle) {
+        Eingabe e;
+        e.teil1 = f.t1; e.doku = f.doku; e.praesentation = f.praes;
+        e.schrift1 = f.s1; e.schrift2 = f.s2; e.wiso = f.wiso;
+        Ergebnis erg = r.bewerte(e);
+        CHECK_EQ(erg.werte.projekt, f.projekt);
+        CHECK_EQ(erg.teil2, f.teil2);
+        CHECK_EQ(erg.gesamt, f.gesamt);
+        CHECK(erg.bestehen.bestanden() == f.bestanden);
+    }
+
+    // Fall mit zwei ungenügenden Bereichen: keine MEP kann retten
+    {
+        Eingabe e;
+        e.teil1 = 29; e.doku = 77; e.praesentation = 67;
+        e.schrift1 = 26; e.schrift2 = 15; e.wiso = 47;
+        CHECK(!r.bewerte(e).mepMoeglich());
+    }
+
+    // Fall mit MEP in T23: 37 -> (2*37+83):3 = 52,33 -> 52.
+    // Doku/Präsentation sind im Bogen nicht einzeln eingetragen, nur die Summe 7350.
+    {
+        Eingabe e;
+        e.teil1 = 50; e.doku = 73; e.praesentation = 74;
+        e.schrift1 = 39; e.schrift2 = 37; e.wiso = 60;
+        Ergebnis ohne = r.bewerte(e);
+        CHECK_EQ(ohne.werte.projekt, 74);       // 73,5 -> 74
+        CHECK(!ohne.bestehen.bestanden());      // nur zwei Bereiche ausreichend
+        CHECK(ohne.mepZulaessig[1]);
+        e.mep = Mep::Schrift2;
+        e.mepPunkte = 83;
+        Ergebnis mit = r.bewerte(e);
+        CHECK(mit.mepAngewendet);
+        CHECK_EQ(mit.werte.schrift2, 52);
+        CHECK(mit.bestehen.bestanden());
+        // Der Bogen führt Teil 2 = 5060:80 = 63 und Gesamt = 61 – dort wurde die
+        // Summe nach der MEP nicht nachgetragen (370 statt 520). Richtig ist:
+        CHECK_EQ(mit.teil2, 65);                // 5210:80 = 65,125 -> 65
+        CHECK_EQ(mit.gesamt, 62);               // 6210:100 = 62,1 -> 62
+    }
+}
+
 int main()
 {
     testNoten();
@@ -131,5 +192,6 @@ int main()
     testMepKannNichtRetten();
     testUngenuegendDurchMepBehebbar();
     testRegelwerke();
+    testNiederschriften();
     TEST_ENDE();
 }
