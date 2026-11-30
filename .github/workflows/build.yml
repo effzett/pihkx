@@ -52,6 +52,9 @@ jobs:
           echo "Version: $VERSION  Build: ${BUILD:-(Release)}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          # Dateinamen: Testbuilds mit Laufnummer, damit Downloads unterscheidbar sind
+          if [[ -n "$BUILD" ]]; then DATEI="$VERSION-dev.${GITHUB_RUN_NUMBER}"; else DATEI="$VERSION"; fi
+          echo "datei=$DATEI" >> "$GITHUB_OUTPUT"
 
       - name: Qt installieren
         uses: jurplel/install-qt-action@v4
@@ -94,7 +97,7 @@ jobs:
           Write-Host "CRT: $($crt.FullName)"
           Copy-Item "$($crt.FullName)\*.dll" $dist\
           Copy-Item LICENSE $dist\
-          Compress-Archive -Path "$dist\*" -DestinationPath "dist\PIHKX-${{ steps.ver.outputs.version }}-win64.zip"
+          Compress-Archive -Path "$dist\*" -DestinationPath "dist\PIHKX-${{ steps.ver.outputs.datei }}-win64.zip"
 
       - name: Installer (Windows, Inno Setup)
         if: runner.os == 'Windows'
@@ -137,7 +140,7 @@ jobs:
           cp -R PIHKX.app "$GITHUB_WORKSPACE/dist/dmg/"
           cd "$GITHUB_WORKSPACE/dist"
           VOL="PIHKX ${{ steps.ver.outputs.version }}"
-          DMG="PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+          DMG="PIHKX-${{ steps.ver.outputs.datei }}-macos-arm64.dmg"
           hdiutil create -volname "$VOL" -srcfolder dmg -ov -format UDRW roh.dmg
           # Volume-Symbol setzen (best effort: ohne SetFile bleibt das Standardsymbol)
           MNT=$(mktemp -d)
@@ -160,7 +163,7 @@ jobs:
       - name: Artefakt hochladen
         uses: actions/upload-artifact@v7
         with:
-          name: PIHKX-${{ matrix.name }}
+          name: PIHKX-${{ steps.ver.outputs.datei }}-${{ matrix.name }}
           path: |
             dist/*.zip
             dist/*-setup.exe
