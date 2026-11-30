@@ -1,4 +1,5 @@
 #include "prueferdialog.h"
+#include <QCheckBox>
 #include "regelwerk.h"
 
 #include <QComboBox>
@@ -243,7 +244,6 @@ QWidget *PrueferDialog::baueSeiteAusschuesse()
     connect(m_ausschussLoeschen, &QPushButton::clicked, this, &PrueferDialog::loescheAusschuss);
     connect(m_ausschussName, &QLineEdit::textEdited, this, &PrueferDialog::ausschussGeaendert);
     connect(m_ausschussRegelwerk, &QComboBox::activated, this, &PrueferDialog::ausschussGeaendert);
-    connect(m_mitglieder, &QListWidget::itemChanged, this, &PrueferDialog::mitgliedUmgeschaltet);
     connect(hoch, &QPushButton::clicked, this, [this] { verschiebeMitglied(-1); });
     connect(runter, &QPushButton::clicked, this, [this] { verschiebeMitglied(+1); });
     return seite;
@@ -314,10 +314,26 @@ void PrueferDialog::fuelleMitglieder()
     if (a) {
         // erst die Mitglieder in ihrer Reihenfolge, dann alle anderen Prüfer
         auto fuege = [&](const Pruefer &p, bool mitglied) {
-            auto *it = new QListWidgetItem(p.name.isEmpty() ? tr("(ohne Namen)") : p.name, m_mitglieder);
+            // Echte QCheckBox statt ankreuzbarer Listeneinträge: Letztere zeichnet der
+            // macOS-Stil im Dunkelmodus (nicht angehakt) unsichtbar.
+            auto *it = new QListWidgetItem(m_mitglieder);
             it->setData(Qt::UserRole, p.id);
-            it->setFlags(it->flags() | Qt::ItemIsUserCheckable);
-            it->setCheckState(mitglied ? Qt::Checked : Qt::Unchecked);
+            auto *zeile = new QWidget;
+            auto *lay = new QHBoxLayout(zeile);
+            lay->setContentsMargins(4, 1, 4, 1);
+            auto *box = new QCheckBox(zeile);
+            box->setChecked(mitglied);
+            auto *name = new QLabel(p.name.isEmpty() ? tr("(ohne Namen)") : p.name, zeile);
+            lay->addWidget(box);
+            lay->addWidget(name, 1);
+            it->setSizeHint(zeile->sizeHint());
+            m_mitglieder->setItemWidget(it, zeile);
+            const QString id = p.id;
+            connect(box, &QCheckBox::toggled, this, [this, id](bool an) {
+                // Liste erst nach Rückkehr aus dem Signal neu aufbauen (die Box wird dabei gelöscht)
+                QMetaObject::invokeMethod(this, [this, id, an] { mitgliedUmgeschaltet(id, an); },
+                                          Qt::QueuedConnection);
+            });
             if (p.id == auswahl)
                 m_mitglieder->setCurrentItem(it);
         };
@@ -331,18 +347,19 @@ void PrueferDialog::fuelleMitglieder()
     m_fuelle = false;
 }
 
-void PrueferDialog::mitgliedUmgeschaltet(QListWidgetItem *item)
+void PrueferDialog::mitgliedUmgeschaltet(const QString &id, bool an)
 {
-    if (m_fuelle || !item)
-        return;
     Ausschuss *a = m_liste.findeAusschuss(aktuelleAusschussId());
     if (!a)
         return;
-    const QString id = item->data(Qt::UserRole).toString();
     a->mitglieder.removeAll(id);
-    if (item->checkState() == Qt::Checked)
+    if (an)
         a->mitglieder.append(id);
     m_geaendert = true;
+    // Auswahl auf den umgeschalteten Prüfer setzen, damit die Pfeile direkt greifen
+    for (int i = 0; i < m_mitglieder->count(); ++i)
+        if (m_mitglieder->item(i)->data(Qt::UserRole).toString() == id)
+            m_mitglieder->setCurrentRow(i);
     fuelleMitglieder();
     zeigePruefer();   // "Ausschüsse"-Anzeige auf der Prüferseite aktualisieren
 }

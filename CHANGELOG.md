@@ -42,8 +42,8 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Prüflingsdateien: neues Format (ISO-Datum, Zahlen statt Text); kaputte oder ungültige
   Dateien werden mit Meldung abgelehnt; fehlt der Ausschuss in der Prüferliste, werden Prüfer
   und Rollen aus der Datei angezeigt.
-- Prüfertabelle: K1/K2/anwesend als echte Ankreuzfelder (vorher im macOS-Dunkelmodus
-  nicht sichtbar).
+- Prüfertabelle (K1/K2/anwesend) und Mitgliederliste der Ausschüsse mit echten
+  Ankreuzfeldern (vorher im macOS-Dunkelmodus nicht sichtbar, Anhaken im Dialog ohne Wirkung).
 
 ### Noch nicht übernommen aus PIHK
 - Timer für die Präsentation, Bericht (PDF über einen Ordner), Ausgabeblatt,
