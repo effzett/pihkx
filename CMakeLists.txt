@@ -78,6 +78,8 @@ if(PIHKX_BUILD_APP)
         src/daten/pruefer.cpp
         src/daten/pruefling.h
         src/daten/pruefling.cpp
+        src/daten/ausgabeblatt.h
+        src/daten/ausgabeblatt.cpp
     )
     target_include_directories(pihkx_daten PUBLIC src/daten)
     target_link_libraries(pihkx_daten PUBLIC pihkx_core Qt6::Core)

@@ -421,6 +421,33 @@ Im Menü \emph{Datei}:
 Bei ungespeicherten Änderungen fragt \pihkx vor \emph{Neu}, \emph{Öffnen} und \emph{Beenden} nach.
 Der zuletzt benutzte Ordner wird gemerkt.
 
+\subsection{Ausgabeblatt}
+\label{sec:ausgabeblatt}
+Unter \emph{Datei $\rightarrow$ Ausgabeblatt als PDF} gibt es zwei Varianten. Beide werden als PDF
+gespeichert (vorgeschlagen neben der Prüflingsdatei) und danach im PDF--Programm geöffnet, aus
+dem man sie drucken kann.
+\begin{description}
+\item[im Stil der Niederschrift] (\ffile{Strg+P} bzw. \ffile{Cmd+P}): der Rechenweg Zeile für
+      Zeile wie im Formular der IHK -- Punkte $\times$ Faktor, Ergänzungsprüfung
+      $(\text{Punkte}\cdot 2 + \text{MEpr}) : 3$, Projekt aus Dokumentation und Präsentation,
+      Summen von Teil~1 und Teil~2, Gesamtergebnis, Ankreuzfeld \emph{bestanden/nicht bestanden}
+      und Unterschriftszeilen mit den anwesenden Prüfern. Damit lässt sich der amtliche Bogen Zahl
+      für Zahl gegenprüfen. Das Blatt ist ausdrücklich \emph{kein} amtliches Dokument.
+\item[Übersicht:] Ergebnis und Note vorneweg, alle Bereiche mit Gewicht, Eingabe, Punkten und
+      Note, die vier Bestehensregeln mit Haken bzw. Kreuz, der Rechenweg mit den ungerundeten
+      Zwischenwerten (z.\,B. $5210:80 = 65{,}125 \rightarrow 65$), Hinweise zur
+      Ergänzungsprüfung (zulässige Bereiche und ab welcher Punktzahl bestanden wäre), die Grenze für
+      Präsentation und Fachgespräch sowie der Ausschuss mit Rollen.
+\end{description}
+Die Spalte \emph{B} des IHK--Formulars (aus einer früheren Prüfung übernommene Bereiche bei
+Wiederholungsprüfungen) bildet \pihkx nicht ab.
+
+\subsection{Hilfe}
+Im Menü \emph{Hilfe} öffnet \emph{Handbuch} (\ffile{F1}) dieses Handbuch im PDF--Programm; es ist
+in das Programm eingebettet. \emph{Regularien (FIAusbV)} zeigt den Text der
+Fachinformatikerausbildungsverordnung mit anklickbarem Inhaltsverzeichnis (ohne die Anlage
+Ausbildungsrahmenplan). \emph{Über PIHKX} nennt Version und Build--Kennung.
+
 % =====================================================================
 \section{Prüfer und Ausschüsse}
 \label{sec:pruefer}
@@ -583,7 +610,6 @@ Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
 \item der Timer für Präsentation und Fachgespräch,
 \item der Bericht (PDF über alle Prüflinge eines Ordners),
-\item das Ausgabeblatt (geplant: in Anlehnung an das Original--Berechnungsblatt der IHK),
 \item ein einstellbares Dateinamensmuster,
 \item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
@@ -655,7 +681,7 @@ Datum & Änderung & Version\\
 \hline
 in Arbeit & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,
-Handbuch & 0.1.0\\
+Ausgabeblatt in zwei Varianten, Hilfe--Menü mit Handbuch und FIAusbV, Handbuch & 0.1.0\\
 \hline
 \end{tabular}
 \caption{Änderungshistorie (ausführlich: \ffile{CHANGELOG.md})}

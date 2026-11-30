@@ -1,9 +1,20 @@
 #include "hauptfenster.h"
 #include "prueferdialog.h"
+#include "ausgabeblatt.h"
 #include "version.h"
 
 #include <QAction>
 #include <QCheckBox>
+#include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPdfWriter>
+#include <QTextBrowser>
+#include <QTextDocument>
+#include <QUrl>
+#include <QVBoxLayout>
 #include <QCloseEvent>
 #include <QDateEdit>
 #include <QDir>
@@ -496,12 +507,116 @@ void Hauptfenster::baueMenue()
     QAction *aUnter = datei->addAction(tr("Speichern &unter …"), this, &Hauptfenster::speichernUnter);
     aUnter->setShortcut(QKeySequence::SaveAs);
     datei->addSeparator();
+    QMenu *blatt = datei->addMenu(tr("&Ausgabeblatt als PDF"));
+    QAction *aNieder = blatt->addAction(tr("im Stil der &Niederschrift …"), this, [this] { ausgabeblatt(true); });
+    aNieder->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_P));
+    blatt->addAction(tr("&Übersicht …"), this, [this] { ausgabeblatt(false); });
+    datei->addSeparator();
     QAction *aEnde = datei->addAction(tr("&Beenden"), this, &QWidget::close);
     aEnde->setShortcut(QKeySequence::Quit);
     aEnde->setMenuRole(QAction::QuitRole);
 
     QMenu *bearbeiten = menuBar()->addMenu(tr("&Bearbeiten"));
     bearbeiten->addAction(tr("&Prüfer und Ausschüsse …"), this, &Hauptfenster::prueferVerwalten);
+
+    QMenu *hilfe = menuBar()->addMenu(tr("&Hilfe"));
+    QAction *aHandbuch = hilfe->addAction(tr("&Handbuch"), this, &Hauptfenster::zeigeHandbuch);
+    aHandbuch->setShortcut(QKeySequence::HelpContents);
+    hilfe->addAction(tr("&Regularien (FIAusbV) …"), this, &Hauptfenster::zeigeRegularien);
+    hilfe->addSeparator();
+    QAction *aUeber = hilfe->addAction(tr("Über &PIHKX …"), this, &Hauptfenster::ueberPihkx);
+    aUeber->setMenuRole(QAction::AboutRole);
+}
+
+// ======================================================================
+// Ausgabeblatt
+
+void Hauptfenster::ausgabeblatt(bool niederschrift)
+{
+    const AusgabeblattArt art = niederschrift ? AusgabeblattArt::Niederschrift : AusgabeblattArt::Uebersicht;
+    const Pruefling p = sammle();
+    const QString ordner = m_dateiPfad.isEmpty()
+        ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
+        : QFileInfo(m_dateiPfad).absolutePath();
+    const QString pfad = QFileDialog::getSaveFileName(this, tr("Ausgabeblatt speichern"),
+                                                      ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p),
+                                                      tr("PDF-Dateien (*.pdf)"));
+    if (pfad.isEmpty())
+        return;
+
+    QPdfWriter pdf(pfad);
+    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A4), QPageLayout::Portrait, QMarginsF(15, 12, 15, 12),
+                                  QPageLayout::Millimeter));
+    pdf.setResolution(300);
+    pdf.setTitle(QFileInfo(pfad).completeBaseName());
+    pdf.setCreator(QStringLiteral("PIHKX %1").arg(QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
+    QTextDocument doc;
+    doc.setDocumentMargin(0);
+    doc.setHtml(ausgabeblattHtml(art, p, QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
+    doc.print(&pdf);
+    if (!QFileInfo::exists(pfad)) {
+        QMessageBox::warning(this, tr("Ausgabeblatt"), tr("Die PDF-Datei konnte nicht geschrieben werden:\n%1").arg(pfad));
+        return;
+    }
+    statusBar()->showMessage(tr("Ausgabeblatt gespeichert: %1").arg(QDir::toNativeSeparators(pfad)), 5000);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(pfad));
+}
+
+// ======================================================================
+// Hilfe
+
+void Hauptfenster::zeigeHandbuch()
+{
+    // Das Handbuch ist als Ressource eingebettet und wird zum Anzeigen in den
+    // Programmdatenordner kopiert (je Version eine Datei).
+    const QFile quelle(QStringLiteral(":/handbuch/pihkx.pdf"));
+    if (!quelle.exists()) {
+        QMessageBox::information(this, tr("Handbuch"),
+                                 tr("Dieser Build enthält kein Handbuch. Es liegt jedem Release auf GitHub als PDF bei."));
+        return;
+    }
+    const QString ordner = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    QDir().mkpath(ordner);
+    const QString ziel = ordner + QStringLiteral("/PIHKX-Handbuch-%1.pdf").arg(QStringLiteral(PIHKX_APP_VERSION_ANZEIGE));
+    if (!QFileInfo::exists(ziel) || QFileInfo(ziel).size() != quelle.size()) {
+        QFile::remove(ziel);
+        if (!QFile::copy(quelle.fileName(), ziel)) {
+            QMessageBox::warning(this, tr("Handbuch"), tr("Das Handbuch konnte nicht nach\n%1\nkopiert werden.").arg(ziel));
+            return;
+        }
+        QFile::setPermissions(ziel, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
+    }
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(ziel)))
+        QMessageBox::warning(this, tr("Handbuch"), tr("Kein Programm zum Anzeigen von PDF-Dateien gefunden.\n%1").arg(ziel));
+}
+
+void Hauptfenster::zeigeRegularien()
+{
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setWindowTitle(tr("Regularien – Fachinformatikerausbildungsverordnung"));
+    auto *lay = new QVBoxLayout(dlg);
+    auto *text = new QTextBrowser(dlg);
+    text->setOpenExternalLinks(false);
+    text->setSource(QUrl(QStringLiteral("qrc:/regularien/fiausbv.html")));
+    lay->addWidget(text);
+    auto *knoepfe = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
+    connect(knoepfe, &QDialogButtonBox::rejected, dlg, &QDialog::close);
+    lay->addWidget(knoepfe);
+    dlg->resize(760, 820);
+    dlg->show();
+}
+
+void Hauptfenster::ueberPihkx()
+{
+    QMessageBox::about(
+        this, tr("Über PIHKX"),
+        tr("<h3>PIHKX %1</h3>"
+           "<p>Punkte, Noten und Simulation für die Abschlussprüfung Teil 2 der "
+           "Fachinformatiker/-innen nach FIAusbV 2020.</p>"
+           "<p>© %2 · Lizenz: LGPL-3.0<br/>Qt %3</p>"
+           "<p><a href='https://github.com/effzett/pihkx'>github.com/effzett/pihkx</a></p>")
+            .arg(QStringLiteral(PIHKX_APP_VERSION_ANZEIGE), QStringLiteral(PIHKX_AUTHOR), QString::fromLatin1(qVersion())));
 }
 
 // ======================================================================

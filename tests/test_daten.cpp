@@ -1,5 +1,6 @@
 // Tests für Prüferliste, Prüflingsdatei und Besetzungsprüfung
 #include "mini_test.h"
+#include "ausgabeblatt.h"
 #include "pruefer.h"
 #include "pruefling.h"
 
@@ -181,6 +182,39 @@ static void testBesetzung()
     CHECK(!pruefeBesetzung({}).fehler.isEmpty());
 }
 
+static void testAusgabeblatt()
+{
+    using namespace pihkx;
+    Pruefling p;
+    p.name = QStringLiteral("Erika <Test>");
+    p.nummer = QStringLiteral("1");
+    p.datum = QDate(2026, 1, 29);
+    p.punkte = Eingabe{50, 73, 74, 39, 37, 60, Mep::Schrift2, 83};
+    const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(n.contains(QStringLiteral("Erika &lt;Test&gt;")));          // HTML maskiert
+    CHECK(n.contains(QStringLiteral("= 157")));                         // 37 × 2 + 83
+    CHECK(n.contains(QStringLiteral("5210 : 80")));
+    CHECK(n.contains(QStringLiteral("6210 : 100")));
+    CHECK(n.contains(QStringLiteral("Summe 7350 : 100")));
+    CHECK(n.contains(QStringLiteral("☒ hat die Prüfung bestanden")));
+    const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
+    CHECK(u.contains(QStringLiteral("Bestanden")));
+    CHECK(u.contains(QStringLiteral("52,333…")));
+    CHECK(u.contains(QStringLiteral("= 65,125")));
+    CHECK(u.contains(QStringLiteral("= 62,1 ")));
+    CHECK(u.contains(QStringLiteral("bestanden ab 26 Punkten")));
+    CHECK(ausgabeblattDateiname(AusgabeblattArt::Uebersicht, p).endsWith(QStringLiteral("_Uebersicht.pdf")));
+
+    // MEP noch offen: zulässige Bereiche mit Grenze
+    p.punkte = Eingabe{50, 55, 55, 45, 40, 55, Mep::Keine, 0};
+    const QString o = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
+    CHECK(o.contains(QStringLiteral("Nicht bestanden")));
+    CHECK(o.contains(QStringLiteral("bestanden ab 59 Punkten in der MEP")));
+    CHECK(o.contains(QStringLiteral("bestanden ab 69 Punkten in der MEP")));
+    const QString on = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(on.contains(QStringLiteral("☒ hat die Prüfung nicht bestanden")));
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -189,5 +223,6 @@ int main(int argc, char **argv)
     testPrueferListe(tmp.path());
     testPruefling(tmp.path());
     testBesetzung();
+    testAusgabeblatt();
     TEST_ENDE();
 }
