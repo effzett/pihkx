@@ -19,6 +19,10 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   orange (ab 80 %) → rot (ab Sollzeit), überzogene Zeit („+2:12 überzogen“) bleibt nach „Stopp“
   ablesbar; wird mit dem Prüfling gespeichert.
 - Notenschlüssel am unteren Fensterrand wie auf dem IHK-Bogen, in den Farben der Anzeige.
+- Wiederholungsprüfung: Bereiche als „übernommen“ markieren (Spalte B der IHK-Niederschrift).
+  Niederschrift-Blatt mit B-Spalte; übernommene Projektarbeit nicht rot, Summen nur rot, wenn
+  neu gerechnet werden muss; Übersicht und Bericht kennzeichnen übernommene Bereiche.
+  Prüflingsdatei: optionales Feld `wiederholung` (Format bleibt 1).
 
 ## [1.0.0] – 2026-12-01
 

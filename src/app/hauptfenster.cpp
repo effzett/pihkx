@@ -113,6 +113,9 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     zeileNr->addWidget(m_datum);
     formP->addRow(tr("Name"), m_name);
     formP->addRow(tr("Prüflingsnummer"), zeileNr);
+    m_wiederholung = new QCheckBox(tr("Wiederholungsprüfung (Bereiche aus früherer Prüfung übernehmen)"),
+                                   boxPruefling);
+    formP->addRow(QString(), m_wiederholung);
     links->addWidget(boxPruefling);
 
     auto *boxEingabe = new QGroupBox(tr("Punkte"), zentral);
@@ -155,6 +158,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso})
         s->setFixedWidth(qMax(s->sizeHint().width(), 80));
 
+    // Wiederholungsprüfung: je Bereich „übernommen“ (Spalte B der IHK-Niederschrift)
+    for (int i = 0; i < AnzahlBereiche; ++i) {
+        m_uebernommen[i] = new QCheckBox(tr("übernommen"), boxEingabe);
+        m_uebernommen[i]->setToolTip(tr("Ergebnis aus einer früheren Prüfung übernommen (Spalte B der Niederschrift)"));
+        m_uebernommen[i]->setVisible(false);
+    }
     int z = 0;
     auto kopf = [&](const QString &t) {
         auto *l = new QLabel(QStringLiteral("<b>%1</b>").arg(t), boxEingabe);
@@ -163,10 +172,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     kopf(tr("Teil 1"));
     grid->addWidget(m_lblTeil1, z, 0);
     grid->addWidget(m_teil1, z, 1);
-    grid->addWidget(m_erTeil1, z++, 2);
+    grid->addWidget(m_erTeil1, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Teil1)], z++, 3);
 
     kopf(tr("Teil 2"));
-    grid->addWidget(m_lblProjekt, z++, 0, 1, 3);
+    grid->addWidget(m_lblProjekt, z, 0, 1, 3);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Projekt)], z++, 3);
     grid->addWidget(new QLabel(tr("    Dokumentation (T21a)"), boxEingabe), z, 0);
     grid->addWidget(m_doku, z++, 1);
     grid->addWidget(new QLabel(tr("    Präsentation + Fachgespräch (T21b)"), boxEingabe), z, 0);
@@ -174,13 +185,16 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     grid->addWidget(m_erProjekt, z++, 2);
     grid->addWidget(m_lblSchrift1, z, 0);
     grid->addWidget(m_schrift1, z, 1);
-    grid->addWidget(m_erSchrift1, z++, 2);
+    grid->addWidget(m_erSchrift1, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Schrift1)], z++, 3);
     grid->addWidget(m_lblSchrift2, z, 0);
     grid->addWidget(m_schrift2, z, 1);
-    grid->addWidget(m_erSchrift2, z++, 2);
+    grid->addWidget(m_erSchrift2, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Schrift2)], z++, 3);
     grid->addWidget(m_lblWiso, z, 0);
     grid->addWidget(m_wiso, z, 1);
-    grid->addWidget(m_erWiso, z++, 2);
+    grid->addWidget(m_erWiso, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Wiso)], z++, 3);
 
     kopf(tr("Mündliche Ergänzungsprüfung"));
     m_mepBereich = new QComboBox(boxEingabe);
@@ -297,6 +311,17 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
         connect(s, &QSpinBox::valueChanged, this, eingabeGeaendert);
     connect(m_mepBereich, &QComboBox::currentIndexChanged, this, eingabeGeaendert);
+    connect(m_wiederholung, &QCheckBox::toggled, this, [this](bool an) {
+        for (QCheckBox *c : m_uebernommen)
+            c->setVisible(an);
+        if (!m_lade)
+            setzeGeaendert(true);
+    });
+    for (QCheckBox *c : m_uebernommen)
+        connect(c, &QCheckBox::toggled, this, [this] {
+            if (!m_lade)
+                setzeGeaendert(true);
+        });
     for (QLineEdit *e : {m_name, m_nummer})
         connect(e, &QLineEdit::textEdited, this, [this] { setzeGeaendert(true); });
     connect(m_datum, &QDateEdit::dateChanged, this, [this] {
@@ -928,6 +953,9 @@ Pruefling Hauptfenster::sammle() const
     }
     p.pruefer = m_eintraege;
     p.pruefungszeitSekunden = m_timer->sekunden();
+    p.wiederholung = m_wiederholung->isChecked();
+    for (int i = 0; i < AnzahlBereiche; ++i)
+        p.uebernommen[i] = p.wiederholung && m_uebernommen[i]->isChecked();
     return p;
 }
 
@@ -950,6 +978,9 @@ void Hauptfenster::zeige(const Pruefling &p)
     aktualisiere();
     m_mepBereich->setCurrentIndex(static_cast<int>(p.punkte.mep));
     m_timer->setzeSekunden(p.pruefungszeitSekunden);
+    for (int i = 0; i < AnzahlBereiche; ++i)
+        m_uebernommen[i]->setChecked(p.uebernommen[i]);
+    m_wiederholung->setChecked(p.wiederholung);
 
     // Ausschuss: aus der Prüferliste, sonst so wie in der Datei
     const Ausschuss *a = m_liste.findeAusschuss(p.ausschussId);
@@ -1022,6 +1053,9 @@ void Hauptfenster::neu()
         s->setValue(0);
     m_mepBereich->setCurrentIndex(0);
     m_timer->setzeSekunden(0);
+    m_wiederholung->setChecked(false);
+    for (QCheckBox *c : m_uebernommen)
+        c->setChecked(false);
     // Korrektoren zurücksetzen, Anwesenheit bleibt (gleicher Prüfungstag)
     for (PrueferEintrag &e : m_eintraege)
         e.k1 = e.k2 = false;

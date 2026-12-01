@@ -229,19 +229,23 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
         }
 
         const QString name = p.name.isEmpty() ? QStringLiteral("(ohne Namen)") : p.name;
+        const auto b = [&](Bereich x) {
+            return p.istUebernommen(x) ? QStringLiteral("<sup>B</sup>") : QString();
+        };
         h += QStringLiteral("<tr><td class='r'>%1</td><td>%2</td><td><b>%3</b>%4</td><td class='r'>%5</td>")
                  .arg(nr)
                  .arg(esc(datumText(p.datum)), esc(name),
                       p.nummer.isEmpty() ? QString()
                                          : QStringLiteral("<br/><span class='klein'>%1</span>").arg(esc(p.nummer)),
-                      zahl(erg.werte.teil1));
+                      zahl(erg.werte.teil1) + b(Bereich::Teil1));
         h += bereichZelle(erg.werte.projekt,
-                          QStringLiteral("<br/><span class='klein'>%1 / %2</span>")
-                              .arg(p.punkte.doku)
-                              .arg(p.punkte.praesentation));
-        h += bereichZelle(erg.werte.schrift1);
-        h += bereichZelle(erg.werte.schrift2);
-        h += bereichZelle(erg.werte.wiso);
+                          b(Bereich::Projekt)
+                              + QStringLiteral("<br/><span class='klein'>%1 / %2</span>")
+                                    .arg(p.punkte.doku)
+                                    .arg(p.punkte.praesentation));
+        h += bereichZelle(erg.werte.schrift1, b(Bereich::Schrift1));
+        h += bereichZelle(erg.werte.schrift2, b(Bereich::Schrift2));
+        h += bereichZelle(erg.werte.wiso, b(Bereich::Wiso));
         h += QStringLiteral("<td>%1</td>").arg(mep);
         h += QStringLiteral("<td class='r'>%1 (%2)</td><td class='r'><b>%3 (%4)</b></td>")
                  .arg(erg.teil2)
@@ -282,7 +286,8 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
                       teile.join(QStringLiteral(" · ")));
     }
     h += QStringLiteral("<p class='klein'>Bei einer Ergänzungsprüfung (MEP) steht im Bereich der verrechnete Wert. "
-                        "Rot: unter 50 Punkten, fett: ungenügend. Teil 2 und Gesamt: Punkte (Note). K1/K2: Erst-/Zweitkorrektur; "
+                        "Rot: unter 50 Punkten, fett: ungenügend. <sup>B</sup>: aus früherer Prüfung übernommen. Teil 2 und "
+                        "Gesamt: Punkte (Note). K1/K2: Erst-/Zweitkorrektur; "
                         "Prüferkürzel in der Zusammenfassung.</p>");
 
     // Zusammenfassung

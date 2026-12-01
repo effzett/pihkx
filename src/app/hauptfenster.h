@@ -20,6 +20,7 @@ class QSpinBox;
 class QTableWidget;
 class QTableWidgetItem;
 class PruefungsTimer;
+class QCheckBox;
 
 class Hauptfenster : public QMainWindow {
     Q_OBJECT
@@ -88,6 +89,8 @@ private:
 
     QComboBox *m_regelwerk = nullptr;
     QLineEdit *m_name = nullptr;
+    QCheckBox *m_wiederholung = nullptr;
+    QCheckBox *m_uebernommen[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
     QLineEdit *m_nummer = nullptr;
     QDateEdit *m_datum = nullptr;
 

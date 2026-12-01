@@ -35,6 +35,11 @@ struct Pruefling {
     QString ausschussName;
     QList<PrueferEintrag> pruefer;
     int pruefungszeitSekunden = 0;
+    // Wiederholungsprüfung: Bereiche, deren Ergebnis aus einer früheren Prüfung
+    // übernommen wird (Spalte „B“ der IHK-Niederschrift). Am Rechnen ändert das nichts.
+    bool wiederholung = false;
+    bool uebernommen[AnzahlBereiche] = {false, false, false, false, false};
+    bool istUebernommen(Bereich b) const { return wiederholung && uebernommen[static_cast<int>(b)]; }
 
     QJsonObject toJson(const QString &programmVersion) const;
     static bool fromJson(const QJsonObject &o, Pruefling &ziel, QString *fehler);

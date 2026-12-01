@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QSettings>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 
@@ -324,6 +325,59 @@ static void testEinstellungen(const QString &dir)
     CHECK(s.dateinamen == Dateinamensmuster());
 }
 
+static void testWiederholung(const QString &dir)
+{
+    using namespace pihkx;
+    // Fall wie in der Niederschrift (1. Wiederholung): T1, Projekt und WiSo übernommen, MEP in T23
+    Pruefling p;
+    p.name = QStringLiteral("Wiederholer");
+    p.punkte = Eingabe{50, 73, 74, 39, 37, 60, Mep::Schrift2, 83};
+    p.wiederholung = true;
+    p.uebernommen[static_cast<int>(Bereich::Teil1)] = true;
+    p.uebernommen[static_cast<int>(Bereich::Projekt)] = true;
+    p.uebernommen[static_cast<int>(Bereich::Wiso)] = true;
+
+    // Speichern und Laden
+    const QString pfad = dir + QStringLiteral("/wiederholer.json");
+    QString fehler;
+    CHECK(p.speichern(pfad, QStringLiteral("x"), &fehler));
+    Pruefling g;
+    CHECK(Pruefling::laden(pfad, g, &fehler));
+    CHECK(g.wiederholung);
+    CHECK(g.istUebernommen(Bereich::Teil1));
+    CHECK(g.istUebernommen(Bereich::Projekt));
+    CHECK(!g.istUebernommen(Bereich::Schrift2));
+    CHECK(g.istUebernommen(Bereich::Wiso));
+
+    // ohne Wiederholung zählen die Haken nicht und werden nicht gespeichert
+    Pruefling ohne = p;
+    ohne.wiederholung = false;
+    CHECK(!ohne.istUebernommen(Bereich::Teil1));
+    CHECK(!ohne.toJson(QStringLiteral("x")).contains(QStringLiteral("wiederholung")));
+
+    // unbekannter Bereich wird abgelehnt
+    QJsonObject o = p.toJson(QStringLiteral("x"));
+    QJsonObject w;
+    w[QStringLiteral("uebernommen")] = QJsonArray{QStringLiteral("t99")};
+    o[QStringLiteral("wiederholung")] = w;
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    // Niederschrift: Projekt nicht rot (vorgedruckt), Summen rot (wegen MEP), B-Spalte mit X
+    const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(!n.contains(QStringLiteral("class='r hand'>73<")));
+    CHECK(n.contains(QStringLiteral("class='r hand'>5210<")));
+    CHECK(n.count(QStringLiteral(">X<")) == 3);
+    // ohne MEP und mit übernommenem Projekt druckt die IHK auch die Summen vor
+    p.punkte.mep = Mep::Keine;
+    const QString n2 = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(n2.contains(QStringLiteral(">5060<")));
+    CHECK(!n2.contains(QStringLiteral("hand'>5060<")));
+    CHECK(!n2.contains(QStringLiteral("&nbsp;5060&nbsp;")));
+    // Übersicht nennt übernommene Bereiche
+    const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
+    CHECK(u.count(QStringLiteral("(übernommen)")) == 3);
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -335,5 +389,6 @@ int main(int argc, char **argv)
     testAusgabeblatt();
     testBericht(tmp.path());
     testEinstellungen(tmp.path());
+    testWiederholung(tmp.path());
     TEST_ENDE();
 }
