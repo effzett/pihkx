@@ -22,6 +22,17 @@ zu den Dateien, schlägt `versionen` fehl und es wird **nichts** veröffentlicht
 Neue Einträge kommen unter die oberste Version in `CHANGELOG.md`, solange sie
 „unveröffentlicht“ ist (Abschnitte *Neu*, *Geändert*, *Behoben*).
 
+## Testen auf dem Mac
+
+```
+tools/mac-test.sh            # aktuellen Stand lokal bauen und starten (schnellster Weg)
+tools/mac-test.sh --dmg      # neueste PIHKX-*.dmg aus ~/Downloads installieren und starten
+```
+
+Das Skript beendet eine laufende PIHKX vorher. Qt wird in `$QT_DIR` oder im neuesten
+`~/Qt/6.*/macos` gesucht; gebaut wird nach `build-mac/` (von Git ignoriert). Lokal gebaute
+Programme brauchen weder `ditto` noch eine neue Signatur.
+
 ## Release (zweistufig, damit die Handbuch-PDF zur Version passt)
 
 1. **Claude auf `develop`:** Versionsnummer an allen drei Stellen setzen, im CHANGELOG
