@@ -29,6 +29,7 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Neues Programmsymbol (Tacho mit Notengrenzen), Windows-Installer mit eigener AppId,
   macOS-Installationsskript, Handbuch (LaTeX).
 - Voreingestellte Fachrichtung: Systemintegration.
+- `tools/mac-test.sh`: auf dem Mac lokal bauen und starten bzw. eine heruntergeladene DMG installieren.
 - Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
 - Ausgabeblatt als PDF in zwei Varianten: im Stil der IHK-Niederschrift (Rechenweg Zeile für
   Zeile, Ankreuzfeld, Unterschriften) und als Übersicht (Bereiche, Bestehensregeln, Rechenweg
