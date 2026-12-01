@@ -525,6 +525,7 @@ void Hauptfenster::baueMenue()
     QAction *aNieder = blatt->addAction(tr("im Stil der &Niederschrift …"), this, [this] { ausgabeblatt(true); });
     aNieder->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_P));
     blatt->addAction(tr("&Übersicht …"), this, [this] { ausgabeblatt(false); });
+    datei->addAction(tr("&Bericht über einen Ordner als PDF …"), this, &Hauptfenster::bericht);
     datei->addSeparator();
     QAction *aEnde = datei->addAction(tr("&Beenden"), this, &QWidget::close);
     aEnde->setShortcut(QKeySequence::Quit);
@@ -563,6 +564,45 @@ void Hauptfenster::ausgabeblatt(bool niederschrift)
         return;
     }
     statusBar()->showMessage(tr("Ausgabeblatt gespeichert: %1").arg(QDir::toNativeSeparators(pfad)), 5000);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(pfad));
+}
+
+void Hauptfenster::bericht()
+{
+    if (m_geaendert) {
+        const auto antwort = QMessageBox::question(
+            this, tr("Bericht"),
+            tr("Der aktuelle Prüfling ist noch nicht gespeichert und fehlt deshalb im Bericht. Jetzt speichern?"),
+            QMessageBox::Save | QMessageBox::Ignore | QMessageBox::Cancel, QMessageBox::Save);
+        if (antwort == QMessageBox::Cancel || (antwort == QMessageBox::Save && !speichern()))
+            return;
+    }
+    const QString start = m_dateiPfad.isEmpty()
+        ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
+        : QFileInfo(m_dateiPfad).absolutePath();
+    const QString ordner = QFileDialog::getExistingDirectory(this, tr("Ordner mit Prüflingsdateien"), start);
+    if (ordner.isEmpty())
+        return;
+    const BerichtDaten daten = ladeBerichtsordner(ordner);
+    if (daten.eintraege.isEmpty()) {
+        QMessageBox::information(this, tr("Bericht"),
+                                 tr("In diesem Ordner gibt es keine Prüflingsdateien von PIHKX:\n%1")
+                                     .arg(QDir::toNativeSeparators(ordner)));
+        return;
+    }
+    const QString pfad = QFileDialog::getSaveFileName(this, tr("Bericht speichern"),
+                                                      ordner + QLatin1Char('/') + berichtDateiname(daten),
+                                                      tr("PDF-Dateien (*.pdf)"));
+    if (pfad.isEmpty())
+        return;
+    if (schreibeBerichtPdf(daten, QStringLiteral(PIHKX_APP_VERSION_ANZEIGE), pfad) == 0) {
+        QMessageBox::warning(this, tr("Bericht"), tr("Die PDF-Datei konnte nicht geschrieben werden:\n%1").arg(pfad));
+        return;
+    }
+    QString meldung = tr("Bericht mit %n Prüfling(en) gespeichert", nullptr, static_cast<int>(daten.eintraege.size()));
+    if (!daten.uebersprungen.isEmpty())
+        meldung += tr(", %1 Datei(en) übersprungen").arg(daten.uebersprungen.size());
+    statusBar()->showMessage(meldung, 8000);
     QDesktopServices::openUrl(QUrl::fromLocalFile(pfad));
 }
 

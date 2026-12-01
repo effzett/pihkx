@@ -38,6 +38,9 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   in einem festen Raster; Werte, die in der IHK-Niederschrift von Hand eingetragen werden
   (Projektarbeit, Summe/Ergebnis Teil 2, Gesamtergebnis, ggf. MEP-Zeile), sind hellrot hinterlegt.
 - Handbuch: Formeln in der Textschrift (mathastext), Spalte §§ der Bereichstabelle erklärt.
+- Bericht über einen Ordner als PDF (A4 quer): je Prüfling Punkte, MEP, Teil 2, Gesamt,
+  Ergebnis und Korrektoren; Zusammenfassung mit Notenspiegel und Korrekturen je Prüfer;
+  ungültige Dateien werden mit Grund aufgeführt.
 - Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
   Inhaltsverzeichnis), Über PIHKX.
 - Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und
@@ -56,5 +59,4 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   Ankreuzfeldern (vorher im macOS-Dunkelmodus nicht sichtbar, Anhaken im Dialog ohne Wirkung).
 
 ### Noch nicht übernommen aus PIHK
-- Timer für die Präsentation, Bericht (PDF über einen Ordner), einstellbares
-  Dateinamensmuster.
+- Timer für die Präsentation, einstellbares Dateinamensmuster.
