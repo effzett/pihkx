@@ -36,6 +36,8 @@ struct Einstellungen {
     Dateinamensmuster dateinamen;
     // Sollzeit der Zeitmessung (Präsentation; bei Bedarf Präsentation + Fachgespräch)
     int sollzeitMinuten = 15;
+    // Ansicht des Hauptfensters: "standard", "tabelle"
+    QString ansicht = QStringLiteral("standard");
 
     static Einstellungen laden(QSettings &s);
     void speichern(QSettings &s) const;

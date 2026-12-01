@@ -23,6 +23,7 @@ Für LaTeX die PDF-Fassung nehmen, sie bleibt in jeder Größe scharf:
 | `pihkx-logo` | App-Symbol |
 | `pihkx-wortmarke` | Symbol mit Schriftzug „PIHKX“ |
 | `entwurf1-karten` … `entwurf5-bewertungsbogen` | Design-Entwürfe der Hauptansicht (Beispielprüfling, Werte von PIHKX berechnet) |
+| `ansicht-tabellenblatt` | Ansicht „Tabellenblatt“ (1180 × 880), nur PNG |
 | `pruefansicht` | aktuelle Prüfansicht (1180 × 880, doppelte Auflösung), nur PNG |
 | `prueferdialog-pruefer`, `prueferdialog-ausschuesse` | Dialog „Prüfer und Ausschüsse“, nur PNG |
 

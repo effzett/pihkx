@@ -514,6 +514,8 @@ berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorhe
 \emph{Bearbeiten $\rightarrow$ Einstellungen \ldots} (auf dem Mac im Programm--Menü
 \emph{PIHKX}, \ffile{Cmd+,}):
 \begin{itemize}
+\item \textbf{Ansicht} beim Start (Abschnitt~\ref{sec:ansichten}); dasselbe wie das Menü
+      \emph{Ansicht}.
 \item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
 \item \textbf{Sollzeit der Zeitmessung} in Minuten (Voreinstellung 15).
 \item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
@@ -646,13 +648,43 @@ Die Einstellungen von \pihkx (Fachrichtung, Ausschuss, Ordner, Fenstergröße) s
 PIHK getrennt; beide Programme können nebeneinander installiert sein.
 
 % =====================================================================
-\section{Ansichten (in Arbeit)}
+\section{Ansichten}
 \label{sec:ansichten}
-Die jetzige Oberfläche ist eine vorläufige Prüfansicht. Geplant sind mehrere Ansichten, die sich
-in den Einstellungen wählen lassen; die Berechnung ist bei allen dieselbe. Die folgenden
-Abbildungen sind Entwürfe (keine Bildschirmfotos), alle mit demselben Beispiel: T1~50,
-Dokumentation~55, Präsentation~55, T22~45 mit Ergänzungsprüfung~59, T23~40, WiSo~55 --
-Teil~2 = 53, Gesamt = 52, bestanden; Bestehensgrenze in T21b ab 46~Punkten.
+Über das Menü \emph{Ansicht} (oder die Einstellungen) lässt sich die Oberfläche umschalten:
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Ansicht} & \textbf{Tastenkürzel} & \\
+Standard      & \ffile{Strg+Alt+1} & die Prüfansicht aus Abschnitt~\ref{sec:programm}\\
+Tabellenblatt & \ffile{Strg+Alt+2} & alle Bereiche in einer Tabelle (Entwurf~3)\\
+\end{tabular}
+\end{center}
+Auf dem Mac steht \ffile{Cmd} statt \ffile{Strg}. Alle Ansichten zeigen denselben Prüfling und
+rechnen mit demselben Kern; beim Umschalten geht nichts verloren, auch eine laufende Zeitmessung
+läuft weiter. Die gewählte Ansicht wird beim nächsten Start wieder geöffnet.
+
+\subsection{Tabellenblatt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{ansicht-tabellenblatt}
+  \caption{Ansicht \emph{Tabellenblatt} mit dem Beispielprüfling}
+\end{figure}
+Kopfzeile: Name, Prüflingsnummer, Datum, Fachrichtung, Ausschuss und \emph{Wiederholung}.
+Die Tabelle enthält je Bereich die Gewichtung, die Punkte, die Spalte \emph{MEP}, die gewerteten
+Punkte und die Note; \emph{Ergebnis Teil~2} und \emph{Gesamtergebnis} stehen als Summenzeilen
+darunter. Die mündliche Ergänzungsprüfung wird direkt in der Zeile des Bereichs eingetragen:
+Ein Wert im MEP--Feld wählt den Bereich, \glqq offen\grqq{} bedeutet geplant, aber noch ohne Punkte
+(Abschnitt~\ref{sec:programm}); nur Bereiche, in denen sie zulässig ist, nehmen einen Wert an.
+Der Link \emph{MEP zurücknehmen} unter der Tabelle entfernt sie wieder. Ist
+\emph{Wiederholung} angekreuzt, erscheint die Spalte \emph{B} für übernommene Bereiche.
+
+Rechts stehen die Zeitmessung und die Simulationen für T21b und die Ergänzungsprüfung; die Zeile
+mit dem aktuellen Wert ist gelb markiert. Darunter der Prüfungsausschuss wie in der Standardansicht.
+
+\subsection{Weitere Entwürfe}
+Die übrigen Entwürfe sollen als weitere Ansichten folgen. Die Abbildungen sind Entwürfe (keine
+Bildschirmfotos), alle mit demselben Beispiel: T1~50, Dokumentation~55, Präsentation~55, T22~45
+mit Ergänzungsprüfung~59, T23~40, WiSo~55 -- Teil~2 = 53, Gesamt = 52, bestanden;
+Bestehensgrenze in T21b ab 46~Punkten.
 
 \begin{figure}[H]
   \centering
@@ -696,7 +728,7 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 \section{Stand der Entwicklung}
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
-\item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
+\item die Ansichten nach den Entwürfen 1, 2, 4 und 5 (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
 
 % =====================================================================
@@ -763,6 +795,8 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+in Arbeit & Menü \emph{Ansicht}, Ansicht \emph{Tabellenblatt} & 1.2.0\\
 \hline
 01.12.2026 & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
 Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\
