@@ -667,6 +667,8 @@ Standard      & \ffile{Strg+Alt+1} & die Prüfansicht aus Abschnitt~\ref{sec:pro
 Tabellenblatt & \ffile{Strg+Alt+2} & alle Bereiche in einer Tabelle (Entwurf~3)\\
 Notenskala    & \ffile{Strg+Alt+3} & Notenbänder und Schieber (Entwurf~4)\\
 Karten        & \ffile{Strg+Alt+4} & Karten mit Ergebniskacheln (Entwurf~1)\\
+Dashboard     & \ffile{Strg+Alt+5} & drei Spalten, Simulationsbalken (Entwurf~2)\\
+Bewertungsbogen & \ffile{Strg+Alt+6} & Formular im Stil des IHK--Bogens (Entwurf~5)\\
 \end{tabular}
 \end{center}
 Auf dem Mac steht \ffile{Cmd} statt \ffile{Strg}. Alle Ansichten zeigen denselben Prüfling und
@@ -736,37 +738,41 @@ Bestehensregeln.
 Rechts die Simulationen als Tabellen wie in der Standardansicht (ein Klick auf eine Zeile übernimmt
 deren Wert, die aktuelle Zeile ist gelb) und der Prüfungsausschuss.
 
-\subsection{Weitere Entwürfe}
-Die übrigen Entwürfe sollen als weitere Ansichten folgen. Die Abbildungen sind Entwürfe (keine
-Bildschirmfotos), alle mit demselben Beispiel: T1~50, Dokumentation~55, Präsentation~55, T22~45
-mit Ergänzungsprüfung~59, T23~40, WiSo~55 -- Teil~2 = 53, Gesamt = 52, bestanden;
-Bestehensgrenze in T21b ab 46~Punkten.
+\subsection{Dashboard}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{ansicht-dashboard}
+  \caption{Ansicht \emph{Dashboard} mit dem Beispielprüfling (helle Darstellung)}
+\end{figure}
+Drei Spalten. Links Prüfling, Zeitmessung (große Anzeige), Prüfer und \emph{Datei}: die aktuelle
+Datei bzw. der Arbeitsordner und die Knöpfe \emph{Arbeitsordner \ldots}, \emph{Speichern},
+\emph{Neuer Prüfling} und \emph{Ausgabeblatt \ldots} (dasselbe wie im Menü \emph{Datei}). In der
+Mitte die Bereiche als Kacheln, die Projektarbeit gestrichelt als Summe, darunter Teil~1, Teil~2 und
+Gesamt. In den schriftlichen Bereichen erscheint \emph{MEP}, wo eine Ergänzungsprüfung zulässig ist;
+ein Klick öffnet darunter das Punktefeld und zeigt den gewerteten Wert, ein zweiter Klick nimmt sie
+zurück.
 
+Rechts die Simulationen als farbiger Balken über 0 bis 100 Punkte: rot nicht bestanden, orange
+\emph{knapp} (der Bereich reicht, die Prüfung aber noch nicht), grün bestanden (heller, sobald der
+Bereich befriedigend oder besser ist). Die Zahlen darüber sind die Schwellen, die weiße Marke der
+aktuelle Wert; der Tooltip nennt für jede Stelle Noten und Bestehen. Darunter die Tabelle, deren
+Zeilen per Klick übernommen werden. Die Farben folgen der Systemeinstellung; im Dunkelmodus sieht
+die Ansicht aus wie der Entwurf.
+
+\subsection{Bewertungsbogen}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf1-karten}
-  \caption{Entwurf 1 -- \emph{Karten}: hell, Prüfling oben, Ergebnisse als Kacheln}
+  \includegraphics[width=\textwidth]{ansicht-bewertungsbogen}
+  \caption{Ansicht \emph{Bewertungsbogen} mit dem Beispielprüfling}
 \end{figure}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{entwurf2-dashboard}
-  \caption{Entwurf 2 -- \emph{Dashboard}: dunkel, Simulation als Schwellen--Skala}
-\end{figure}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{entwurf3-tabellenblatt}
-  \caption{Entwurf 3 -- \emph{Tabellenblatt}: alle Bereiche in einer Tabelle mit Gewichtung}
-\end{figure}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{entwurf4-notenskala}
-  \caption{Entwurf 4 -- \emph{Notenskala}: Notenbänder je Bereich, Simulation als Schieberegler}
-\end{figure}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{entwurf5-bewertungsbogen}
-  \caption{Entwurf 5 -- \emph{Bewertungsbogen}: Formular--Optik}
-\end{figure}
+Links ein Blatt im Stil des IHK--Bogens: Kopf mit Prüfling, Prüflingsnummer, Ausschuss, Datum,
+Fachrichtung und \emph{Wiederholungsprüfung}; darunter die Tabelle mit Gewichtung, Punkten,
+\emph{MEP}, Ergebnis und Note als Ziffer (Tooltip: Note als Wort; unter 50~Punkten rot). Die
+Ergänzungsprüfung wird in der Spalte \emph{MEP} angekreuzt (nur wo zulässig), daneben die Punkte.
+Bei einer Wiederholungsprüfung erscheint die Spalte \emph{B}. Unter der Tabelle das
+Prüfungsergebnis -- \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} mit den nicht erfüllten
+Bestehensregeln -- und der Prüfungsausschuss. Rechts Zeitmessung, Simulationen und \emph{Datei} wie
+im Dashboard.
 
 % =====================================================================
 \section{Prüfung der Berechnung}
@@ -782,10 +788,8 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 
 % =====================================================================
 \section{Stand der Entwicklung}
-Gegenüber PIHK~3.6 fehlen in dieser Version noch:
-\begin{itemize}
-\item die Ansichten nach den Entwürfen 2 und 5 (Abschnitt~\ref{sec:ansichten}).
-\end{itemize}
+Die zuletzt hier aufgeführten offenen Punkte gegenüber PIHK~3.6 -- die Ansichten nach den
+Entwürfen~1 bis~5 -- sind mit Version~1.2.0 umgesetzt (Abschnitt~\ref{sec:ansichten}).
 
 % =====================================================================
 \section{Plattform}
@@ -852,7 +856,7 @@ die Bewertung durch den Prüfungsausschuss.
 \hline
 Datum & Änderung & Version\\
 \hline
-in Arbeit & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt}, \emph{Notenskala} und \emph{Karten} & 1.2.0\\
+in Arbeit & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt}, \emph{Notenskala}, \emph{Karten}, \emph{Dashboard} und \emph{Bewertungsbogen}; Arbeitsordner; Neuer Prüfling inkl.\ Anwesenheit & 1.2.0\\
 \hline
 01.12.2026 & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
 Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\

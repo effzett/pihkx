@@ -98,7 +98,7 @@ void simTabelleEinrichten(QTableWidget *t)
 // Tabelle genau so hoch wie ihr Inhalt (keine Bildlaufleiste in den Simulationen)
 void anInhaltAnpassen(QTableWidget *t)
 {
-    int h = t->horizontalHeader()->isVisible() ? t->horizontalHeader()->sizeHint().height() : 0;
+    int h = t->horizontalHeader()->isHidden() ? 0 : t->horizontalHeader()->sizeHint().height();
     for (int r = 0; r < t->rowCount(); ++r)
         h += t->rowHeight(r);
     t->setFixedHeight(h + 2 * t->frameWidth() + 2);

@@ -17,11 +17,21 @@ class Ansicht : public QWidget {
 public:
     Ansicht(pihkx::Sitzung *sitzung, QWidget *parent = nullptr) : QWidget(parent), m_sitzung(sitzung) {}
 
+    // Befehle, die das Hauptfenster ausführt (für Ansichten mit eigenen Knöpfen)
+    enum class Befehl { Neu, NeuMitAnwesenheit, Oeffnen, Speichern, Ausgabeblatt, Arbeitsordner };
+
     // Fokus auf das Namensfeld (nach „Neuer Prüfling“)
     virtual void fokusAufName() {}
+    // aktuelle Datei (leer = noch nicht gespeichert) und Arbeitsordner, für Ansichten, die sie zeigen
+    virtual void zeigeDatei(const QString &pfad, const QString &arbeitsordner)
+    {
+        Q_UNUSED(pfad)
+        Q_UNUSED(arbeitsordner)
+    }
 
 signals:
     void prueferVerwaltenGewuenscht();
+    void befehlGewuenscht(Ansicht::Befehl befehl);
 
 protected:
     pihkx::Sitzung *m_sitzung;
@@ -36,7 +46,7 @@ inline const char *const Orange = "#d98a00";
 
 // Farben passend zur aktuellen Palette (hell/dunkel). Stilvorlagen mit Platzhaltern:
 // %G% gedämpfte Schrift, %R% Rahmen, %D% abgeschaltet, %FL% leichte Fläche,
-// %OK% / %NOK% grün/rot getönte Fläche. setzeStil merkt die Vorlage am Widget;
+// %OK% / %NOK% grün/rot getönte Fläche, %AK% Akzent (Dunkelblau, im Dunkeln hell). setzeStil merkt die Vorlage am Widget;
 // wendeStileAn setzt sie (z. B. nach einem Wechsel Hell/Dunkel) für alle Kinder neu ein.
 QColor mische(const QColor &a, const QColor &b, double anteilA);
 void setzeStil(QWidget *w, const QString &vorlage);

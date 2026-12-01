@@ -49,6 +49,8 @@ void wendeStilAn(QWidget *w)
     stil.replace(QLatin1String("%OK%"), mische(QColor(QLatin1String(Gruen)), grund, 0.16).name());
     stil.replace(QLatin1String("%NOK%"), mische(QColor(QLatin1String(Rot)), grund, 0.16).name());
     stil.replace(QLatin1String("%FL%"), mische(text, grund, 0.06).name());
+    // Akzentfarbe (Dunkelblau wie auf dem IHK-Bogen, im Dunkelmodus aufgehellt)
+    stil.replace(QLatin1String("%AK%"), QLatin1String(grund.lightness() < 128 ? "#8db4f0" : "#0b3a7a"));
     w->setStyleSheet(stil);
 }
 
