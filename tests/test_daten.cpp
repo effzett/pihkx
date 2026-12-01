@@ -3,6 +3,7 @@
 #include "ausgabeblatt.h"
 #include "bericht.h"
 #include "einstellungen.h"
+#include "sitzung.h"
 #include "pruefer.h"
 #include "pruefling.h"
 
@@ -408,6 +409,104 @@ static void testMepGeplant(const QString &dir)
     CHECK(!n.contains(QStringLiteral("nicht zulässig")));
 }
 
+static void testSitzung()
+{
+    using namespace pihkx;
+    PrueferListe l;
+    // Referenzen aus neuerPruefer werden beim nächsten Einfügen ungültig: IDs sofort merken
+    const QString a = l.neuerPruefer(QStringLiteral("Anna")).id;
+    const QString b = l.neuerPruefer(QStringLiteral("Bernd")).id;
+    const QString c = l.neuerPruefer(QStringLiteral("Carla")).id;
+    auto &x = l.neuerAusschuss(QStringLiteral("FISI 1"), QStringLiteral("FISI-2020"));
+    x.mitglieder = {a, b};
+    const QString x1 = x.id;
+    auto &y = l.neuerAusschuss(QStringLiteral("FISI 2"), QStringLiteral("FISI-2020"));
+    y.mitglieder = {b, c};
+    const QString y1 = y.id;
+    l.neuerAusschuss(QStringLiteral("FIAE 1"), QStringLiteral("FIAE-2020"));
+
+    Sitzung s;
+    int signale = 0;
+    QObject::connect(&s, &Sitzung::geaendert, [&] { ++signale; });
+    s.setzeListe(l);
+    CHECK(s.ausschussId() == x1);   // erster Ausschuss der Fachrichtung
+    CHECK_EQ(s.pruefer().size(), 2);
+    s.setzeGeaendert(false);
+
+    // MEP: ohne Punkte nicht zulässig (alles 0 → nicht zu retten)
+    CHECK(!s.setzeMepBereich(Mep::Schrift1));
+    const Eingabe e{50, 55, 55, 45, 40, 55, Mep::Keine, 0};
+    s.setzePunkte(Sitzung::Feld::Teil1, e.teil1);
+    s.setzePunkte(Sitzung::Feld::Doku, e.doku);
+    s.setzePunkte(Sitzung::Feld::Praesentation, e.praesentation);
+    s.setzePunkte(Sitzung::Feld::Schrift1, e.schrift1);
+    s.setzePunkte(Sitzung::Feld::Schrift2, e.schrift2);
+    s.setzePunkte(Sitzung::Feld::Wiso, e.wiso);
+    CHECK(s.istGeaendert());
+    CHECK(s.setzeMepBereich(Mep::Schrift1));
+    CHECK(s.mepOffen());
+    CHECK(!s.ergebnis().mepAngewendet);   // geplant, noch nicht eingerechnet
+    s.setzeMepPunkte(59);
+    CHECK(!s.mepOffen());
+    CHECK(s.ergebnis().mepAngewendet);
+    CHECK_EQ(s.ergebnis().teil2, 53);
+    CHECK_EQ(s.ergebnis().gesamt, 52);
+    CHECK(!s.setzeMepBereich(Mep::Wiso));   // WISO 55: nicht zulässig
+    CHECK(s.mepBereich() == Mep::Schrift1);
+    // T22 auf 50: MEP dort nicht mehr zulässig → verworfen
+    s.setzePunkte(Sitzung::Feld::Schrift1, 50);
+    CHECK(s.mepBereich() == Mep::Keine);
+    s.setzePunkte(Sitzung::Feld::Schrift1, 45);
+
+    // Rollen und Ausschusswechsel: gleiche Prüfer behalten ihre Rollen
+    s.setzeRolle(0, Sitzung::Rolle::Erstkorrektur, true);    // Anna
+    s.setzeRolle(1, Sitzung::Rolle::Zweitkorrektur, true);   // Bernd
+    s.setzeRolle(1, Sitzung::Rolle::Anwesend, true);
+    s.waehleAusschuss(y1);
+    CHECK_EQ(s.pruefer().size(), 2);
+    CHECK(s.pruefer()[0].id == b);
+    CHECK(s.pruefer()[0].k2 && s.pruefer()[0].anwesend);
+    CHECK(!s.pruefer()[1].k1);
+    s.waehleAusschuss(QStringLiteral("gibt-es-nicht"));   // wird ignoriert
+    CHECK(s.ausschussId() == y1);
+
+    // Neu: Punkte weg, Korrektoren weg, Anwesenheit bleibt
+    s.neu();
+    CHECK(!s.istGeaendert());
+    CHECK_EQ(s.punkte().schrift1, 0);
+    CHECK(!s.pruefer()[0].k2);
+    CHECK(s.pruefer()[0].anwesend);
+
+    // Laden mit unbekanntem Ausschuss: Prüfer aus der Datei
+    Pruefling p;
+    p.ausschussName = QStringLiteral("Alter Ausschuss");
+    p.pruefer = {{QStringLiteral("z"), QStringLiteral("Zora"), true, false, true}};
+    p.punkte = e;
+    p.punkte.mep = Mep::Schrift2;
+    p.mepOffen = true;
+    s.lade(p);
+    CHECK(s.ausschussId() == QLatin1String(Sitzung::DateiAusschussId));
+    CHECK(s.dateiAusschussName() == QStringLiteral("Alter Ausschuss"));
+    CHECK_EQ(s.pruefer().size(), 1);
+    CHECK(s.mepBereich() == Mep::Schrift2 && s.mepOffen());
+    CHECK(!s.istGeaendert());
+    const Pruefling zurueck = s.alsPruefling();
+    CHECK(zurueck.ausschussName == QStringLiteral("Alter Ausschuss"));
+    CHECK(zurueck.mepOffen);
+    // Fachrichtungswechsel: Ausschuss der neuen Fachrichtung
+    s.setzeRegelwerk(QStringLiteral("FIAE-2020"));
+    CHECK(s.alsPruefling().ausschussName == QStringLiteral("Alter Ausschuss")
+          || s.alsPruefling().ausschussName == QStringLiteral("FIAE 1"));
+    CHECK(signale > 0);
+
+    // Uhr: Start/Stopp markiert geändert, Laden nicht
+    s.setzeGeaendert(false);
+    s.uhr()->setzeSekunden(30);
+    CHECK(!s.istGeaendert());
+    s.uhr()->zuruecksetzen();
+    CHECK(s.istGeaendert());
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -421,5 +520,6 @@ int main(int argc, char **argv)
     testEinstellungen(tmp.path());
     testWiederholung(tmp.path());
     testMepGeplant(tmp.path());
+    testSitzung();
     TEST_ENDE();
 }

@@ -7,6 +7,23 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.2.0] – unveröffentlicht
+
+### Neu
+- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1, Strg+Alt+2; auf dem Mac Cmd+Alt); die
+  Wahl wird gespeichert und lässt sich auch in den Einstellungen festlegen. Alle Ansichten
+  rechnen mit demselben Kern und zeigen denselben Prüfling – Umschalten verliert nichts, auch
+  die laufende Zeitmessung nicht.
+- Ansicht „Tabellenblatt“ (Entwurf 3): alle Bereiche in einer Tabelle mit Gewichtung, Punkten,
+  MEP-Spalte, gewerteten Punkten und farbiger Note; Teil 2 und Gesamtergebnis als Summenzeilen;
+  MEP direkt in der Zeile eintragen („offen“ = geplant), „MEP zurücknehmen“ als Link;
+  Zeitmessung und Simulationen (T21b, MEP mit Markierung der aktuellen Zeile) rechts daneben.
+
+### Geändert
+- Intern: Prüflingsdaten, Ausschussbesetzung und Zeitmessung liegen in einem gemeinsamen Modell
+  (`Sitzung`), die Oberfläche ist davon getrennt. Die bisherige Oberfläche heißt jetzt Ansicht
+  „Standard“ und verhält sich wie in 1.1.
+
 ## [1.1.0] – 2026-12-01
 
 ### Neu

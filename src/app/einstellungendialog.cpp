@@ -1,4 +1,5 @@
 #include "einstellungendialog.h"
+#include "hauptfenster.h"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -43,6 +44,10 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
     m_start->addItem(tr("zuletzt verwendete"), QString());
     for (const Regelwerk &rw : Regelwerk::alle())
         m_start->addItem(QString::fromStdString(rw.beruf + " – " + rw.fachrichtung), QString::fromStdString(rw.id));
+    m_ansicht = new QComboBox(allg);
+    for (const auto &a : Hauptfenster::ansichten())
+        m_ansicht->addItem(QString(a.second).remove(QLatin1Char('&')), a.first);
+    fa->addRow(tr("Ansicht"), m_ansicht);
     fa->addRow(tr("Fachrichtung beim Start"), m_start);
     m_soll = new QSpinBox(allg);
     m_soll->setRange(1, 180);
@@ -113,6 +118,7 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
 
     // Werte setzen
     waehle(m_start, e.startRegelwerk);
+    waehle(m_ansicht, e.ansicht);
     m_soll->setValue(e.sollzeitMinuten);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(e.dateinamen.teile[i]));
@@ -130,6 +136,7 @@ Einstellungen EinstellungenDialog::einstellungen() const
     Einstellungen e;
     e.startRegelwerk = m_start->currentData().toString();
     e.sollzeitMinuten = m_soll->value();
+    e.ansicht = m_ansicht->currentData().toString();
     for (int i = 0; i < 3; ++i)
         e.dateinamen.teile[i] = static_cast<Dateinamensmuster::Teil>(m_teil[i]->currentData().toInt());
     e.dateinamen.trenner = m_trenner->currentData().toString();
@@ -147,6 +154,7 @@ void EinstellungenDialog::setzeStandard()
 {
     const Einstellungen std;
     waehle(m_start, std.startRegelwerk);
+    waehle(m_ansicht, std.ansicht);
     m_soll->setValue(std.sollzeitMinuten);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(std.dateinamen.teile[i]));
