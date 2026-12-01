@@ -1,0 +1,63 @@
+# Änderungshistorie PIHKX
+
+Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
+[Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`).
+
+**Versionsnummer an drei Stellen gleich halten** (ein Test in `ctest` prüft das):
+`PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
+Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
+
+## [1.0.0] – 2026-12-01
+
+Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu aufgebaut.
+
+### Neu
+- Rechenkern in reinem C++17: Notenschlüssel, Regelwerke aller vier Fachrichtungen
+  Fachinformatiker/-in nach FIAusbV 2020, Bewertung, Bestehensregeln, Zulässigkeit der
+  mündlichen Ergänzungsprüfung (MEP), Simulation Präsentation + Fachgespräch und MEP.
+- Vergleichstest gegen die Rechenlogik von PIHK 3.6.0: keine Abweichung in 116 Mio. Fällen
+  (Standardlauf in `ctest`: 2,8 Mio. Fälle).
+- Prüferliste als eigene Datei: Prüfer mit fester ID, optional Gruppe (Arbeitgeber,
+  Arbeitnehmer, Lehrkraft), Telefon Firma/privat, E-Mail, Bemerkung; Ausschüsse je
+  Fachrichtung, ein Prüfer in mehreren Ausschüssen möglich; Dialog „Prüfer und Ausschüsse“.
+- Prüflingsdatei (JSON, Formatversion 1) mit Prüfling, Datum, Punkten, MEP, Ausschuss und
+  Rollen (Erst-/Zweitkorrektur, anwesend); Ergebnisse werden nicht gespeichert, sondern
+  immer neu berechnet.
+- Prüfung der Ausschussbesetzung mit Hinweis, wenn ein Korrektor nicht anwesend ist.
+- Vorläufige Prüfansicht mit Simulationen; Klick auf eine Simulationszeile übernimmt den Wert;
+  MEP-Simulation als Vorschau, bevor ein Bereich gewählt ist.
+- Neues Programmsymbol (Tacho mit Notengrenzen), Windows-Installer mit eigener AppId,
+  macOS-Installationsskript, Handbuch (LaTeX).
+- Voreingestellte Fachrichtung: Systemintegration.
+- `tools/mac-test.sh`: auf dem Mac lokal bauen und starten bzw. eine heruntergeladene DMG installieren.
+- Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
+- Ausgabeblatt als PDF in zwei Varianten: im Stil der IHK-Niederschrift (Rechenweg Zeile für
+  Zeile, Ankreuzfeld, Unterschriften) und als Übersicht (Bereiche, Bestehensregeln, Rechenweg
+  mit ungerundeten Zwischenwerten, MEP-Grenzen, beteiligte Prüfer); immer auf einer A4-Seite, die
+  Schrift wird bei Bedarf verkleinert. In der Niederschrift-Variante stehen die Rechenzeichen
+  in einem festen Raster; Werte, die in der IHK-Niederschrift von Hand eingetragen werden
+  (Projektarbeit, Summe/Ergebnis Teil 2, Gesamtergebnis, ggf. MEP-Zeile), sind hellrot hinterlegt.
+- Handbuch: Formeln in der Textschrift (mathastext), Spalte §§ der Bereichstabelle erklärt.
+- Bericht über einen Ordner als PDF (A4 quer): je Prüfling Punkte, MEP, Teil 2, Gesamt,
+  Ergebnis, Korrektoren und anwesende Prüfer als Kürzel; Legende der Bereiche; Zusammenfassung
+  mit Notenspiegel und Prüfertabelle (Kürzel, Einsätze);
+  ungültige Dateien werden mit Grund aufgeführt.
+- Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
+  Inhaltsverzeichnis), Über PIHKX.
+- Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und
+  Rechenweg stimmen mit dem Formular der IHK überein.
+- Testbuilds zeigen eine Build-Kennung in Titel und Prüflingsdatei
+  (z. B. `1.0.0-dev.17+ab12cd3`); Releases nur die Versionsnummer.
+
+### Geändert gegenüber PIHK 3.6.0
+- Simulationen zeigen immer eine Zeile für 0 Punkte.
+- Prüferliste wird sofort gespeichert (mit Sicherungskopie) statt beim Beenden nach Rückfrage;
+  „Abbrechen“ im Dialog verwirft Änderungen.
+- Prüflingsdateien: neues Format (ISO-Datum, Zahlen statt Text); kaputte oder ungültige
+  Dateien werden mit Meldung abgelehnt; fehlt der Ausschuss in der Prüferliste, werden Prüfer
+  und Rollen aus der Datei angezeigt.
+- Prüfertabelle (K1/K2/anwesend) und Mitgliederliste der Ausschüsse mit echten
+  Ankreuzfeldern (vorher im macOS-Dunkelmodus nicht sichtbar, Anhaken im Dialog ohne Wirkung).
+
+### Noch nicht übernommen aus PIHK
+- Timer für die Präsentation, einstellbares Dateinamensmuster.

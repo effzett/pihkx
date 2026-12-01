@@ -56,6 +56,15 @@ PIHKX rechnet nachweislich identisch (Vergleichstest `tests/test_vergleich_pihk3
     nicht geprüft wird, ob K1/K2 anwesend sind. Gruppenzugehörigkeit (Arbeitgeber,
     Arbeitnehmer, Lehrkraft) ist nicht erfasst – Rechtslage vor einer Umsetzung prüfen.
 
+## Umsetzung in PIHKX
+
+Stand develop nach 0.1.0: Nr. 1, 2 und 6–14 sind umgesetzt (Prüferliste als eigene
+JSON-Datei mit IDs, Sofortspeicherung mit Sicherung, Dialog mit echtem Abbrechen,
+Rollen beim Prüfling, neues Prüflingsformat mit Fehlermeldungen; siehe
+`docs/dateiformate.md`). Nr. 15: zusätzlich Hinweis, wenn ein Korrektor nicht als anwesend
+markiert ist; Gruppe ist als optionale Angabe erfasst, wird aber nicht geprüft.
+Offen: Nr. 3 (MEP geplant).
+
 ## Vorschläge für PIHKX
 
 - Prüferstamm als eigene JSON-Datei (Fachrichtung → Ausschuss → Prüfer mit fester ID,

@@ -15,3 +15,12 @@ CMakeUserPresets.json
 
 # Windows
 Thumbs.db
+
+# LaTeX-Zwischendateien (Handbuch); die PDF baut und committet Frank
+docs/handbuch/*.aux
+docs/handbuch/*.log
+docs/handbuch/*.toc
+docs/handbuch/*.out
+docs/handbuch/*.fls
+docs/handbuch/*.fdb_latexmk
+docs/handbuch/*.synctex.gz

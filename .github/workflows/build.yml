@@ -42,11 +42,19 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             VERSION="$GITHUB_REF_NAME"
+            BUILD=""
           else
             VERSION=$(perl -ne 'print $1 if /set\(PIHKX_VERSION\s+"([^"]+)"/' CMakeLists.txt)
           fi
-          echo "Version: $VERSION"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            BUILD="dev.${GITHUB_RUN_NUMBER}+${GITHUB_SHA::7}"
+          fi
+          echo "Version: $VERSION  Build: ${BUILD:-(Release)}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          # Dateinamen: Testbuilds mit Laufnummer, damit Downloads unterscheidbar sind
+          if [[ -n "$BUILD" ]]; then DATEI="$VERSION-dev.${GITHUB_RUN_NUMBER}"; else DATEI="$VERSION"; fi
+          echo "datei=$DATEI" >> "$GITHUB_OUTPUT"
 
       - name: Qt installieren
         uses: jurplel/install-qt-action@v4
@@ -64,7 +72,7 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSDIR=%%i"
           echo Visual Studio: %VSDIR%
           call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DPIHKX_VERSION=${{ steps.ver.outputs.version }} || exit /b 1
+          cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DPIHKX_VERSION=${{ steps.ver.outputs.version }} "-DPIHKX_BUILD=${{ steps.ver.outputs.build }}" || exit /b 1
           cmake --build build || exit /b 1
           ctest --test-dir build --output-on-failure || exit /b 1
 
@@ -74,7 +82,11 @@ jobs:
         run: |
           $dist = "dist\PIHKX-${{ steps.ver.outputs.version }}"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
-          Copy-Item build\src\app\PIHKX.exe $dist\
+          # Ort der EXE haengt von CMAKE_RUNTIME_OUTPUT_DIRECTORY ab (qt_standard_project_setup)
+          $exe = Get-ChildItem -Path build -Recurse -Filter PIHKX.exe | Select-Object -First 1
+          if (-not $exe) { throw "PIHKX.exe nicht im Build-Ordner gefunden" }
+          Write-Host "EXE: $($exe.FullName)"
+          Copy-Item $exe.FullName $dist\
           windeployqt --release --no-compiler-runtime --dir $dist "$dist\PIHKX.exe"
           # MSVC-Laufzeit-DLLs direkt beilegen (kein separates vc_redist noetig)
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -85,7 +97,7 @@ jobs:
           Write-Host "CRT: $($crt.FullName)"
           Copy-Item "$($crt.FullName)\*.dll" $dist\
           Copy-Item LICENSE $dist\
-          Compress-Archive -Path "$dist\*" -DestinationPath "dist\PIHKX-${{ steps.ver.outputs.version }}-win64.zip"
+          Compress-Archive -Path "$dist\*" -DestinationPath "dist\PIHKX-${{ steps.ver.outputs.datei }}-win64.zip"
 
       - name: Installer (Windows, Inno Setup)
         if: runner.os == 'Windows'
@@ -109,14 +121,16 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
-            -DPIHKX_VERSION=${{ steps.ver.outputs.version }}
+            -DPIHKX_VERSION=${{ steps.ver.outputs.version }} "-DPIHKX_BUILD=${{ steps.ver.outputs.build }}"
           cmake --build build -j"$(sysctl -n hw.ncpu)"
           ctest --test-dir build --output-on-failure
 
       - name: Paketieren (macOS)
         if: runner.os == 'macOS'
         run: |
-          cd build/src/app
+          APP=$(find build -maxdepth 4 -type d -name PIHKX.app | head -1)
+          [ -n "$APP" ] || { echo "PIHKX.app nicht gefunden"; exit 1; }
+          cd "$(dirname "$APP")"
           macdeployqt PIHKX.app
           # Ad-hoc-Signatur (ohne Apple-Entwicklerkonto), noetig auf Apple Silicon
           codesign --force --deep --sign - PIHKX.app
@@ -125,16 +139,31 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist/dmg"
           cp -R PIHKX.app "$GITHUB_WORKSPACE/dist/dmg/"
           cd "$GITHUB_WORKSPACE/dist"
-          hdiutil create -volname "PIHKX ${{ steps.ver.outputs.version }}" \
-            -srcfolder dmg -ov -format UDZO \
-            "PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+          VOL="PIHKX ${{ steps.ver.outputs.version }}"
+          DMG="PIHKX-${{ steps.ver.outputs.datei }}-macos-arm64.dmg"
+          hdiutil create -volname "$VOL" -srcfolder dmg -ov -format UDRW roh.dmg
+          # Volume-Symbol setzen (best effort: ohne SetFile bleibt das Standardsymbol)
+          MNT=$(mktemp -d)
+          if hdiutil attach roh.dmg -nobrowse -noverify -mountpoint "$MNT"; then
+            cp "$GITHUB_WORKSPACE/resources/pihkx.icns" "$MNT/.VolumeIcon.icns"
+            SETFILE=$(xcrun --find SetFile 2>/dev/null || true)
+            if [ -n "$SETFILE" ]; then
+              "$SETFILE" -c icnC "$MNT/.VolumeIcon.icns" || true
+              "$SETFILE" -a C "$MNT" || true
+            else
+              echo "SetFile nicht gefunden - DMG ohne eigenes Symbol"
+            fi
+            hdiutil detach "$MNT"
+          fi
+          hdiutil convert roh.dmg -format UDZO -ov -o "$DMG"
+          rm -f roh.dmg
           # Kopie mit festem Namen fuer install-macos.sh (releases/latest/download/...)
-          cp "PIHKX-${{ steps.ver.outputs.version }}-macos-arm64.dmg" PIHKX-macos-arm64.dmg
+          cp "$DMG" PIHKX-macos-arm64.dmg
 
       - name: Artefakt hochladen
         uses: actions/upload-artifact@v7
         with:
-          name: PIHKX-${{ matrix.name }}
+          name: PIHKX-${{ steps.ver.outputs.datei }}-${{ matrix.name }}
           path: |
             dist/*.zip
             dist/*-setup.exe
@@ -166,6 +195,13 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Handbuch beilegen (falls vorhanden)
+        run: |
+          if [ -f docs/handbuch/pihkx.pdf ]; then
+            cp docs/handbuch/pihkx.pdf "artifacts/PIHKX-Handbuch-${GITHUB_REF_NAME}.pdf"
+          else
+            echo "docs/handbuch/pihkx.pdf fehlt - Release ohne Handbuch"
+          fi
       - name: Pruefsummen (SHA256SUMS.txt)
         run: |
           cd artifacts
