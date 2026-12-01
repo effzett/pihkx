@@ -34,6 +34,8 @@ struct Einstellungen {
     // Fachrichtung beim Programmstart: leer = zuletzt verwendete
     QString startRegelwerk;
     Dateinamensmuster dateinamen;
+    // Sollzeit der Zeitmessung (Präsentation; bei Bedarf Präsentation + Fachgespräch)
+    int sollzeitMinuten = 15;
 
     static Einstellungen laden(QSettings &s);
     void speichern(QSettings &s) const;

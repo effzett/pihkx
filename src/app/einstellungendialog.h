@@ -8,6 +8,7 @@
 
 class QComboBox;
 class QLabel;
+class QSpinBox;
 
 class EinstellungenDialog : public QDialog {
     Q_OBJECT
@@ -23,6 +24,7 @@ private:
 
     pihkx::Pruefling m_beispiel;
     QComboBox *m_start = nullptr;
+    QSpinBox *m_soll = nullptr;
     QComboBox *m_teil[3] = {nullptr, nullptr, nullptr};
     QComboBox *m_trenner = nullptr;
     QComboBox *m_leerzeichen = nullptr;

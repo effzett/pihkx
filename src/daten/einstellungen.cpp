@@ -93,6 +93,7 @@ Einstellungen Einstellungen::laden(QSettings &s)
 {
     Einstellungen e;
     e.startRegelwerk = s.value(QStringLiteral("einstellungen/startRegelwerk")).toString();
+    e.sollzeitMinuten = qBound(1, s.value(QStringLiteral("einstellungen/sollzeitMinuten"), 15).toInt(), 180);
     s.beginGroup(QStringLiteral("dateinamen"));
     const Dateinamensmuster std;
     for (int i = 0; i < 3; ++i)
@@ -110,6 +111,7 @@ Einstellungen Einstellungen::laden(QSettings &s)
 void Einstellungen::speichern(QSettings &s) const
 {
     s.setValue(QStringLiteral("einstellungen/startRegelwerk"), startRegelwerk);
+    s.setValue(QStringLiteral("einstellungen/sollzeitMinuten"), sollzeitMinuten);
     s.beginGroup(QStringLiteral("dateinamen"));
     for (int i = 0; i < 3; ++i)
         s.setValue(QStringLiteral("teil%1").arg(i + 1), QString::fromLatin1(teilName(dateinamen.teile[i])));

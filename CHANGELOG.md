@@ -14,7 +14,11 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   Fachrichtung beim Start (zuletzt verwendete oder eine feste) und Muster für Dateinamen wie in
   PIHK – bis zu drei Bestandteile (Name, Datum, Prüflingsnummer) in beliebiger Reihenfolge,
   Trennzeichen, Ersatz für Leerzeichen im Namen, Datumsformat, mit Vorschau. Das Muster gilt
-  für neue Prüflingsdateien und die Ausgabeblätter.
+  für neue Prüflingsdateien und die Ausgabeblätter. Außerdem die Sollzeit der Zeitmessung.
+- Zeitmessung für Präsentation und Fachgespräch: Start/Stopp/Weiter/Zurücksetzen, Balken grün →
+  orange (ab 80 %) → rot (ab Sollzeit), überzogene Zeit („+2:12 überzogen“) bleibt nach „Stopp“
+  ablesbar; wird mit dem Prüfling gespeichert.
+- Notenschlüssel am unteren Fensterrand wie auf dem IHK-Bogen, in den Farben der Anzeige.
 
 ## [1.0.0] – 2026-12-01
 

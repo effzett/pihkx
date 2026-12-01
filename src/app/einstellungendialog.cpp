@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 
 using namespace pihkx;
@@ -43,6 +44,11 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
     for (const Regelwerk &rw : Regelwerk::alle())
         m_start->addItem(QString::fromStdString(rw.beruf + " – " + rw.fachrichtung), QString::fromStdString(rw.id));
     fa->addRow(tr("Fachrichtung beim Start"), m_start);
+    m_soll = new QSpinBox(allg);
+    m_soll->setRange(1, 180);
+    m_soll->setSuffix(tr(" min"));
+    m_soll->setToolTip(tr("Präsentation höchstens 15 min, Präsentation + Fachgespräch höchstens 30 min (FIAusbV)"));
+    fa->addRow(tr("Sollzeit der Zeitmessung"), m_soll);
     lay->addWidget(allg);
 
     // ---- Dateinamen
@@ -107,6 +113,7 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
 
     // Werte setzen
     waehle(m_start, e.startRegelwerk);
+    m_soll->setValue(e.sollzeitMinuten);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(e.dateinamen.teile[i]));
     waehle(m_trenner, e.dateinamen.trenner);
@@ -122,6 +129,7 @@ Einstellungen EinstellungenDialog::einstellungen() const
 {
     Einstellungen e;
     e.startRegelwerk = m_start->currentData().toString();
+    e.sollzeitMinuten = m_soll->value();
     for (int i = 0; i < 3; ++i)
         e.dateinamen.teile[i] = static_cast<Dateinamensmuster::Teil>(m_teil[i]->currentData().toInt());
     e.dateinamen.trenner = m_trenner->currentData().toString();
@@ -139,6 +147,7 @@ void EinstellungenDialog::setzeStandard()
 {
     const Einstellungen std;
     waehle(m_start, std.startRegelwerk);
+    m_soll->setValue(std.sollzeitMinuten);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(std.dateinamen.teile[i]));
     waehle(m_trenner, std.dateinamen.trenner);
