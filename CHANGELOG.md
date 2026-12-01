@@ -39,7 +39,8 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
   (Projektarbeit, Summe/Ergebnis Teil 2, Gesamtergebnis, ggf. MEP-Zeile), sind hellrot hinterlegt.
 - Handbuch: Formeln in der Textschrift (mathastext), Spalte §§ der Bereichstabelle erklärt.
 - Bericht über einen Ordner als PDF (A4 quer): je Prüfling Punkte, MEP, Teil 2, Gesamt,
-  Ergebnis und Korrektoren; Zusammenfassung mit Notenspiegel und Korrekturen je Prüfer;
+  Ergebnis, Korrektoren und anwesende Prüfer als Kürzel; Legende der Bereiche; Zusammenfassung
+  mit Notenspiegel und Prüfertabelle (Kürzel, Einsätze);
   ungültige Dateien werden mit Grund aufgeführt.
 - Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
   Inhaltsverzeichnis), Über PIHKX.

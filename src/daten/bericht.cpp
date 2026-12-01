@@ -35,13 +35,62 @@ QString bereichZelle(int punkte, const QString &zusatz = QString())
     return QStringLiteral("<td class='r'>%1%2</td>").arg(t, zusatz);
 }
 
-QString namenMit(const QList<PrueferEintrag> &pruefer, bool PrueferEintrag::*rolle)
+QString kuerzelMit(const QList<PrueferEintrag> &pruefer, bool PrueferEintrag::*rolle,
+                   const QMap<QString, QString> &kuerzel)
 {
-    QStringList namen;
+    QStringList liste;
     for (const PrueferEintrag &pe : pruefer)
         if (pe.*rolle)
-            namen << pe.name;
-    return namen.isEmpty() ? QStringLiteral("–") : esc(namen.join(QStringLiteral(", ")));
+            liste << kuerzel.value(pe.name, pe.name);
+    return liste.isEmpty() ? QStringLiteral("–") : esc(liste.join(QStringLiteral(", ")));
+}
+
+// Kürzel aus Vor- und Nachname, z. B. "Frank Zimmermann" -> "FZ"
+QString grundKuerzel(const QString &name)
+{
+    const QStringList teile = name.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (teile.isEmpty())
+        return QStringLiteral("?");
+    if (teile.size() == 1)
+        return teile.first().left(2);
+    return QString(teile.first().at(0).toUpper()) + teile.last().at(0).toUpper();
+}
+
+// Eindeutige Kürzel für alle Namen: bei Gleichstand wird der Nachname verlängert (FZ -> FZi)
+QMap<QString, QString> kuerzelFuer(QStringList namen)
+{
+    namen.removeDuplicates();
+    QMap<QString, QString> ergebnis;
+    QMap<QString, QStringList> nachKuerzel;
+    for (const QString &n : namen)
+        nachKuerzel[grundKuerzel(n)] << n;
+    for (auto it = nachKuerzel.cbegin(); it != nachKuerzel.cend(); ++it) {
+        if (it.value().size() == 1) {
+            ergebnis[it.value().first()] = it.key();
+            continue;
+        }
+        for (const QString &n : it.value()) {
+            const QString nachname = n.simplified().section(QLatin1Char(' '), -1);
+            QString k = it.key();
+            int i = 1;
+            // so lange verlängern, bis kein anderer Name dieser Gruppe dasselbe Kürzel ergibt
+            for (; i < nachname.size(); ++i) {
+                const QString kandidat = it.key() + nachname.mid(1, i);
+                bool eindeutig = true;
+                for (const QString &m : it.value())
+                    if (m != n && it.key() + m.simplified().section(QLatin1Char(' '), -1).mid(1, i) == kandidat)
+                        eindeutig = false;
+                if (eindeutig) {
+                    k = kandidat;
+                    break;
+                }
+            }
+            if (k == it.key())
+                k = it.key() + QString::number(it.value().indexOf(n) + 1);
+            ergebnis[n] = k;
+        }
+    }
+    return ergebnis;
 }
 
 const char *const Stil = R"(
@@ -137,11 +186,18 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
         "<th class='r'>Nr.</th><th>Datum</th><th>Prüfling</th>"
         "<th class='r'>T1</th><th class='r'>T21</th><th class='r'>T22</th><th class='r'>T23</th>"
         "<th class='r'>T24</th><th>MEP</th><th class='r'>Teil 2</th><th class='r'>Gesamt</th>"
-        "<th>Ergebnis</th><th>Erstkorrektur</th><th>Zweitkorrektur</th></tr></thead>");
+        "<th>Ergebnis</th><th>K1</th><th>K2</th><th>anwesend</th></tr></thead>");
+    QStringList alleNamen;
+    for (const BerichtEintrag &e : daten.eintraege)
+        for (const PrueferEintrag &pe : e.pruefling.pruefer)
+            if (pe.k1 || pe.k2 || pe.anwesend)
+                alleNamen << pe.name;
+    const QMap<QString, QString> kuerzel = kuerzelFuer(alleNamen);
+
     int nr = 0;
     int bestanden = 0, mitMep = 0, summeGesamt = 0;
     int spiegel[7] = {0, 0, 0, 0, 0, 0, 0};
-    QMap<QString, int> anzahlK1, anzahlK2;
+    QMap<QString, int> anzahlK1, anzahlK2, anzahlAnwesend;
     for (const BerichtEintrag &e : daten.eintraege) {
         const Pruefling &p = e.pruefling;
         const Ergebnis &erg = e.ergebnis;
@@ -155,6 +211,8 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
                 ++anzahlK1[pe.name];
             if (pe.k2)
                 ++anzahlK2[pe.name];
+            if (pe.anwesend)
+                ++anzahlAnwesend[pe.name];
         }
 
         QString mep = QStringLiteral("–");
@@ -190,13 +248,15 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
                  .arg(note(erg.teil2))
                  .arg(erg.gesamt)
                  .arg(note(erg.gesamt));
-        h += QStringLiteral("<td>%1</td><td>%2</td><td>%3</td></tr>")
+        h += QStringLiteral("<td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>")
                  .arg(ok ? QStringLiteral("<span class='gut'>bestanden</span>")
                          : QStringLiteral("<span class='schlecht'><b>nicht bestanden</b></span>"),
-                      namenMit(p.pruefer, &PrueferEintrag::k1), namenMit(p.pruefer, &PrueferEintrag::k2));
+                      kuerzelMit(p.pruefer, &PrueferEintrag::k1, kuerzel),
+                      kuerzelMit(p.pruefer, &PrueferEintrag::k2, kuerzel),
+                      kuerzelMit(p.pruefer, &PrueferEintrag::anwesend, kuerzel));
     }
     if (daten.eintraege.isEmpty())
-        h += QStringLiteral("<tr><td colspan='14'>Keine Prüflingsdateien im Ordner.</td></tr>");
+        h += QStringLiteral("<tr><td colspan='15'>Keine Prüflingsdateien im Ordner.</td></tr>");
     h += QStringLiteral("</table>");
     // Legende der Bereichskürzel je vorkommender Fachrichtung
     QStringList gezeigt;
@@ -222,7 +282,8 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
                       teile.join(QStringLiteral(" · ")));
     }
     h += QStringLiteral("<p class='klein'>Bei einer Ergänzungsprüfung (MEP) steht im Bereich der verrechnete Wert. "
-                        "Rot: unter 50 Punkten, fett: ungenügend. Teil 2 und Gesamt: Punkte (Note).</p>");
+                        "Rot: unter 50 Punkten, fett: ungenügend. Teil 2 und Gesamt: Punkte (Note). K1/K2: Erst-/Zweitkorrektur; "
+                        "Prüferkürzel in der Zusammenfassung.</p>");
 
     // Zusammenfassung
     const int n = daten.eintraege.size();
@@ -246,21 +307,21 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
         for (int i = 1; i <= 6; ++i)
             h += QStringLiteral("<td class='c'>%1</td>").arg(spiegel[i]);
         h += QStringLiteral("</tr></table></td><td width='40'></td><td valign='top'>");
-        // Korrekturen je Prüfer
-        QStringList alle = anzahlK1.keys();
-        for (const QString &k : anzahlK2.keys())
-            if (!alle.contains(k))
-                alle << k;
-        std::sort(alle.begin(), alle.end(),
-                  [](const QString &a, const QString &b) { return QString::localeAwareCompare(a, b) < 0; });
+        // Prüfer mit Kürzel und Einsätzen
+        QStringList alle = kuerzel.keys();
+        std::sort(alle.begin(), alle.end(), [&](const QString &a, const QString &b) {
+            return QString::localeAwareCompare(kuerzel.value(a), kuerzel.value(b)) < 0;
+        });
         if (!alle.isEmpty()) {
-            h += QStringLiteral("<table class='liste' cellspacing='0'><tr><th>Prüfer</th>"
-                                "<th class='r'>Erstkorrektur</th><th class='r'>Zweitkorrektur</th></tr>");
+            h += QStringLiteral("<table class='liste' cellspacing='0'><tr><th>Kürzel</th><th>Prüfer</th>"
+                                "<th class='r'>K1</th><th class='r'>K2</th><th class='r'>anwesend</th></tr>");
             for (const QString &k : alle)
-                h += QStringLiteral("<tr><td>%1</td><td class='r'>%2</td><td class='r'>%3</td></tr>")
-                         .arg(esc(k))
+                h += QStringLiteral("<tr><td><b>%1</b></td><td>%2</td><td class='r'>%3</td><td class='r'>%4</td>"
+                                    "<td class='r'>%5</td></tr>")
+                         .arg(esc(kuerzel.value(k)), esc(k))
                          .arg(anzahlK1.value(k))
-                         .arg(anzahlK2.value(k));
+                         .arg(anzahlK2.value(k))
+                         .arg(anzahlAnwesend.value(k));
             h += QStringLiteral("</table>");
         }
         h += QStringLiteral("</td></tr></table>");

@@ -264,7 +264,16 @@ static void testBericht(const QString &dir)
     CHECK(h.contains(QStringLiteral("fremd.json")));
     CHECK(h.contains(QStringLiteral("<thead>")));
     CHECK(h.contains(QStringLiteral("<b>T22</b> Konzeption und Administration von IT-Systemen")));
+    CHECK(h.contains(QStringLiteral("<td>EK, ZK</td>")));   // anwesend als Kürzel
+    CHECK(h.contains(QStringLiteral("<td><b>EK</b></td><td>Erst Korrektor</td>")));
     CHECK(berichtDateiname(d) == QStringLiteral("Bericht_20260128.pdf"));
+
+    // gleiche Kürzel werden über den Nachnamen unterschieden
+    BerichtDaten zwei = d;
+    zwei.eintraege[0].pruefling.pruefer = {{QStringLiteral("x"), QStringLiteral("Frank Zimmermann"), true, false, true},
+                                           {QStringLiteral("y"), QStringLiteral("Fritz Zander"), false, true, true}};
+    const QString hz = berichtHtml(zwei, QStringLiteral("x"));
+    CHECK(hz.contains(QStringLiteral("<td>FZi, FZa</td>")));
 }
 
 int main(int argc, char **argv)
