@@ -7,7 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
-## [0.1.0] – unveröffentlicht
+## [1.0.0] – 2026-12-01
 
 Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu aufgebaut.
 
@@ -43,7 +43,7 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und
   Rechenweg stimmen mit dem Formular der IHK überein.
 - Testbuilds zeigen eine Build-Kennung in Titel und Prüflingsdatei
-  (z. B. `0.1.0-dev.17+ab12cd3`); Releases nur die Versionsnummer.
+  (z. B. `1.0.0-dev.17+ab12cd3`); Releases nur die Versionsnummer.
 
 ### Geändert gegenüber PIHK 3.6.0
 - Simulationen zeigen immer eine Zeile für 0 Punkte.

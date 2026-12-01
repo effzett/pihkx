@@ -38,7 +38,7 @@ Speichern in `pruefer.json.defekt-JJJJMMTT-HHMMSS` um (nichts wird überschriebe
 {
   "format": "pihkx-pruefling",
   "version": 1,
-  "programm": "PIHKX 0.1.0",
+  "programm": "PIHKX 1.0.0",
   "regelwerk": "FIAE-2020",
   "pruefling": { "name": "Max Mustermann", "nummer": "123456789" },
   "datum": "2026-11-24",
