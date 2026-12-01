@@ -26,6 +26,8 @@ Für LaTeX die PDF-Fassung nehmen, sie bleibt in jeder Größe scharf:
 | `ansicht-tabellenblatt` | Ansicht „Tabellenblatt“ (1180 × 880), nur PNG |
 | `ansicht-notenskala` | Ansicht „Notenskala“ (1180 × 880), nur PNG |
 | `ansicht-karten` | Ansicht „Karten“ (1180 × 880), nur PNG |
+| `ansicht-dashboard` | Ansicht „Dashboard“ (1180 × 880, hell), nur PNG |
+| `ansicht-bewertungsbogen` | Ansicht „Bewertungsbogen“ (1180 × 880), nur PNG |
 | `pruefansicht` | aktuelle Prüfansicht (1180 × 880, doppelte Auflösung), nur PNG |
 | `prueferdialog-pruefer`, `prueferdialog-ausschuesse` | Dialog „Prüfer und Ausschüsse“, nur PNG |
 

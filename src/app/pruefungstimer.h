@@ -21,6 +21,9 @@ public:
     // kompakt: ohne Text unter dem Balken (überzogene Zeit erscheint dann in der Anzeige)
     explicit PruefungsTimer(pihkx::Pruefungsuhr *uhr, QWidget *parent = nullptr, bool kompakt = false);
 
+    // Anordnung untereinander für schmale Spalten: große Anzeige, Balken, Text, Knöpfe
+    void stapeln();
+
 protected:
     void changeEvent(QEvent *e) override;
 

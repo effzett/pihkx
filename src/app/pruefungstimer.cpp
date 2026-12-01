@@ -67,6 +67,32 @@ PruefungsTimer::PruefungsTimer(pihkx::Pruefungsuhr *uhr, QWidget *parent, bool k
     aktualisiere();
 }
 
+void PruefungsTimer::stapeln()
+{
+    auto *lay = qobject_cast<QGridLayout *>(layout());
+    for (QWidget *w : {static_cast<QWidget *>(m_anzeige), static_cast<QWidget *>(m_balken),
+                       static_cast<QWidget *>(m_ueberzogen), static_cast<QWidget *>(m_start),
+                       static_cast<QWidget *>(m_reset)})
+        lay->removeWidget(w);
+    for (int c = 0; c < 4; ++c)
+        lay->setColumnStretch(c, 0);
+    QFont f = m_anzeige->font();
+    f.setPointSizeF(font().pointSizeF() * 3.2);
+    m_anzeige->setFont(f);
+    m_anzeige->setMinimumWidth(0);
+    m_anzeige->setAlignment(Qt::AlignCenter);
+    m_ueberzogen->setMinimumWidth(0);
+    m_ueberzogen->setAlignment(Qt::AlignCenter);
+    m_ueberzogen->setWordWrap(true);
+    lay->addWidget(m_anzeige, 0, 0, 1, 4);
+    lay->addWidget(m_balken, 1, 0, 1, 4);
+    lay->addWidget(m_ueberzogen, 2, 0, 1, 4);
+    lay->addWidget(m_start, 3, 1);
+    lay->addWidget(m_reset, 3, 2);
+    lay->setColumnStretch(0, 1);
+    lay->setColumnStretch(3, 1);
+}
+
 void PruefungsTimer::changeEvent(QEvent *e)
 {
     QWidget::changeEvent(e);

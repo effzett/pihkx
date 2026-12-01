@@ -10,7 +10,7 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
 ## [1.2.0] – unveröffentlicht
 
 ### Neu
-- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1 bis 4; auf dem Mac Cmd+Alt); die
+- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1 bis 6; auf dem Mac Cmd+Alt); die
   Wahl wird gespeichert und lässt sich auch in den Einstellungen festlegen. Alle Ansichten
   rechnen mit demselben Kern und zeigen denselben Prüfling – Umschalten verliert nichts, auch
   die laufende Zeitmessung nicht.
@@ -28,6 +28,13 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   Zeile des Bereichs, erneuter Klick nimmt sie zurück, „→ 50“ zeigt den Wert mit MEP) und
   „Ergebnis“ mit drei großen Kacheln; rechts die Simulationen als Tabellen (Zeile anklicken
   übernimmt den Wert) und der Prüfungsausschuss.
+- Ansicht „Dashboard“ (Entwurf 2, Strg+Alt+5): drei Spalten – Prüfling, Zeitmessung, Prüfer und
+  Datei mit Knöpfen (Arbeitsordner, Speichern, Neuer Prüfling, Ausgabeblatt); Bereiche als
+  Kacheln mit MEP-Knopf; Simulationen als farbiger Balken (nicht bestanden / knapp / bestanden)
+  mit Schwellen, Marke „aktuell“ und Tooltip, darunter die Tabelle.
+- Ansicht „Bewertungsbogen“ (Entwurf 5, Strg+Alt+6): Blatt im Stil des IHK-Bogens mit Tabelle
+  (Gewichtung, Punkte, MEP, Ergebnis, Note als Ziffer), Prüfungsergebnis mit nicht erfüllten
+  Bestehensregeln und Prüfungsausschuss; rechts Zeitmessung, Simulationen und Datei.
 - Alle neuen Ansichten passen ihre Farben an Hell/Dunkel an (auch beim Umschalten).
 - Datei → „Neuer Prüfling, auch Anwesenheit zurücksetzen“ (Strg+Umschalt+N), wie „Prüfling
   Reset“ mit „Incl. anwesende Prüfer“ in PIHK.

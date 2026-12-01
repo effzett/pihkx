@@ -6,6 +6,8 @@
 #include "tabellenansicht.h"
 #include "notenskalaansicht.h"
 #include "kartenansicht.h"
+#include "dashboardansicht.h"
+#include "bogenansicht.h"
 #include "version.h"
 
 #include <QAction>
@@ -36,7 +38,9 @@ QList<QPair<QString, QString>> Hauptfenster::ansichten()
 {
     return {{QStringLiteral("standard"), tr("&Standard")}, {QStringLiteral("tabelle"), tr("&Tabellenblatt")},
             {QStringLiteral("notenskala"), tr("&Notenskala")},
-            {QStringLiteral("karten"), tr("&Karten")}};
+            {QStringLiteral("karten"), tr("&Karten")},
+            {QStringLiteral("dashboard"), tr("&Dashboard")},
+            {QStringLiteral("bogen"), tr("&Bewertungsbogen")}};
 }
 
 Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
@@ -52,9 +56,21 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     m_ansichten.insert(QStringLiteral("tabelle"), new TabellenAnsicht(m_sitzung, m_stapel));
     m_ansichten.insert(QStringLiteral("notenskala"), new NotenskalaAnsicht(m_sitzung, m_stapel));
     m_ansichten.insert(QStringLiteral("karten"), new KartenAnsicht(m_sitzung, m_stapel));
+    m_ansichten.insert(QStringLiteral("dashboard"), new DashboardAnsicht(m_sitzung, m_stapel));
+    m_ansichten.insert(QStringLiteral("bogen"), new BogenAnsicht(m_sitzung, m_stapel));
     for (Ansicht *a : std::as_const(m_ansichten)) {
         m_stapel->addWidget(a);
         connect(a, &Ansicht::prueferVerwaltenGewuenscht, this, &Hauptfenster::prueferVerwalten);
+        connect(a, &Ansicht::befehlGewuenscht, this, [this](Ansicht::Befehl b) {
+            switch (b) {
+            case Ansicht::Befehl::Neu: neu(false); break;
+            case Ansicht::Befehl::NeuMitAnwesenheit: neu(true); break;
+            case Ansicht::Befehl::Oeffnen: oeffnen(); break;
+            case Ansicht::Befehl::Speichern: speichern(); break;
+            case Ansicht::Befehl::Ausgabeblatt: ausgabeblatt(true); break;
+            case Ansicht::Befehl::Arbeitsordner: waehleArbeitsordner(); break;
+            }
+        });
     }
 
     // Notenschlüssel wie unten auf dem IHK-Bogen, klein und in den Farben der Anzeige
@@ -314,6 +330,7 @@ void Hauptfenster::einstellungenBearbeiten()
     if (dlg.exec() != QDialog::Accepted)
         return;
     m_einstellungen = dlg.einstellungen();
+    aktualisiereTitel();
     QSettings st;
     m_einstellungen.speichern(st);
     m_sitzung->uhr()->setzeSollMinuten(m_einstellungen.sollzeitMinuten);
@@ -447,6 +464,7 @@ void Hauptfenster::merkeOrdner(const QString &dateiPfad)
     m_einstellungen.arbeitsordner = ordner;
     QSettings einst;
     m_einstellungen.speichern(einst);
+    aktualisiereTitel();
 }
 
 void Hauptfenster::waehleArbeitsordner()
@@ -458,6 +476,7 @@ void Hauptfenster::waehleArbeitsordner()
     m_einstellungen.arbeitsordner = ordner;
     QSettings einst;
     m_einstellungen.speichern(einst);
+    aktualisiereTitel();
     statusBar()->showMessage(tr("Arbeitsordner: %1").arg(QDir::toNativeSeparators(ordner)), 5000);
 }
 
@@ -529,4 +548,6 @@ void Hauptfenster::aktualisiereTitel()
     setWindowTitle(QStringLiteral("%1[*] – %2 %3")
                        .arg(datei, QStringLiteral(PIHKX_APP_NAME), QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
     setWindowModified(m_sitzung->istGeaendert());
+    for (Ansicht *a : std::as_const(m_ansichten))
+        a->zeigeDatei(m_dateiPfad, m_einstellungen.ordner());
 }
