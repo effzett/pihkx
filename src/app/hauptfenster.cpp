@@ -1,4 +1,5 @@
 #include "hauptfenster.h"
+#include "ankreuzfeld.h"
 #include "prueferdialog.h"
 #include "pdfausgabe.h"
 #include "version.h"
@@ -745,7 +746,7 @@ void Hauptfenster::fuellePrueferTabelle()
             auto *lay = new QHBoxLayout(zelle);
             lay->setContentsMargins(2, 2, 2, 2);
             lay->setAlignment(Qt::AlignCenter);
-            auto *box = new QCheckBox(zelle);
+            auto *box = ankreuzfeld(zelle);
             box->setChecked(werte[c]);
             lay->addWidget(box);
             const QString id = e.id;
