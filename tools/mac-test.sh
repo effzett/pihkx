@@ -68,8 +68,8 @@ lokal() {
         cmake -S "$REPO" -B "$BUILD" ${generator[@]+"${generator[@]}"} -DCMAKE_BUILD_TYPE=Release \
               -DCMAKE_PREFIX_PATH="$qt" -DCMAKE_OSX_ARCHITECTURES=arm64
     else
-        # Build-Kennung (Git-Commit) bei jedem Lauf neu bestimmen
-        cmake -U PIHKX_BUILD "$BUILD" >/dev/null
+        # Version (aus CMakeLists.txt) und Build-Kennung (Git-Commit) bei jedem Lauf neu bestimmen
+        cmake -U PIHKX_BUILD -U PIHKX_VERSION "$BUILD" >/dev/null
     fi
     cmake --build "$BUILD" -j"$(sysctl -n hw.ncpu)"
     local app
