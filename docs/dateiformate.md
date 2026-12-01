@@ -56,8 +56,15 @@ Speichern in `pruefer.json.defekt-JJJJMMTT-HHMMSS` um (nichts wird überschriebe
 
 - Punkte sind ganze Zahlen 0–100; alles andere wird beim Laden mit Meldung abgelehnt.
 - `mep` ist `null` oder enthält `bereich` (`schrift1` = T22, `schrift2` = T23, `wiso` = T24).
+  Ab PIHKX 1.1 darf `punkte` `null` sein: MEP geplant, Punkte noch offen (nicht eingerechnet).
+  PIHKX 1.0 lehnt solche Dateien mit einer Meldung ab.
 - Ergebnisse (Teil 2, Gesamt, bestanden) werden **nicht** gespeichert, sondern immer neu berechnet.
 - Prüfer: nur beteiligte (Korrektur oder anwesend), mit ID **und** Name, damit die Datei auch
   ohne Prüferliste lesbar ist. Kontaktdaten werden nicht übernommen.
 - Ist der Ausschuss beim Laden nicht (mehr) in der Prüferliste, zeigt PIHKX Prüfer und Rollen
   aus der Datei und weist darauf hin, statt still einen anderen Ausschuss zu verwenden.
+- Ab PIHKX 1.1 (Format weiterhin 1, optionales Feld): bei einer Wiederholungsprüfung
+  `"wiederholung": { "uebernommen": ["teil1", "projekt", "wiso"] }` – die Bereiche, deren
+  Ergebnis aus einer früheren Prüfung übernommen wird (`teil1`, `projekt`, `schrift1`,
+  `schrift2`, `wiso`). Fehlt das Feld, ist es keine Wiederholungsprüfung. PIHKX 1.0 ignoriert
+  das Feld beim Lesen (die Markierung ginge beim Speichern mit 1.0 verloren).

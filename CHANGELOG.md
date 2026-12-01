@@ -7,6 +7,32 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.1.0] – 2026-12-01
+
+### Neu
+- Dialog „Einstellungen“ (Bearbeiten → Einstellungen …, auf dem Mac im Programm-Menü):
+  Fachrichtung beim Start (zuletzt verwendete oder eine feste) und Muster für Dateinamen wie in
+  PIHK – bis zu drei Bestandteile (Name, Datum, Prüflingsnummer) in beliebiger Reihenfolge,
+  Trennzeichen, Ersatz für Leerzeichen im Namen, Datumsformat, mit Vorschau. Das Muster gilt
+  für neue Prüflingsdateien und die Ausgabeblätter. Außerdem die Sollzeit der Zeitmessung.
+- Zeitmessung für Präsentation und Fachgespräch: Start/Stopp/Weiter/Zurücksetzen, Balken grün →
+  orange (ab 80 %) → rot (ab Sollzeit), überzogene Zeit („+2:12 überzogen“) bleibt nach „Stopp“
+  ablesbar; wird mit dem Prüfling gespeichert.
+- Notenschlüssel am unteren Fensterrand wie auf dem IHK-Bogen, in den Farben der Anzeige.
+- Wiederholungsprüfung: Bereiche als „übernommen“ markieren (Spalte B der IHK-Niederschrift).
+  Niederschrift-Blatt mit B-Spalte; übernommene Projektarbeit nicht rot, Summen nur rot, wenn
+  neu gerechnet werden muss; Übersicht und Bericht kennzeichnen übernommene Bereiche.
+  Prüflingsdatei: optionales Feld `wiederholung` (Format bleibt 1).
+- MEP geplant: Wird ein MEP-Bereich gewählt, stehen die Punkte zunächst auf „offen“; die MEP wird
+  erst eingerechnet, wenn Punkte eingetragen sind (vorher zog die sofortige 0 das Ergebnis
+  herunter). Anzeige „(MEP geplant)“, Simulation für den geplanten Bereich; Ausgabeblätter und
+  Bericht zeigen „geplant“/„offen“. In der Datei `"mep": {"bereich": …, "punkte": null}`.
+
+### Geändert
+- MEP-Simulation ohne zulässigen Bereich: Spaltenkopf „Bereich“ statt leer.
+- Handbuch: neue Bildschirmfotos (Prüfansicht mit Zeitmessung und Notenschlüssel, Dialog
+  „Prüfer und Ausschüsse“ mit Ankreuzfeldern), Bereiche F und G in der Übersicht.
+
 ## [1.0.0] – 2026-12-01
 
 Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu aufgebaut.

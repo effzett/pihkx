@@ -9,6 +9,10 @@ set(PIHKX_APP_SOURCES
     pdfausgabe.h
     pdfausgabe.cpp
     ankreuzfeld.h
+    einstellungendialog.h
+    einstellungendialog.cpp
+    pruefungstimer.h
+    pruefungstimer.cpp
 )
 
 if(APPLE)

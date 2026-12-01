@@ -127,7 +127,8 @@ Grundlage ist die
 (Nr.~9 vom 05.~März 2020).}
 \end{quote}
 Sie gilt für alle vier Fachrichtungen; \pihkx unterstützt alle vier. Voreingestellt ist
-\emph{Systemintegration}; die zuletzt gewählte Fachrichtung merkt sich das Programm.
+\emph{Systemintegration}; die zuletzt gewählte Fachrichtung merkt sich das Programm, in den
+Einstellungen lässt sich auch eine feste Fachrichtung für den Start wählen.
 
 Warum ein neues Programm? PIHK ist über Jahre gewachsen; Rechenlogik und Oberfläche waren eng
 verzahnt. \pihkx trennt beides: Der Rechenkern ist ein eigener, vollständig getesteter Teil, die
@@ -334,22 +335,25 @@ sichtbar. Ein Klick auf eine Zeile überträgt die Punktzahl in das zugehörige 
     \newcommand{\bereich}[5]{%
       \draw[red,very thick,rounded corners] (#1/1180,1-#2/880) rectangle (#3/1180,1-#4/880);
       \node[circle,fill=red,text=white,font=\bfseries\small,inner sep=1.5pt] at (#3/1180-0.018,1-#2/880-0.022) {#5};}
-    \bereich{6}{58}{651}{153}{A}
-    \bereich{6}{158}{651}{490}{B}
-    \bereich{6}{495}{651}{690}{C}
-    \bereich{655}{26}{1174}{582}{D}
-    \bereich{655}{586}{1174}{874}{E}
-    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (395/1180,1-323/880) {1};
-    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (497/1180,1-465/880) {2};
+    \bereich{6}{26}{651}{181}{A}
+    \bereich{6}{184}{651}{517}{B}
+    \bereich{6}{520}{651}{715}{C}
+    \bereich{6}{718}{651}{794}{F}
+    \bereich{655}{26}{1173}{563}{D}
+    \bereich{655}{566}{1173}{853}{E}
+    \bereich{130}{855}{1050}{878}{G}
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (368/1180,1-351/880) {1};
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (368/1180,1-491/880) {2};
   \end{scope}
 \end{tikzpicture}
-\caption{Programmoberfläche (vorläufige Prüfansicht) -- Bereiche}
+\caption{Programmoberfläche (Prüfansicht) -- Bereiche}
 \label{fig:pihkx}
 \end{figure}
 
-Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in fünf Bereiche:
+Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in diese Bereiche:
 \begin{itemize}
-\item[(A)] Fachrichtung sowie Name, Prüflingsnummer und Datum der Prüfung.
+\item[(A)] Fachrichtung sowie Name, Prüflingsnummer und Datum der Prüfung; Haken für eine
+           Wiederholungsprüfung.
 \item[(B)] Eingabe der Punkte aller Prüfungsbereiche und ggf. der mündlichen Ergänzungsprüfung.
            Neben jedem Feld steht das gewertete Ergebnis mit Note.
 \item[(C)] Ergebnis von Teil~2 und Gesamtergebnis, \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} und
@@ -358,6 +362,8 @@ Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in fünf Bereiche:
 \item[(D)] Die beiden Simulationen: oben für Präsentation und Fachgespräch, unten für die
            mündliche Ergänzungsprüfung.
 \item[(E)] Prüfungsausschuss mit Erstkorrektur (K1), Zweitkorrektur (K2) und Anwesenheit.
+\item[(F)] Zeitmessung für Präsentation und Fachgespräch.
+\item[(G)] Notenschlüssel wie auf dem IHK--Bogen.
 \end{itemize}
 
 \subsection{Teil 1}
@@ -390,8 +396,12 @@ zulässige Bereiche sind gesperrt. Die Punkte der Ergänzungsprüfung kommen in 
 angezeigt.
 
 \begin{marker}
-Sobald ein Bereich gewählt ist, wird die Ergänzungsprüfung eingerechnet -- anfangs mit
-0~Punkten. Den Bereich daher erst wählen, wenn die Ergänzungsprüfung stattfindet.
+Nach der Wahl eines Bereichs steht das Punktefeld auf \emph{offen}: Die Ergänzungsprüfung ist
+\emph{geplant}, aber noch nicht eingerechnet (Anzeige \emph{(MEP geplant)}; die Simulation zeigt
+den geplanten Bereich). Erst wenn Punkte eingetragen sind, wird verrechnet. So lässt sich der
+Bereich schon festlegen, ohne dass das Ergebnis vorübergehend mit 0~Punkten erscheint.
+Gespeichert wird eine geplante Ergänzungsprüfung mit offenen Punkten; Ausgabeblätter und
+Bericht weisen darauf hin.
 \end{marker}
 
 \subsubsection*{Simulation der Ergänzungsprüfung}
@@ -399,6 +409,34 @@ Die untere Simulation zeigt für die Ergänzungsprüfung, ab welcher Punktzahl s
 ab wann die Prüfung bestanden ist. Ist noch kein Bereich gewählt, zeigt \pihkx eine Vorschau für
 den ersten zulässigen Bereich. Ein Klick auf eine Zeile wählt den Bereich und überträgt die
 Punktzahl.\marginnote{\textcolor{red}\warning}
+
+\subsection{Wiederholungsprüfung}
+Bei einer Wiederholungsprüfung werden Bereiche, die schon bestanden sind, aus der früheren
+Prüfung übernommen (Spalte \emph{B} der IHK--Niederschrift). Dafür im Kasten \emph{Prüfling}
+\emph{Wiederholungsprüfung} anhaken; dann erscheint neben jedem Bereich ein Feld
+\emph{übernommen}. Die Punkte der übernommenen Bereiche werden ganz normal eingetragen (bei der
+Projektarbeit Dokumentation und Präsentation so, dass sich das frühere Ergebnis ergibt).
+
+Am Rechnen ändert sich nichts. Die Markierung wirkt auf die Ausgaben:
+\begin{itemize}
+\item \emph{Niederschrift}: in Spalte B ein X; die Felder der übernommenen Projektarbeit sind
+      nicht rot, weil die IHK sie vordruckt; die Summen nur dann rot, wenn die Projektarbeit neu
+      bewertet wurde oder eine Ergänzungsprüfung dazukam,
+\item \emph{Übersicht}: \emph{(übernommen)} hinter der Eingabe,
+\item \emph{Bericht}: hochgestelltes \textsuperscript{B} hinter dem Wert.
+\end{itemize}
+
+\subsection{Zeitmessung}
+Unter dem Ergebnis misst \pihkx die Zeit für Präsentation und Fachgespräch. \emph{Start} beginnt,
+\emph{Stopp} hält an, \emph{Weiter} setzt fort, \emph{Zurücksetzen} stellt auf 0. Der Balken ist
+grün bis 80\,\% der Sollzeit, dann orange und ab Ende rot. Ist die Sollzeit überschritten, steht
+daneben die überzogene Zeit (z.\,B. \emph{+2:12 überzogen}) -- auch nach \emph{Stopp}, bis
+zurückgesetzt wird. Die Sollzeit ist in den Einstellungen wählbar (Voreinstellung 15~Minuten;
+nach FIAusbV dauert die Präsentation höchstens 15, Präsentation und Fachgespräch zusammen
+höchstens 30~Minuten). Die gemessene Zeit wird mit dem Prüfling gespeichert.
+
+Am unteren Fensterrand steht der Notenschlüssel wie auf dem IHK--Bogen, in den Farben der
+Anzeige.
 
 \subsection{Prüfungsausschuss}
 In Bereich (E) wird der Ausschuss gewählt; angeboten werden die Ausschüsse der eingestellten
@@ -470,6 +508,24 @@ wiederholtem Tabellenkopf und Seitenzahlen):
 \end{itemize}
 Sortiert wird nach Datum und Name. Die Ergebnisse werden wie immer aus den Punkten neu
 berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorher nach.
+
+\subsection{Einstellungen}
+\label{sec:einstellungen}
+\emph{Bearbeiten $\rightarrow$ Einstellungen \ldots} (auf dem Mac im Programm--Menü
+\emph{PIHKX}, \ffile{Cmd+,}):
+\begin{itemize}
+\item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
+\item \textbf{Sollzeit der Zeitmessung} in Minuten (Voreinstellung 15).
+\item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
+      Prüflingsnummer oder nichts -- in beliebiger Reihenfolge, dazu das Trennzeichen
+      (\_, -, +, Punkt, Leerzeichen oder keins), was mit Leerzeichen im Namen geschieht und das
+      Datumsformat (JJJJMMTT, JJJJ-MM-TT oder TTMMJJJJ). Eine Vorschau zeigt den Dateinamen für
+      den aktuellen Prüfling. Leere Bestandteile entfallen samt Trennzeichen; Zeichen, die unter
+      Windows oder macOS nicht erlaubt sind, werden weggelassen. Das Muster gilt für neue
+      Prüflingsdateien und für die Namen der Ausgabeblätter. Voreinstellung:
+      \ffile{Name\_Datum\_Nummer}, z.\,B. \ffile{Max\_Mustermann\_20261124\_123456789.json}.
+\end{itemize}
+\emph{Standard} setzt alles auf die Voreinstellungen zurück.
 
 \subsection{Hilfe}
 Im Menü \emph{Hilfe} öffnet \emph{Handbuch} (\ffile{F1}) dieses Handbuch im PDF--Programm; es ist
@@ -570,6 +626,9 @@ Prüfern stehen nur die beteiligten mit ID, Name und Rolle in der Datei, keine K
       \texttt{schrift2} = T23, \texttt{wiso} = T24).
 \item Ist der Ausschuss beim Öffnen nicht (mehr) in der Prüferliste, zeigt \pihkx Prüfer und Rollen
       aus der Datei und weist darauf hin.
+\item Bei einer Wiederholungsprüfung kommt (ab 1.1) das Objekt \texttt{wiederholung} mit der
+      Liste \texttt{uebernommen} der übernommenen Bereiche hinzu (\texttt{teil1},
+      \texttt{projekt}, \texttt{schrift1}, \texttt{schrift2}, \texttt{wiso}).
 \item Dateien von PIHK (\ffile{.json} mit \texttt{PIHKVersion}) werden nicht gelesen.
 \end{itemize}
 
@@ -637,8 +696,6 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 \section{Stand der Entwicklung}
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
-\item der Timer für Präsentation und Fachgespräch,
-\item ein einstellbares Dateinamensmuster,
 \item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
 
@@ -706,6 +763,9 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+01.12.2026 & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
+Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\
 \hline
 01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,

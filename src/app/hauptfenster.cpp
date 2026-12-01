@@ -1,6 +1,8 @@
 #include "hauptfenster.h"
 #include "ankreuzfeld.h"
 #include "prueferdialog.h"
+#include "einstellungendialog.h"
+#include "pruefungstimer.h"
 #include "pdfausgabe.h"
 #include "version.h"
 
@@ -84,7 +86,9 @@ QString regelText(bool ok, const QString &text)
 Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 {
     auto *zentral = new QWidget(this);
-    auto *haupt = new QHBoxLayout(zentral);
+    auto *aussen = new QVBoxLayout(zentral);
+    auto *haupt = new QHBoxLayout;
+    aussen->addLayout(haupt, 1);
 
     // ---------------- links: Prüfling, Eingabe, Ergebnis ----------------
     auto *links = new QVBoxLayout;
@@ -109,6 +113,9 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     zeileNr->addWidget(m_datum);
     formP->addRow(tr("Name"), m_name);
     formP->addRow(tr("Prüflingsnummer"), zeileNr);
+    m_wiederholung = new QCheckBox(tr("Wiederholungsprüfung (Bereiche aus früherer Prüfung übernehmen)"),
+                                   boxPruefling);
+    formP->addRow(QString(), m_wiederholung);
     links->addWidget(boxPruefling);
 
     auto *boxEingabe = new QGroupBox(tr("Punkte"), zentral);
@@ -151,6 +158,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso})
         s->setFixedWidth(qMax(s->sizeHint().width(), 80));
 
+    // Wiederholungsprüfung: je Bereich „übernommen“ (Spalte B der IHK-Niederschrift)
+    for (int i = 0; i < AnzahlBereiche; ++i) {
+        m_uebernommen[i] = new QCheckBox(tr("übernommen"), boxEingabe);
+        m_uebernommen[i]->setToolTip(tr("Ergebnis aus einer früheren Prüfung übernommen (Spalte B der Niederschrift)"));
+        m_uebernommen[i]->setVisible(false);
+    }
     int z = 0;
     auto kopf = [&](const QString &t) {
         auto *l = new QLabel(QStringLiteral("<b>%1</b>").arg(t), boxEingabe);
@@ -159,10 +172,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     kopf(tr("Teil 1"));
     grid->addWidget(m_lblTeil1, z, 0);
     grid->addWidget(m_teil1, z, 1);
-    grid->addWidget(m_erTeil1, z++, 2);
+    grid->addWidget(m_erTeil1, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Teil1)], z++, 3);
 
     kopf(tr("Teil 2"));
-    grid->addWidget(m_lblProjekt, z++, 0, 1, 3);
+    grid->addWidget(m_lblProjekt, z, 0, 1, 3);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Projekt)], z++, 3);
     grid->addWidget(new QLabel(tr("    Dokumentation (T21a)"), boxEingabe), z, 0);
     grid->addWidget(m_doku, z++, 1);
     grid->addWidget(new QLabel(tr("    Präsentation + Fachgespräch (T21b)"), boxEingabe), z, 0);
@@ -170,18 +185,26 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     grid->addWidget(m_erProjekt, z++, 2);
     grid->addWidget(m_lblSchrift1, z, 0);
     grid->addWidget(m_schrift1, z, 1);
-    grid->addWidget(m_erSchrift1, z++, 2);
+    grid->addWidget(m_erSchrift1, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Schrift1)], z++, 3);
     grid->addWidget(m_lblSchrift2, z, 0);
     grid->addWidget(m_schrift2, z, 1);
-    grid->addWidget(m_erSchrift2, z++, 2);
+    grid->addWidget(m_erSchrift2, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Schrift2)], z++, 3);
     grid->addWidget(m_lblWiso, z, 0);
     grid->addWidget(m_wiso, z, 1);
-    grid->addWidget(m_erWiso, z++, 2);
+    grid->addWidget(m_erWiso, z, 2);
+    grid->addWidget(m_uebernommen[static_cast<int>(Bereich::Wiso)], z++, 3);
 
     kopf(tr("Mündliche Ergänzungsprüfung"));
     m_mepBereich = new QComboBox(boxEingabe);
     m_mepPunkte = punkteFeld(boxEingabe);
     m_mepPunkte->setFixedWidth(m_teil1->maximumWidth());
+    // -1 = „offen“: MEP geplant, Punkte noch nicht bekannt (wird nicht eingerechnet)
+    m_mepPunkte->setMinimum(-1);
+    m_mepPunkte->setSpecialValueText(tr("offen"));
+    m_mepPunkte->setValue(-1);
+    m_mepPunkte->setToolTip(tr("„offen“: Ergänzungsprüfung geplant, Punkte noch nicht bekannt"));
     auto *mepZeile = new QHBoxLayout;
     mepZeile->addWidget(new QLabel(tr("Bereich"), boxEingabe));
     mepZeile->addWidget(m_mepBereich, 1);
@@ -207,6 +230,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     ergGrid->addWidget(m_erRegeln, 3, 0, 1, 2);
     ergGrid->setColumnStretch(1, 1);
     links->addWidget(boxErgebnis);
+
+    auto *boxZeit = new QGroupBox(tr("Zeitmessung"), zentral);
+    auto *zeitLay = new QVBoxLayout(boxZeit);
+    m_timer = new PruefungsTimer(boxZeit);
+    zeitLay->addWidget(m_timer);
+    links->addWidget(boxZeit);
     links->addStretch(1);
 
     // ---------------- rechts: Simulationen, Ausschuss ----------------
@@ -253,6 +282,28 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 
     haupt->addLayout(links, 5);
     haupt->addLayout(rechts, 4);
+
+    // Notenschlüssel wie unten auf dem IHK-Bogen, klein und in den Farben der Anzeige
+    auto *schluessel = new QLabel(zentral);
+    schluessel->setAlignment(Qt::AlignCenter);
+    {
+        QFont f = schluessel->font();
+        f.setPointSizeF(f.pointSizeF() * 0.85);
+        schluessel->setFont(f);
+        struct Stufe { int von, bis; const char *text; const char *farbe; };
+        const Stufe stufen[] = {{100, 92, "1 = sehr gut", kGruen}, {91, 81, "2 = gut", kGruen},
+                                {80, 67, "3 = befriedigend", kGruen}, {66, 50, "4 = ausreichend", kGruen},
+                                {49, 30, "5 = mangelhaft", kOrange}, {29, 0, "6 = ungenügend", kRot}};
+        QStringList teile;
+        for (const Stufe &st : stufen)
+            teile << QStringLiteral("<span style='color:%1'>%2–%3 Punkte: <b>%4</b></span>")
+                         .arg(QLatin1String(st.farbe))
+                         .arg(st.von)
+                         .arg(st.bis)
+                         .arg(QString::fromUtf8(st.text));
+        schluessel->setText(teile.join(QStringLiteral(" &nbsp;·&nbsp; ")));
+    }
+    aussen->addWidget(schluessel);
     setCentralWidget(zentral);
     baueMenue();
 
@@ -264,7 +315,25 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     };
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
         connect(s, &QSpinBox::valueChanged, this, eingabeGeaendert);
-    connect(m_mepBereich, &QComboBox::currentIndexChanged, this, eingabeGeaendert);
+    connect(m_mepBereich, &QComboBox::currentIndexChanged, this, [this, eingabeGeaendert] {
+        // neuer Bereich: Punkte zunächst offen (MEP geplant), statt sofort mit 0 zu rechnen
+        if (!m_lade && !m_aktualisiere) {
+            const QSignalBlocker sperre(m_mepPunkte);
+            m_mepPunkte->setValue(-1);
+        }
+        eingabeGeaendert();
+    });
+    connect(m_wiederholung, &QCheckBox::toggled, this, [this](bool an) {
+        for (QCheckBox *c : m_uebernommen)
+            c->setVisible(an);
+        if (!m_lade)
+            setzeGeaendert(true);
+    });
+    for (QCheckBox *c : m_uebernommen)
+        connect(c, &QCheckBox::toggled, this, [this] {
+            if (!m_lade)
+                setzeGeaendert(true);
+        });
     for (QLineEdit *e : {m_name, m_nummer})
         connect(e, &QLineEdit::textEdited, this, [this] { setzeGeaendert(true); });
     connect(m_datum, &QDateEdit::dateChanged, this, [this] {
@@ -302,13 +371,24 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 
     // ---------------- Einstellungen, Prüferliste ----------------
     QSettings st;
+    m_einstellungen = Einstellungen::laden(st);
     m_lade = true;
-    const int idx = m_regelwerk->findData(st.value("regelwerk", QString::fromLatin1(Regelwerk::StandardId)));
+    // Fachrichtung beim Start: fest eingestellt oder die zuletzt verwendete
+    const QString startId = !m_einstellungen.startRegelwerk.isEmpty()
+        ? m_einstellungen.startRegelwerk
+        : st.value("regelwerk", QString::fromLatin1(Regelwerk::StandardId)).toString();
+    const int idx = m_regelwerk->findData(startId);
     m_regelwerk->setCurrentIndex(idx >= 0 ? idx : 0);
     m_lade = false;
     restoreGeometry(st.value("fenster/geometrie").toByteArray());
     if (!st.contains("fenster/geometrie"))
         resize(1180, 820);
+
+    m_timer->setzeSollzeit(m_einstellungen.sollzeitMinuten);
+    connect(m_timer, &PruefungsTimer::zeitGeaendert, this, [this] {
+        if (!m_lade)
+            setzeGeaendert(true);
+    });
 
     m_listePfad = PrueferListe::standardPfad();
     ladePrueferListe();
@@ -367,6 +447,11 @@ Mep Hauptfenster::gewaehlteMep() const
     return static_cast<Mep>(m_mepBereich->currentIndex() < 0 ? 0 : m_mepBereich->currentIndex());
 }
 
+bool Hauptfenster::mepOffen() const
+{
+    return gewaehlteMep() != Mep::Keine && m_mepPunkte->value() < 0;
+}
+
 Eingabe Hauptfenster::eingabe() const
 {
     Eingabe e;
@@ -376,8 +461,9 @@ Eingabe Hauptfenster::eingabe() const
     e.schrift1 = m_schrift1->value();
     e.schrift2 = m_schrift2->value();
     e.wiso = m_wiso->value();
-    e.mep = gewaehlteMep();
-    e.mepPunkte = m_mepPunkte->value();
+    // geplante MEP ohne Punkte wird nicht eingerechnet
+    e.mep = mepOffen() ? Mep::Keine : gewaehlteMep();
+    e.mepPunkte = qMax(0, m_mepPunkte->value());
     return e;
 }
 
@@ -396,13 +482,15 @@ void Hauptfenster::aktualisiere()
             if (auto *it = modell->item(i + 1))
                 it->setEnabled(erg.mepZulaessig[i]);
     }
-    if (gewaehlteMep() != Mep::Keine && !erg.mepAngewendet) {
+    const Mep gewaehlt = gewaehlteMep();
+    if (gewaehlt != Mep::Keine && !erg.mepAngewendet
+        && !(mepOffen() && erg.mepZulaessig[static_cast<int>(gewaehlt) - 1])) {
         const QSignalBlocker sperre(m_mepBereich);
         m_mepBereich->setCurrentIndex(0);
         erg = m_rechner.bewerte(eingabe());
     }
-    m_mepBereich->setEnabled(erg.mepMoeglich());
-    m_mepPunkte->setEnabled(erg.mepAngewendet);
+    m_mepBereich->setEnabled(erg.mepMoeglich() || gewaehlteMep() != Mep::Keine);
+    m_mepPunkte->setEnabled(gewaehlteMep() != Mep::Keine);
 
     m_erTeil1->setText(punkteText(erg.werte.teil1));
     m_erProjekt->setText(QStringLiteral("%1 = %2").arg(QString::fromStdString(rw.info(Bereich::Projekt).kurz),
@@ -411,6 +499,8 @@ void Hauptfenster::aktualisiere()
         QString s = punkteText(wert);
         if (erg.mepAngewendet && eingabe().mep == m)
             s += tr(" <span style='color:gray'>(mit MEP)</span>");
+        else if (mepOffen() && gewaehlteMep() == m)
+            s += tr(" <span style='color:gray'>(MEP geplant)</span>");
         return s;
     };
     m_erSchrift1->setText(mitMep(Mep::Schrift1, erg.werte.schrift1));
@@ -434,6 +524,9 @@ void Hauptfenster::aktualisiere()
                 moeglich << m_mepBereich->itemText(i + 1);
         regeln << tr("MEP zulässig in: <b>%1</b>").arg(moeglich.join(QStringLiteral(", ")));
     }
+    if (mepOffen())
+        regeln << tr("MEP in <b>%1</b> geplant – Punkte noch offen, nicht eingerechnet")
+                      .arg(m_mepBereich->currentText());
     m_erRegeln->setText(regeln.join(QStringLiteral("<br>")));
 
     // Simulationen
@@ -446,7 +539,7 @@ void Hauptfenster::aktualisiere()
                                           .arg(abP)
                                           .arg(e.praesentation));
 
-    Mep simMep = erg.mepAngewendet ? e.mep : Mep::Keine;
+    Mep simMep = erg.mepAngewendet ? e.mep : (mepOffen() ? gewaehlteMep() : Mep::Keine);
     bool vorschau = false;
     if (simMep == Mep::Keine) {
         for (int i = 0; i < 3; ++i)
@@ -457,7 +550,7 @@ void Hauptfenster::aktualisiere()
             }
     }
     if (simMep == Mep::Keine) {
-        fuelleSimulation(m_simMep, {}, QString());
+        fuelleSimulation(m_simMep, {}, tr("Bereich"));
         m_simMepInfo->setText(tr("Keine mündliche Ergänzungsprüfung zulässig."));
     } else {
         const auto mep = m_rechner.simuliereMep(e, simMep);
@@ -468,6 +561,8 @@ void Hauptfenster::aktualisiere()
         QString info = tr("MEP in %1: bestanden ab <b>%2</b> Punkten.").arg(kurz).arg(Rechner::bestandenAb(mep));
         if (vorschau)
             info += tr(" (Vorschau – Bereich noch nicht gewählt)");
+        else if (mepOffen())
+            info += tr(" (geplant, Punkte offen)");
         m_simMepInfo->setText(info);
     }
 
@@ -533,6 +628,10 @@ void Hauptfenster::baueMenue()
 
     QMenu *bearbeiten = menuBar()->addMenu(tr("&Bearbeiten"));
     bearbeiten->addAction(tr("&Prüfer und Ausschüsse …"), this, &Hauptfenster::prueferVerwalten);
+    bearbeiten->addSeparator();
+    QAction *aEinst = bearbeiten->addAction(tr("&Einstellungen …"), this, &Hauptfenster::einstellungenBearbeiten);
+    aEinst->setShortcut(QKeySequence::Preferences);
+    aEinst->setMenuRole(QAction::PreferencesRole);   // macOS: im Programm-Menü
 
     QMenu *hilfe = menuBar()->addMenu(tr("&Hilfe"));
     QAction *aHandbuch = hilfe->addAction(tr("&Handbuch"), this, &Hauptfenster::zeigeHandbuch);
@@ -554,7 +653,7 @@ void Hauptfenster::ausgabeblatt(bool niederschrift)
         ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
         : QFileInfo(m_dateiPfad).absolutePath();
     const QString pfad = QFileDialog::getSaveFileName(this, tr("Ausgabeblatt speichern"),
-                                                      ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p),
+                                                      ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p, m_einstellungen.dateinamen),
                                                       tr("PDF-Dateien (*.pdf)"));
     if (pfad.isEmpty())
         return;
@@ -649,6 +748,18 @@ void Hauptfenster::zeigeRegularien()
     lay->addWidget(knoepfe);
     dlg->resize(760, 820);
     dlg->show();
+}
+
+void Hauptfenster::einstellungenBearbeiten()
+{
+    EinstellungenDialog dlg(m_einstellungen, sammle(), this);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    m_einstellungen = dlg.einstellungen();
+    QSettings st;
+    m_einstellungen.speichern(st);
+    m_timer->setzeSollzeit(m_einstellungen.sollzeitMinuten);
+    statusBar()->showMessage(tr("Einstellungen gespeichert"), 3000);
 }
 
 void Hauptfenster::ueberPihkx()
@@ -860,6 +971,8 @@ Pruefling Hauptfenster::sammle() const
     p.nummer = m_nummer->text().trimmed();
     p.datum = m_datum->date();
     p.punkte = eingabe();
+    p.punkte.mep = gewaehlteMep();   // auch eine geplante MEP speichern
+    p.mepOffen = mepOffen();
     const QString aid = m_ausschuss->currentData().toString();
     if (aid == QLatin1String("__datei__")) {
         p.ausschussName = m_dateiAusschussName;
@@ -868,7 +981,10 @@ Pruefling Hauptfenster::sammle() const
         p.ausschussName = a->name;
     }
     p.pruefer = m_eintraege;
-    p.pruefungszeitSekunden = m_pruefungszeit;
+    p.pruefungszeitSekunden = m_timer->sekunden();
+    p.wiederholung = m_wiederholung->isChecked();
+    for (int i = 0; i < AnzahlBereiche; ++i)
+        p.uebernommen[i] = p.wiederholung && m_uebernommen[i]->isChecked();
     return p;
 }
 
@@ -886,11 +1002,14 @@ void Hauptfenster::zeige(const Pruefling &p)
     m_schrift1->setValue(p.punkte.schrift1);
     m_schrift2->setValue(p.punkte.schrift2);
     m_wiso->setValue(p.punkte.wiso);
-    m_mepPunkte->setValue(p.punkte.mepPunkte);
+    m_mepPunkte->setValue(p.mepOffen ? -1 : p.punkte.mepPunkte);
     // MEP-Bereich erst nach den Punkten setzen, sonst wäre er evtl. (noch) nicht zulässig
     aktualisiere();
     m_mepBereich->setCurrentIndex(static_cast<int>(p.punkte.mep));
-    m_pruefungszeit = p.pruefungszeitSekunden;
+    m_timer->setzeSekunden(p.pruefungszeitSekunden);
+    for (int i = 0; i < AnzahlBereiche; ++i)
+        m_uebernommen[i]->setChecked(p.uebernommen[i]);
+    m_wiederholung->setChecked(p.wiederholung);
 
     // Ausschuss: aus der Prüferliste, sonst so wie in der Datei
     const Ausschuss *a = m_liste.findeAusschuss(p.ausschussId);
@@ -959,10 +1078,14 @@ void Hauptfenster::neu()
     m_name->clear();
     m_nummer->clear();
     m_datum->setDate(QDate::currentDate());
-    for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
+    for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso})
         s->setValue(0);
+    m_mepPunkte->setValue(-1);
     m_mepBereich->setCurrentIndex(0);
-    m_pruefungszeit = 0;
+    m_timer->setzeSekunden(0);
+    m_wiederholung->setChecked(false);
+    for (QCheckBox *c : m_uebernommen)
+        c->setChecked(false);
     // Korrektoren zurücksetzen, Anwesenheit bleibt (gleicher Prüfungstag)
     for (PrueferEintrag &e : m_eintraege)
         e.k1 = e.k2 = false;
@@ -1012,7 +1135,7 @@ bool Hauptfenster::speichern()
 bool Hauptfenster::speichernUnter()
 {
     const QString ordner = QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString();
-    const QString vorschlag = m_dateiPfad.isEmpty() ? ordner + QLatin1Char('/') + sammle().dateinamenVorschlag()
+    const QString vorschlag = m_dateiPfad.isEmpty() ? ordner + QLatin1Char('/') + m_einstellungen.dateinamen.dateiname(sammle())
                                                     : m_dateiPfad;
     QString pfad = QFileDialog::getSaveFileName(this, tr("Prüfling speichern"), vorschlag,
                                                 tr("PIHKX-Prüfling (*.json)"));

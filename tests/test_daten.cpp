@@ -2,12 +2,15 @@
 #include "mini_test.h"
 #include "ausgabeblatt.h"
 #include "bericht.h"
+#include "einstellungen.h"
 #include "pruefer.h"
 #include "pruefling.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 
@@ -276,6 +279,135 @@ static void testBericht(const QString &dir)
     CHECK(hz.contains(QStringLiteral("<td>FZi, FZa</td>")));
 }
 
+static void testEinstellungen(const QString &dir)
+{
+    using namespace pihkx;
+    Pruefling p;
+    p.name = QString::fromUtf8("  Jörg  Groß ");
+    p.nummer = QStringLiteral("12 34");
+    p.datum = QDate(2026, 11, 24);
+
+    Dateinamensmuster m;   // Standard wie bisher
+    CHECK(m.dateiname(p) == QString::fromUtf8("Jörg_Groß_20261124_1234.json"));
+    CHECK(p.dateinamenVorschlag() == m.dateiname(p));
+
+    m.teile[0] = Dateinamensmuster::Teil::Datum;
+    m.teile[1] = Dateinamensmuster::Teil::Nummer;
+    m.teile[2] = Dateinamensmuster::Teil::Name;
+    m.trenner = QStringLiteral("-");
+    m.leerzeichen = QString();
+    m.datumsformat = Dateinamensmuster::Datumsformat::JJJJ_MM_TT;
+    CHECK(m.dateiname(p) == QString::fromUtf8("2026-11-24-1234-JörgGroß.json"));
+
+    // leere Bestandteile entfallen samt Trenner, verbotene Zeichen fallen weg
+    Pruefling q;
+    q.name = QStringLiteral("A/B:C");
+    CHECK(m.dateiname(q) == QStringLiteral("ABC.json"));
+    Pruefling leer;
+    CHECK(m.dateiname(leer) == QStringLiteral("Pruefling.json"));
+
+    // Speichern und Laden über QSettings (INI-Datei)
+    QSettings ini(dir + QStringLiteral("/einst.ini"), QSettings::IniFormat);
+    Einstellungen e;
+    e.startRegelwerk = QStringLiteral("FIAE-2020");
+    e.dateinamen = m;
+    e.speichern(ini);
+    ini.sync();
+    QSettings ini2(dir + QStringLiteral("/einst.ini"), QSettings::IniFormat);
+    const Einstellungen g = Einstellungen::laden(ini2);
+    CHECK(g.startRegelwerk == QStringLiteral("FIAE-2020"));
+    CHECK(g.dateinamen == m);
+
+    // ohne gespeicherte Werte: Standard
+    QSettings leerIni(dir + QStringLiteral("/leer.ini"), QSettings::IniFormat);
+    const Einstellungen s = Einstellungen::laden(leerIni);
+    CHECK(s.startRegelwerk.isEmpty());
+    CHECK(s.dateinamen == Dateinamensmuster());
+}
+
+static void testWiederholung(const QString &dir)
+{
+    using namespace pihkx;
+    // Fall wie in der Niederschrift (1. Wiederholung): T1, Projekt und WiSo übernommen, MEP in T23
+    Pruefling p;
+    p.name = QStringLiteral("Wiederholer");
+    p.punkte = Eingabe{50, 73, 74, 39, 37, 60, Mep::Schrift2, 83};
+    p.wiederholung = true;
+    p.uebernommen[static_cast<int>(Bereich::Teil1)] = true;
+    p.uebernommen[static_cast<int>(Bereich::Projekt)] = true;
+    p.uebernommen[static_cast<int>(Bereich::Wiso)] = true;
+
+    // Speichern und Laden
+    const QString pfad = dir + QStringLiteral("/wiederholer.json");
+    QString fehler;
+    CHECK(p.speichern(pfad, QStringLiteral("x"), &fehler));
+    Pruefling g;
+    CHECK(Pruefling::laden(pfad, g, &fehler));
+    CHECK(g.wiederholung);
+    CHECK(g.istUebernommen(Bereich::Teil1));
+    CHECK(g.istUebernommen(Bereich::Projekt));
+    CHECK(!g.istUebernommen(Bereich::Schrift2));
+    CHECK(g.istUebernommen(Bereich::Wiso));
+
+    // ohne Wiederholung zählen die Haken nicht und werden nicht gespeichert
+    Pruefling ohne = p;
+    ohne.wiederholung = false;
+    CHECK(!ohne.istUebernommen(Bereich::Teil1));
+    CHECK(!ohne.toJson(QStringLiteral("x")).contains(QStringLiteral("wiederholung")));
+
+    // unbekannter Bereich wird abgelehnt
+    QJsonObject o = p.toJson(QStringLiteral("x"));
+    QJsonObject w;
+    w[QStringLiteral("uebernommen")] = QJsonArray{QStringLiteral("t99")};
+    o[QStringLiteral("wiederholung")] = w;
+    CHECK(!Pruefling::fromJson(o, g, &fehler));
+
+    // Niederschrift: Projekt nicht rot (vorgedruckt), Summen rot (wegen MEP), B-Spalte mit X
+    const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(!n.contains(QStringLiteral("class='r hand'>73<")));
+    CHECK(n.contains(QStringLiteral("class='r hand'>5210<")));
+    CHECK(n.count(QStringLiteral(">X<")) == 3);
+    // ohne MEP und mit übernommenem Projekt druckt die IHK auch die Summen vor
+    p.punkte.mep = Mep::Keine;
+    const QString n2 = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
+    CHECK(n2.contains(QStringLiteral(">5060<")));
+    CHECK(!n2.contains(QStringLiteral("hand'>5060<")));
+    CHECK(!n2.contains(QStringLiteral("&nbsp;5060&nbsp;")));
+    // Übersicht nennt übernommene Bereiche
+    const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
+    CHECK(u.count(QStringLiteral("(übernommen)")) == 3);
+}
+
+static void testMepGeplant(const QString &dir)
+{
+    using namespace pihkx;
+    Pruefling p;
+    p.name = QStringLiteral("Geplant");
+    p.punkte = Eingabe{50, 55, 55, 45, 40, 55, Mep::Schrift1, 0};
+    p.mepOffen = true;
+    // nicht eingerechnet: Ergebnis wie ohne MEP
+    const Rechner r;
+    CHECK(!r.bewerte(p.rechenEingabe()).mepAngewendet);
+    CHECK_EQ(r.bewerte(p.rechenEingabe()).werte.schrift1, 45);
+
+    const QJsonObject o = p.toJson(QStringLiteral("x"));
+    CHECK(o.value(QStringLiteral("mep")).toObject().value(QStringLiteral("punkte")).isNull());
+    const QString pfad = dir + QStringLiteral("/geplant.json");
+    QString fehler;
+    CHECK(p.speichern(pfad, QStringLiteral("x"), &fehler));
+    Pruefling g;
+    CHECK(Pruefling::laden(pfad, g, &fehler));
+    CHECK(g.mepOffen);
+    CHECK(g.punkte.mep == Mep::Schrift1);
+
+    const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, g, QStringLiteral("x"));
+    CHECK(u.contains(QStringLiteral("Ergänzungsprüfung geplant")));
+    CHECK(u.contains(QStringLiteral("Nicht bestanden")));
+    const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, g, QStringLiteral("x"));
+    CHECK(n.contains(QStringLiteral("Ergänzungsprüfung geplant")));
+    CHECK(!n.contains(QStringLiteral("nicht zulässig")));
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -286,5 +418,8 @@ int main(int argc, char **argv)
     testBesetzung();
     testAusgabeblatt();
     testBericht(tmp.path());
+    testEinstellungen(tmp.path());
+    testWiederholung(tmp.path());
+    testMepGeplant(tmp.path());
     TEST_ENDE();
 }

@@ -27,6 +27,8 @@ struct Pruefling {
     static constexpr int FormatVersion = 1;
 
     QString regelwerk = QString::fromLatin1(Regelwerk::StandardId);
+    // MEP geplant, Punkte noch offen: Bereich steht in punkte.mep, wird aber nicht eingerechnet
+    bool mepOffen = false;
     QString name;
     QString nummer;
     QDate datum;
@@ -35,6 +37,19 @@ struct Pruefling {
     QString ausschussName;
     QList<PrueferEintrag> pruefer;
     int pruefungszeitSekunden = 0;
+    // Wiederholungsprüfung: Bereiche, deren Ergebnis aus einer früheren Prüfung
+    // übernommen wird (Spalte „B“ der IHK-Niederschrift). Am Rechnen ändert das nichts.
+    bool wiederholung = false;
+    bool uebernommen[AnzahlBereiche] = {false, false, false, false, false};
+    // Eingabe für die Berechnung: eine geplante MEP ohne Punkte zählt noch nicht
+    Eingabe rechenEingabe() const
+    {
+        Eingabe e = punkte;
+        if (mepOffen)
+            e.mep = Mep::Keine;
+        return e;
+    }
+    bool istUebernommen(Bereich b) const { return wiederholung && uebernommen[static_cast<int>(b)]; }
 
     QJsonObject toJson(const QString &programmVersion) const;
     static bool fromJson(const QJsonObject &o, Pruefling &ziel, QString *fehler);
@@ -42,7 +57,8 @@ struct Pruefling {
     bool speichern(const QString &pfad, const QString &programmVersion, QString *fehler) const;
     static bool laden(const QString &pfad, Pruefling &ziel, QString *fehler);
 
-    // Vorschlag für den Dateinamen, z. B. "Max_Mustermann_20261124_123456789.json"
+    // Vorschlag für den Dateinamen mit dem Standardmuster, z. B.
+    // "Max_Mustermann_20261124_123456789.json" (eigenes Muster: Dateinamensmuster)
     QString dateinamenVorschlag() const;
 };
 

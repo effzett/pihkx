@@ -1,4 +1,5 @@
 #include "pruefling.h"
+#include "einstellungen.h"
 #include "jsondatei.h"
 
 #include <QCoreApplication>
@@ -17,6 +18,7 @@ void setze(QString *fehler, const QString &text)
         *fehler = text;
 }
 
+const char *const kBereichSchluessel[AnzahlBereiche] = {"teil1", "projekt", "schrift1", "schrift2", "wiso"};
 const char *kMepSchluessel[] = {"", "schrift1", "schrift2", "wiso"};
 
 bool lesePunkte(const QJsonObject &o, const char *feld, int &ziel, QString *fehler)
@@ -63,7 +65,7 @@ QJsonObject Pruefling::toJson(const QString &programmVersion) const
     if (punkte.mep != Mep::Keine) {
         QJsonObject mep;
         mep["bereich"] = QLatin1String(kMepSchluessel[static_cast<int>(punkte.mep)]);
-        mep["punkte"] = punkte.mepPunkte;
+        mep["punkte"] = mepOffen ? QJsonValue(QJsonValue::Null) : QJsonValue(punkte.mepPunkte);
         root["mep"] = mep;
     } else {
         root["mep"] = QJsonValue::Null;
@@ -88,6 +90,15 @@ QJsonObject Pruefling::toJson(const QString &programmVersion) const
     }
     root["pruefer"] = pa;
     root["pruefungszeitSekunden"] = pruefungszeitSekunden;
+    if (wiederholung) {
+        QJsonArray ue;
+        for (int i = 0; i < AnzahlBereiche; ++i)
+            if (uebernommen[i])
+                ue.append(QLatin1String(kBereichSchluessel[i]));
+        QJsonObject w;
+        w["uebernommen"] = ue;
+        root["wiederholung"] = w;
+    }
     return root;
 }
 
@@ -141,8 +152,12 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
             setze(fehler, tr("Unbekannter Bereich der mündlichen Ergänzungsprüfung „%1“.").arg(b));
             return false;
         }
-        if (!lesePunkte(mep, "punkte", neu.punkte.mepPunkte, fehler))
+        if (mep.value("punkte").isNull()) {
+            neu.mepOffen = true;   // geplant, Punkte noch offen
+            neu.punkte.mepPunkte = 0;
+        } else if (!lesePunkte(mep, "punkte", neu.punkte.mepPunkte, fehler)) {
             return false;
+        }
     }
 
     const QJsonObject a = root.value("ausschuss").toObject();
@@ -160,6 +175,22 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
         neu.pruefer.append(e);
     }
     neu.pruefungszeitSekunden = root.value("pruefungszeitSekunden").toInt();
+    const QJsonValue wv = root.value("wiederholung");
+    if (wv.isObject()) {
+        neu.wiederholung = true;
+        for (const QJsonValue &v : wv.toObject().value("uebernommen").toArray()) {
+            bool bekannt = false;
+            for (int i = 0; i < AnzahlBereiche; ++i)
+                if (v.toString() == QLatin1String(kBereichSchluessel[i])) {
+                    neu.uebernommen[i] = true;
+                    bekannt = true;
+                }
+            if (!bekannt) {
+                setze(fehler, tr("Unbekannter übernommener Bereich „%1“.").arg(v.toString()));
+                return false;
+            }
+        }
+    }
     ziel = neu;
     return true;
 }
@@ -179,18 +210,7 @@ bool Pruefling::laden(const QString &pfad, Pruefling &ziel, QString *fehler)
 
 QString Pruefling::dateinamenVorschlag() const
 {
-    auto sauber = [](QString s) {
-        s = s.trimmed();
-        s.replace(QRegularExpression(QStringLiteral("[<>:\"/\\\\|?*\\x00-\\x1F]")), QString());
-        s.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral("_"));
-        return s;
-    };
-    QStringList teile;
-    if (!sauber(name).isEmpty()) teile << sauber(name);
-    if (datum.isValid()) teile << datum.toString(QStringLiteral("yyyyMMdd"));
-    if (!sauber(nummer).isEmpty()) teile << sauber(nummer);
-    if (teile.isEmpty()) teile << QStringLiteral("Pruefling");
-    return teile.join(QLatin1Char('_')) + QStringLiteral(".json");
+    return Dateinamensmuster().dateiname(*this);
 }
 
 BesetzungsBefund pruefeBesetzung(const QList<PrueferEintrag> &pruefer)

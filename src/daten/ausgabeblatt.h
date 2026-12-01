@@ -10,6 +10,7 @@
 // Das HTML hält sich an die Teilmenge, die QTextDocument darstellen kann.
 #pragma once
 
+#include "einstellungen.h"
 #include "pruefling.h"
 
 #include <QString>
@@ -23,6 +24,7 @@ QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString 
                          double schriftPt = 8.5);
 
 // Vorschlag für den PDF-Dateinamen, z. B. "Max_Mustermann_20261124_123_Niederschrift.pdf"
-QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p);
+QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p,
+                               const Dateinamensmuster &muster = Dateinamensmuster());
 
 } // namespace pihkx
