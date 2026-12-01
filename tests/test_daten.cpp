@@ -2,12 +2,14 @@
 #include "mini_test.h"
 #include "ausgabeblatt.h"
 #include "bericht.h"
+#include "einstellungen.h"
 #include "pruefer.h"
 #include "pruefling.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 
@@ -276,6 +278,52 @@ static void testBericht(const QString &dir)
     CHECK(hz.contains(QStringLiteral("<td>FZi, FZa</td>")));
 }
 
+static void testEinstellungen(const QString &dir)
+{
+    using namespace pihkx;
+    Pruefling p;
+    p.name = QString::fromUtf8("  Jörg  Groß ");
+    p.nummer = QStringLiteral("12 34");
+    p.datum = QDate(2026, 11, 24);
+
+    Dateinamensmuster m;   // Standard wie bisher
+    CHECK(m.dateiname(p) == QString::fromUtf8("Jörg_Groß_20261124_1234.json"));
+    CHECK(p.dateinamenVorschlag() == m.dateiname(p));
+
+    m.teile[0] = Dateinamensmuster::Teil::Datum;
+    m.teile[1] = Dateinamensmuster::Teil::Nummer;
+    m.teile[2] = Dateinamensmuster::Teil::Name;
+    m.trenner = QStringLiteral("-");
+    m.leerzeichen = QString();
+    m.datumsformat = Dateinamensmuster::Datumsformat::JJJJ_MM_TT;
+    CHECK(m.dateiname(p) == QString::fromUtf8("2026-11-24-1234-JörgGroß.json"));
+
+    // leere Bestandteile entfallen samt Trenner, verbotene Zeichen fallen weg
+    Pruefling q;
+    q.name = QStringLiteral("A/B:C");
+    CHECK(m.dateiname(q) == QStringLiteral("ABC.json"));
+    Pruefling leer;
+    CHECK(m.dateiname(leer) == QStringLiteral("Pruefling.json"));
+
+    // Speichern und Laden über QSettings (INI-Datei)
+    QSettings ini(dir + QStringLiteral("/einst.ini"), QSettings::IniFormat);
+    Einstellungen e;
+    e.startRegelwerk = QStringLiteral("FIAE-2020");
+    e.dateinamen = m;
+    e.speichern(ini);
+    ini.sync();
+    QSettings ini2(dir + QStringLiteral("/einst.ini"), QSettings::IniFormat);
+    const Einstellungen g = Einstellungen::laden(ini2);
+    CHECK(g.startRegelwerk == QStringLiteral("FIAE-2020"));
+    CHECK(g.dateinamen == m);
+
+    // ohne gespeicherte Werte: Standard
+    QSettings leerIni(dir + QStringLiteral("/leer.ini"), QSettings::IniFormat);
+    const Einstellungen s = Einstellungen::laden(leerIni);
+    CHECK(s.startRegelwerk.isEmpty());
+    CHECK(s.dateinamen == Dateinamensmuster());
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -286,5 +334,6 @@ int main(int argc, char **argv)
     testBesetzung();
     testAusgabeblatt();
     testBericht(tmp.path());
+    testEinstellungen(tmp.path());
     TEST_ENDE();
 }

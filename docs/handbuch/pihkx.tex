@@ -127,7 +127,8 @@ Grundlage ist die
 (Nr.~9 vom 05.~März 2020).}
 \end{quote}
 Sie gilt für alle vier Fachrichtungen; \pihkx unterstützt alle vier. Voreingestellt ist
-\emph{Systemintegration}; die zuletzt gewählte Fachrichtung merkt sich das Programm.
+\emph{Systemintegration}; die zuletzt gewählte Fachrichtung merkt sich das Programm, in den
+Einstellungen lässt sich auch eine feste Fachrichtung für den Start wählen.
 
 Warum ein neues Programm? PIHK ist über Jahre gewachsen; Rechenlogik und Oberfläche waren eng
 verzahnt. \pihkx trennt beides: Der Rechenkern ist ein eigener, vollständig getesteter Teil, die
@@ -471,6 +472,23 @@ wiederholtem Tabellenkopf und Seitenzahlen):
 Sortiert wird nach Datum und Name. Die Ergebnisse werden wie immer aus den Punkten neu
 berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorher nach.
 
+\subsection{Einstellungen}
+\label{sec:einstellungen}
+\emph{Bearbeiten $\rightarrow$ Einstellungen \ldots} (auf dem Mac im Programm--Menü
+\emph{PIHKX}, \ffile{Cmd+,}):
+\begin{itemize}
+\item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
+\item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
+      Prüflingsnummer oder nichts -- in beliebiger Reihenfolge, dazu das Trennzeichen
+      (\_, -, +, Punkt, Leerzeichen oder keins), was mit Leerzeichen im Namen geschieht und das
+      Datumsformat (JJJJMMTT, JJJJ-MM-TT oder TTMMJJJJ). Eine Vorschau zeigt den Dateinamen für
+      den aktuellen Prüfling. Leere Bestandteile entfallen samt Trennzeichen; Zeichen, die unter
+      Windows oder macOS nicht erlaubt sind, werden weggelassen. Das Muster gilt für neue
+      Prüflingsdateien und für die Namen der Ausgabeblätter. Voreinstellung:
+      \ffile{Name\_Datum\_Nummer}, z.\,B. \ffile{Max\_Mustermann\_20261124\_123456789.json}.
+\end{itemize}
+\emph{Standard} setzt alles auf die Voreinstellungen zurück.
+
 \subsection{Hilfe}
 Im Menü \emph{Hilfe} öffnet \emph{Handbuch} (\ffile{F1}) dieses Handbuch im PDF--Programm; es ist
 in das Programm eingebettet. \emph{Regularien (FIAusbV)} zeigt den Text der
@@ -638,7 +656,6 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
 \item der Timer für Präsentation und Fachgespräch,
-\item ein einstellbares Dateinamensmuster,
 \item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
 
@@ -706,6 +723,8 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+in Arbeit & Einstellungen: Fachrichtung beim Start, Dateinamensmuster & 1.1.0\\
 \hline
 01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,

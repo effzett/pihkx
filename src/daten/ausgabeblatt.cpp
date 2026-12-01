@@ -476,9 +476,9 @@ QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString 
                                                  : uebersicht(p, programmVersion, schriftPt);
 }
 
-QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p)
+QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p, const Dateinamensmuster &muster)
 {
-    QString basis = p.dateinamenVorschlag();
+    QString basis = muster.dateiname(p);
     if (basis.endsWith(QLatin1String(".json")))
         basis.chop(5);
     return basis + (art == AusgabeblattArt::Niederschrift ? QStringLiteral("_Niederschrift.pdf")

@@ -42,7 +42,8 @@ struct Pruefling {
     bool speichern(const QString &pfad, const QString &programmVersion, QString *fehler) const;
     static bool laden(const QString &pfad, Pruefling &ziel, QString *fehler);
 
-    // Vorschlag für den Dateinamen, z. B. "Max_Mustermann_20261124_123456789.json"
+    // Vorschlag für den Dateinamen mit dem Standardmuster, z. B.
+    // "Max_Mustermann_20261124_123456789.json" (eigenes Muster: Dateinamensmuster)
     QString dateinamenVorschlag() const;
 };
 
