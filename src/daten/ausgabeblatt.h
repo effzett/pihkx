@@ -18,7 +18,9 @@ namespace pihkx {
 
 enum class AusgabeblattArt { Niederschrift, Uebersicht };
 
-QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString &programmVersion);
+// schriftPt: Grundschriftgröße; Überschriften werden relativ dazu gesetzt
+QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString &programmVersion,
+                         double schriftPt = 8.5);
 
 // Vorschlag für den PDF-Dateinamen, z. B. "Max_Mustermann_20261124_123_Niederschrift.pdf"
 QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p);

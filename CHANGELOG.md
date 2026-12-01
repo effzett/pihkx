@@ -32,7 +32,9 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Build und Tests über GitHub Actions für Windows x64 und macOS (Apple Silicon).
 - Ausgabeblatt als PDF in zwei Varianten: im Stil der IHK-Niederschrift (Rechenweg Zeile für
   Zeile, Ankreuzfeld, Unterschriften) und als Übersicht (Bereiche, Bestehensregeln, Rechenweg
-  mit ungerundeten Zwischenwerten, MEP-Grenzen, Ausschuss).
+  mit ungerundeten Zwischenwerten, MEP-Grenzen, Ausschuss); immer auf einer A4-Seite, die
+  Schrift wird bei Bedarf verkleinert.
+- Handbuch: Formeln in der Textschrift (mathastext), Spalte §§ der Bereichstabelle erklärt.
 - Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
   Inhaltsverzeichnis), Über PIHKX.
 - Testfälle aus echten IHK-Niederschriften (anonymisiert, nur Punktwerte): Rundung und

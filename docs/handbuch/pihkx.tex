@@ -33,6 +33,10 @@
 }{%
   \usepackage{cmbright}%
 }
+% Formeln in der Textschrift (Ziffern, Buchstaben, Operatoren passen zur Grundschrift)
+\usepackage[italic,defaultmathsizes]{mathastext}
+% Bezeichner von Prüfungsbereichen in Formeln aufrecht
+\newcommand{\pb}[1]{\mathrm{#1}}
 % Warnsymbol am Rand (fourier-orns), falls vorhanden
 \IfFileExists{fourier-orns.sty}{\usepackage{fourier-orns}}{\newcommand{\warning}{\textbf{!}}}
 
@@ -156,7 +160,7 @@ T24 & Wirtschafts-- und Sozialkunde (alle Fachrichtungen) & 10\,\%\\
 \vspace{2ex}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xc@{}}
 \toprule
-Fachrichtung & T22 & T23 & \paragraf{} Gewicht / MEP\\
+Fachrichtung & T22 & T23 & \S\S\\
 \midrule
 Anwendungsentwicklung & Planen eines Softwareproduktes & Entwicklung und Umsetzung von Algorithmen & 16 / 17\\
 Systemintegration & Konzeption und Administration von IT--Systemen & Analyse und Entwicklung von Netzwerken & 24 / 25\\
@@ -164,7 +168,7 @@ Daten-- und Prozessanalyse & Durchführen einer Prozessanalyse & Sicherstellen d
 Digitale Vernetzung & Diagnose und Störungsbeseitigung in vernetzten Systemen & Betrieb und Erweiterung von vernetzten Systemen & 40 / 41\\
 \bottomrule
 \end{tabularx}
-\caption{Prüfungsbereiche und Gewichtung (FIAusbV 2020)}
+\caption[Prüfungsbereiche und Gewichtung (FIAusbV 2020)]{Prüfungsbereiche und Gewichtung (FIAusbV 2020). Spalte \S\S: der erste Paragraf regelt Gewichtung und Bestehen, der zweite die mündliche Ergänzungsprüfung (MEP), z.\,B. Systemintegration \paragraf{24} und \paragraf{25}.}
 \label{tab:gewichte}
 \end{table}
 
@@ -235,11 +239,12 @@ der Bereiche T22--T24). Gestrichelt: Stufen, auf denen gerundet wird.}
 
 Gleichwertig lässt sich schreiben (alle Werte in Punkten 0--100):
 \begin{align*}
-T21 &= \tfrac12\,(T21a + T21b)\\
-T2x_{\text{mit MEP}} &= \tfrac13\,(2\cdot T2x + \text{MEP})\\
-\text{Teil 2} &= \tfrac18\,(5\cdot T21 + T22 + T23 + T24)\\
-\text{Gesamt} &= \tfrac1{10}\,(2\cdot T1 + 5\cdot T21 + T22 + T23 + T24)
+\pb{T21} &= \frac{\pb{T21a} + \pb{T21b}}{2}\\[1ex]
+\pb{T2x}_{\,\text{mit MEP}} &= \frac{2\cdot\pb{T2x} + \pb{MEP}}{3}\\[1ex]
+\text{Teil 2} &= \frac{5\cdot\pb{T21} + \pb{T22} + \pb{T23} + \pb{T24}}{8}\\[1ex]
+\text{Gesamt} &= \frac{2\cdot\pb{T1} + 5\cdot\pb{T21} + \pb{T22} + \pb{T23} + \pb{T24}}{10}
 \end{align*}
+Jeder Bruch wird für sich auf ganze Punkte gerundet (Abschnitt~\ref{sec:rundung}).
 
 \subsection{Notenschlüssel}
 \begin{table}[H]\centering\small
@@ -425,7 +430,8 @@ Der zuletzt benutzte Ordner wird gemerkt.
 \label{sec:ausgabeblatt}
 Unter \emph{Datei $\rightarrow$ Ausgabeblatt als PDF} gibt es zwei Varianten. Beide werden als PDF
 gespeichert (vorgeschlagen neben der Prüflingsdatei) und danach im PDF--Programm geöffnet, aus
-dem man sie drucken kann.
+dem man sie drucken kann. Jedes Blatt passt auf eine A4--Seite; bei vielen Prüfern verkleinert
+\pihkx die Schrift schrittweise (von 9 bis 6,5\,pt).
 \begin{description}
 \item[im Stil der Niederschrift] (\ffile{Strg+P} bzw. \ffile{Cmd+P}): der Rechenweg Zeile für
       Zeile wie im Formular der IHK -- Punkte $\times$ Faktor, Ergänzungsprüfung

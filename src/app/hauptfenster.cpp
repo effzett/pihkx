@@ -1,6 +1,6 @@
 #include "hauptfenster.h"
 #include "prueferdialog.h"
-#include "ausgabeblatt.h"
+#include "pdfausgabe.h"
 #include "version.h"
 
 #include <QAction>
@@ -8,11 +8,7 @@
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QPageLayout>
-#include <QPageSize>
-#include <QPdfWriter>
 #include <QTextBrowser>
-#include <QTextDocument>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QCloseEvent>
@@ -544,17 +540,7 @@ void Hauptfenster::ausgabeblatt(bool niederschrift)
     if (pfad.isEmpty())
         return;
 
-    QPdfWriter pdf(pfad);
-    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A4), QPageLayout::Portrait, QMarginsF(15, 12, 15, 12),
-                                  QPageLayout::Millimeter));
-    pdf.setResolution(300);
-    pdf.setTitle(QFileInfo(pfad).completeBaseName());
-    pdf.setCreator(QStringLiteral("PIHKX %1").arg(QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
-    QTextDocument doc;
-    doc.setDocumentMargin(0);
-    doc.setHtml(ausgabeblattHtml(art, p, QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
-    doc.print(&pdf);
-    if (!QFileInfo::exists(pfad)) {
+    if (schreibeAusgabeblattPdf(art, p, QStringLiteral(PIHKX_APP_VERSION_ANZEIGE), pfad) == 0) {
         QMessageBox::warning(this, tr("Ausgabeblatt"), tr("Die PDF-Datei konnte nicht geschrieben werden:\n%1").arg(pfad));
         return;
     }

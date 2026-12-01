@@ -6,6 +6,8 @@ set(PIHKX_APP_SOURCES
     hauptfenster.cpp
     prueferdialog.h
     prueferdialog.cpp
+    pdfausgabe.h
+    pdfausgabe.cpp
 )
 
 if(APPLE)
