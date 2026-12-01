@@ -40,6 +40,9 @@ public:
     // Text der Schwellen einer Simulation, z. B. „0–3 T21 ungenügend → nicht bestanden · ab 46 bestanden“
     static QString schwellenText(const std::vector<pihkx::SimZeile> &zeilen, const QString &bereichKurz);
 
+protected:
+    void changeEvent(QEvent *e) override;
+
 private:
     enum Zeile { ZT1, ZT21a, ZT21b, ZT22, ZT23, ZT24, ZAnzahl };
 
@@ -63,6 +66,7 @@ private:
     SimKarte baueKarte();
 
     bool m_fuelle = false;
+    bool m_stilWechsel = false;
 
     // Kopf
     QLineEdit *m_name = nullptr;

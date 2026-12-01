@@ -7,7 +7,9 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateEdit>
+#include <QEvent>
 #include <QFrame>
+#include <QGuiApplication>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -32,7 +34,7 @@ using namespace ansicht;
 
 namespace notenskala {
 
-const char *const Lila = "#6b3fc4";
+const char *const Lila = "#7d52d9";
 
 // Bänder des Notenschlüssels: hell, damit dunkle Schrift darauf in Hell und Dunkel lesbar bleibt
 struct Band {
@@ -274,8 +276,9 @@ protected:
         // Knopf
         const double kx = xAus(m_wert);
         const double r = b.height() / 2 + 6;
-        p.setPen(QPen(m_knopf, 3));
-        p.setBrush(Qt::white);
+        // Knopf: Rand in Schriftfarbe (bzw. lila bei MEP), Füllung wie der Hintergrund – hell und dunkel sichtbar
+        p.setPen(QPen(m_knopf.isValid() ? m_knopf : palette().color(QPalette::WindowText), 3));
+        p.setBrush(palette().color(QPalette::Base));
         p.drawEllipse(QPointF(kx, b.center().y()), r, r);
         if (hasFocus()) {
             QColor fokus = palette().color(QPalette::Highlight);
@@ -319,8 +322,38 @@ private:
     std::vector<SimZeile> m_zeilen;
     int m_wert = 0;
     int m_bestandenAb = -1;
-    QColor m_knopf = QColor(0x22, 0x22, 0x22);
+    QColor m_knopf;   // ungültig: Schriftfarbe der Palette
 };
+
+// Gedämpfte Farben aus der aktuellen Palette (hell und dunkel lesbar). Stile mit Platzhaltern
+// %G% (gedämpfte Schrift), %R% (Rahmen), %D% (abgeschaltet) werden in der Eigenschaft
+// „stilVorlage“ gemerkt und bei jedem Wechsel der Palette (Hell/Dunkel) neu eingesetzt.
+QColor mische(const QColor &a, const QColor &b, double anteilA)
+{
+    return QColor::fromRgbF(a.redF() * anteilA + b.redF() * (1 - anteilA),
+                            a.greenF() * anteilA + b.greenF() * (1 - anteilA),
+                            a.blueF() * anteilA + b.blueF() * (1 - anteilA));
+}
+
+void wendeStilAn(QWidget *w)
+{
+    const QString vorlage = w->property("stilVorlage").toString();
+    if (vorlage.isEmpty())
+        return;
+    const QPalette pal = QGuiApplication::palette();
+    const QColor text = pal.color(QPalette::WindowText), grund = pal.color(QPalette::Window);
+    QString stil = vorlage;
+    stil.replace(QLatin1String("%G%"), mische(text, grund, 0.62).name());
+    stil.replace(QLatin1String("%R%"), mische(text, grund, 0.30).name());
+    stil.replace(QLatin1String("%D%"), mische(text, grund, 0.40).name());
+    w->setStyleSheet(stil);
+}
+
+void setzeStil(QWidget *w, const QString &vorlage)
+{
+    w->setProperty("stilVorlage", vorlage);
+    wendeStilAn(w);
+}
 
 // Kachel: kleine Überschrift, darunter ein Wert
 struct Kachel {
@@ -354,10 +387,10 @@ struct Kachel {
     {
         if (hg.isEmpty()) {
             rahmen->setStyleSheet(QStringLiteral("QFrame#kachel { background: palette(window); border-radius: 8px; }"));
-            kopf->setStyleSheet(QStringLiteral("color: palette(mid);"));
+            setzeStil(kopf, QStringLiteral("color: %G%;"));
         } else {
             rahmen->setStyleSheet(QStringLiteral("QFrame#kachel { background: %1; border-radius: 8px; }").arg(hg));
-            kopf->setStyleSheet(QStringLiteral("color: %1;").arg(vg));
+            setzeStil(kopf, QStringLiteral("color: %1;").arg(vg));
             wert->setStyleSheet(QStringLiteral("color: %1;").arg(vg));
         }
     }
@@ -383,7 +416,7 @@ QLabel *abschnitt(const QString &text, QWidget *parent)
     f.setPointSizeF(f.pointSizeF() * 0.85);
     f.setLetterSpacing(QFont::PercentageSpacing, 110);
     l->setFont(f);
-    l->setStyleSheet(QStringLiteral("color: palette(mid); margin-top: 6px;"));
+    setzeStil(l, QStringLiteral("color: %G%; margin-top: 6px;"));
     return l;
 }
 
@@ -391,7 +424,7 @@ QFrame *karte(QWidget *parent)
 {
     auto *f = new QFrame(parent);
     f->setObjectName(QStringLiteral("karte"));
-    f->setStyleSheet(QStringLiteral("QFrame#karte { background: palette(base); border: 1px solid palette(midlight);"
+    setzeStil(f, QStringLiteral("QFrame#karte { background: palette(base); border: 1px solid %R%;"
                                     " border-radius: 10px; }"));
     return f;
 }
@@ -508,7 +541,7 @@ NotenskalaAnsicht::SimKarte NotenskalaAnsicht::baueKarte()
     ft.setPointSizeF(ft.pointSizeF() * 1.2);
     k.titel->setFont(ft);
     k.untertitel = new QLabel(k.rahmen);
-    k.untertitel->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(k.untertitel, QStringLiteral("color: %G%;"));
     kopf->addWidget(k.titel, 1);
     kopf->addWidget(k.untertitel);
     v->addLayout(kopf);
@@ -527,7 +560,7 @@ NotenskalaAnsicht::SimKarte NotenskalaAnsicht::baueKarte()
     v->addWidget(k.schwellen);
     k.leer = new QLabel(k.rahmen);
     k.leer->setWordWrap(true);
-    k.leer->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(k.leer, QStringLiteral("color: %G%;"));
     v->addWidget(k.leer);
     return k;
 }
@@ -602,7 +635,7 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     int zeile = 0;
     m_bKopf = new QLabel(tr("B"), this);
     m_bKopf->setToolTip(tr("aus früherer Prüfung übernommen"));
-    m_bKopf->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(m_bKopf, QStringLiteral("color: %G%;"));
     raster->addWidget(abschnitt(tr("TEIL 1"), this), zeile, 0, 1, 2);
     raster->addWidget(m_bKopf, zeile++, 2, Qt::AlignCenter | Qt::AlignBottom);
 
@@ -635,7 +668,7 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     auto *linie = new QFrame(this);
     linie->setFrameShape(QFrame::HLine);
     linie->setFrameShadow(QFrame::Plain);
-    linie->setStyleSheet(QStringLiteral("color: palette(midlight);"));
+    setzeStil(linie, QStringLiteral("color: %R%;"));
     raster->addWidget(linie, zeile++, 0, 1, 4);
     m_t21Titel = new QLabel(this);
     m_t21Wert = new QLabel(this);
@@ -668,13 +701,13 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     m_mepGruppe = new QButtonGroup(this);
     m_mepGruppe->setExclusive(true);
     const QString knopfStil = QStringLiteral(
-        "QToolButton { border: 1px solid palette(mid); padding: 3px 12px; background: palette(base); }"
+        "QToolButton { border: 1px solid %R%; padding: 3px 12px; background: palette(base); color: palette(text); }"
         "QToolButton:checked { background: %1; color: white; border-color: %1; }"
-        "QToolButton:disabled { color: palette(mid); }").arg(QLatin1String(Lila));
+        "QToolButton:disabled { color: %D%; }").arg(QLatin1String(Lila));
     for (int i = 0; i < 4; ++i) {
         m_mepKnopf[i] = new QToolButton(this);
         m_mepKnopf[i]->setCheckable(true);
-        m_mepKnopf[i]->setStyleSheet(knopfStil);
+        setzeStil(m_mepKnopf[i], knopfStil);
         m_mepGruppe->addButton(m_mepKnopf[i], i);
         mep->addWidget(m_mepKnopf[i]);
     }
@@ -695,7 +728,7 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     links->addLayout(mep);
     m_mepHinweis = new QLabel(this);
     m_mepHinweis->setWordWrap(true);
-    m_mepHinweis->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(m_mepHinweis, QStringLiteral("color: %G%;"));
     links->addWidget(m_mepHinweis);
 
     // Ausschuss
@@ -715,7 +748,7 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     auto *uhrL = new QVBoxLayout(uhrRahmen);
     uhrL->setContentsMargins(16, 8, 16, 8);
     auto *uhrTitel = new QLabel(tr("Präsentation und Fachgespräch"), uhrRahmen);
-    uhrTitel->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(uhrTitel, QStringLiteral("color: %G%;"));
     uhrL->addWidget(uhrTitel);
     uhrL->addWidget(new PruefungsTimer(sitzung->uhr(), uhrRahmen, true));
     rechts->addWidget(uhrRahmen);
@@ -727,7 +760,7 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
                                 "unberührt. Doppelklick oder Eingabetaste übernimmt den Wert."),
                              this);
     hilfe->setWordWrap(true);
-    hilfe->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setzeStil(hilfe, QStringLiteral("color: %G%;"));
     rechts->addWidget(hilfe);
     rechts->addStretch(1);
 
@@ -785,6 +818,20 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
     aktualisiereBeschriftungen();
     baueAusschuss();
     aktualisiere();
+}
+
+void NotenskalaAnsicht::changeEvent(QEvent *e)
+{
+    Ansicht::changeEvent(e);
+    if (e->type() == QEvent::PaletteChange || e->type() == QEvent::ApplicationPaletteChange
+        || e->type() == QEvent::StyleChange) {
+        if (m_stilWechsel)
+            return;
+        m_stilWechsel = true;   // setStyleSheet löst selbst StyleChange aus
+        for (QWidget *w : findChildren<QWidget *>())
+            wendeStilAn(w);
+        m_stilWechsel = false;
+    }
 }
 
 void NotenskalaAnsicht::fokusAufName()
@@ -881,7 +928,7 @@ void NotenskalaAnsicht::baueAusschuss()
     auto *bearbeiten = new QToolButton(this);
     bearbeiten->setText(tr("Bearbeiten …"));
     bearbeiten->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    bearbeiten->setStyleSheet(QStringLiteral("QToolButton { border: 1px dashed palette(mid); border-radius: 6px;"
+    setzeStil(bearbeiten, QStringLiteral("QToolButton { border: 1px dashed %R%; border-radius: 6px;"
                                              " padding: 5px 12px; }"));
     connect(bearbeiten, &QToolButton::clicked, this, &Ansicht::prueferVerwaltenGewuenscht);
     m_chipRaster->addWidget(bearbeiten, n / spalten, n % spalten);
@@ -907,10 +954,10 @@ void NotenskalaAnsicht::aktualisiereChips()
         QToolButton *chip = m_chips[i];
         chip->setText(teile.join(QStringLiteral(" · ")));
         const bool aktiv = p.k1 || p.k2 || p.anwesend;
-        chip->setStyleSheet(QStringLiteral("QToolButton { border: 1px solid palette(mid); border-radius: 6px;"
+        setzeStil(chip, QStringLiteral("QToolButton { border: 1px solid %R%; border-radius: 6px;"
                                            " padding: 5px 12px; background: palette(base); %1 }"
                                            "QToolButton::menu-indicator { image: none; width: 0; }")
-                                .arg(aktiv ? QString() : QStringLiteral("color: palette(mid);")));
+                                .arg(aktiv ? QStringLiteral("color: palette(text);") : QStringLiteral("color: %G%;")));
         chip->setToolTip(tr("Klicken: Rollen von %1 setzen").arg(p.name));
         for (QAction *a : chip->menu()->actions()) {
             const auto r = static_cast<Sitzung::Rolle>(a->data().toInt());
@@ -1047,7 +1094,7 @@ void NotenskalaAnsicht::aktualisiere()
         k.zeilen = s.rechner().simulierePraesentation(e);
         k.titel->setText(tr("Was wäre, wenn … T21b"));
         k.untertitel->setText(tr("Präsentation + Fachgespräch"));
-        k.schieber->setze(k.zeilen, e.praesentation, Rechner::bestandenAb(k.zeilen), QColor(0x22, 0x22, 0x22));
+        k.schieber->setze(k.zeilen, e.praesentation, Rechner::bestandenAb(k.zeilen), QColor());
         k.schwellen->setText(Rechner::bestandenAb(k.zeilen) < 0
                                  ? tr("Mit den übrigen Punkten ist kein Bestehen möglich.") + QStringLiteral("<br>")
                                        + schwellenText(k.zeilen, k.kurz)
