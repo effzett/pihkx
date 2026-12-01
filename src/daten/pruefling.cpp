@@ -18,6 +18,7 @@ void setze(QString *fehler, const QString &text)
         *fehler = text;
 }
 
+const char *const kBereichSchluessel[AnzahlBereiche] = {"teil1", "projekt", "schrift1", "schrift2", "wiso"};
 const char *kMepSchluessel[] = {"", "schrift1", "schrift2", "wiso"};
 
 bool lesePunkte(const QJsonObject &o, const char *feld, int &ziel, QString *fehler)
@@ -89,6 +90,15 @@ QJsonObject Pruefling::toJson(const QString &programmVersion) const
     }
     root["pruefer"] = pa;
     root["pruefungszeitSekunden"] = pruefungszeitSekunden;
+    if (wiederholung) {
+        QJsonArray ue;
+        for (int i = 0; i < AnzahlBereiche; ++i)
+            if (uebernommen[i])
+                ue.append(QLatin1String(kBereichSchluessel[i]));
+        QJsonObject w;
+        w["uebernommen"] = ue;
+        root["wiederholung"] = w;
+    }
     return root;
 }
 
@@ -161,6 +171,22 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
         neu.pruefer.append(e);
     }
     neu.pruefungszeitSekunden = root.value("pruefungszeitSekunden").toInt();
+    const QJsonValue wv = root.value("wiederholung");
+    if (wv.isObject()) {
+        neu.wiederholung = true;
+        for (const QJsonValue &v : wv.toObject().value("uebernommen").toArray()) {
+            bool bekannt = false;
+            for (int i = 0; i < AnzahlBereiche; ++i)
+                if (v.toString() == QLatin1String(kBereichSchluessel[i])) {
+                    neu.uebernommen[i] = true;
+                    bekannt = true;
+                }
+            if (!bekannt) {
+                setze(fehler, tr("Unbekannter übernommener Bereich „%1“.").arg(v.toString()));
+                return false;
+            }
+        }
+    }
     ziel = neu;
     return true;
 }

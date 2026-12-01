@@ -61,3 +61,8 @@ Speichern in `pruefer.json.defekt-JJJJMMTT-HHMMSS` um (nichts wird überschriebe
   ohne Prüferliste lesbar ist. Kontaktdaten werden nicht übernommen.
 - Ist der Ausschuss beim Laden nicht (mehr) in der Prüferliste, zeigt PIHKX Prüfer und Rollen
   aus der Datei und weist darauf hin, statt still einen anderen Ausschuss zu verwenden.
+- Ab PIHKX 1.1 (Format weiterhin 1, optionales Feld): bei einer Wiederholungsprüfung
+  `"wiederholung": { "uebernommen": ["teil1", "projekt", "wiso"] }` – die Bereiche, deren
+  Ergebnis aus einer früheren Prüfung übernommen wird (`teil1`, `projekt`, `schrift1`,
+  `schrift2`, `wiso`). Fehlt das Feld, ist es keine Wiederholungsprüfung. PIHKX 1.0 ignoriert
+  das Feld beim Lesen (die Markierung ginge beim Speichern mit 1.0 verloren).
