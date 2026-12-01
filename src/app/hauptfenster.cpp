@@ -27,6 +27,7 @@
 #include <QFile>
 #include <QComboBox>
 #include <QFont>
+#include <QFontMetrics>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -133,6 +134,21 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     m_erSchrift1 = new QLabel(boxEingabe);
     m_erSchrift2 = new QLabel(boxEingabe);
     m_erWiso = new QLabel(boxEingabe);
+    // Ergebnisspalte fest so breit wie der längste mögliche Text: sonst ändert sich
+    // ihre Breite bei jeder Eingabe, die Spalten daneben rücken um ein paar Pixel,
+    // und umgebrochene Bereichsnamen springen in der Höhe.
+    {
+        QFont fett = m_erWiso->font();
+        fett.setBold(true);
+        const QFontMetrics fm(fett);
+        int breite = 0;
+        for (const QString &t : {tr("T21 = 100 befriedigend"), tr("100 befriedigend (mit MEP)"),
+                                 tr("100 ungenügend (mit MEP)")})
+            breite = qMax(breite, fm.horizontalAdvance(t));
+        grid->setColumnMinimumWidth(2, breite + 12);
+    }
+    for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso})
+        s->setFixedWidth(qMax(s->sizeHint().width(), 80));
 
     int z = 0;
     auto kopf = [&](const QString &t) {
@@ -164,6 +180,7 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     kopf(tr("Mündliche Ergänzungsprüfung"));
     m_mepBereich = new QComboBox(boxEingabe);
     m_mepPunkte = punkteFeld(boxEingabe);
+    m_mepPunkte->setFixedWidth(m_teil1->maximumWidth());
     auto *mepZeile = new QHBoxLayout;
     mepZeile->addWidget(new QLabel(tr("Bereich"), boxEingabe));
     mepZeile->addWidget(m_mepBereich, 1);
@@ -742,10 +759,13 @@ void Hauptfenster::fuellePrueferTabelle()
     }
     // Zeilen und Spalten an die Ankreuzfelder anpassen: Der Windows-11-Stil zeichnet
     // sie größer (mit Rahmen für Fokus/Hover) als die Standard-Zeilenhöhe vorsieht.
-    m_prueferTabelle->resizeRowsToContents();
+    // Alle Zeilen gleich hoch: Text oder Ankreuzfeld, je nachdem was höher ist
+    zeilenHoehe = qMax(zeilenHoehe, m_prueferTabelle->fontMetrics().height() + 10);
+    m_prueferTabelle->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    m_prueferTabelle->verticalHeader()->setDefaultSectionSize(zeilenHoehe);
     for (int r = 0; r < m_prueferTabelle->rowCount(); ++r)
-        if (m_prueferTabelle->rowHeight(r) < zeilenHoehe)
-            m_prueferTabelle->setRowHeight(r, zeilenHoehe);
+        m_prueferTabelle->setRowHeight(r, zeilenHoehe);
+    m_prueferTabelle->scrollToTop();
     for (int c = 1; c <= 3; ++c)
         m_prueferTabelle->resizeColumnToContents(c);
     aktualisiereBesetzung();
@@ -974,8 +994,9 @@ void Hauptfenster::setzeGeaendert(bool geaendert)
 void Hauptfenster::aktualisiereTitel()
 {
     const QString datei = m_dateiPfad.isEmpty() ? tr("Unbenannt") : QFileInfo(m_dateiPfad).fileName();
-    setWindowTitle(QStringLiteral("%1%2 – %3 %4")
-                       .arg(datei, m_geaendert ? QStringLiteral(" *") : QString(),
-                            QStringLiteral(PIHKX_APP_NAME), QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
+    // [*] zeigt Qt je nach System als "*" im Titel (Windows) bzw. als Punkt im
+    // Schließen-Knopf (macOS), solange windowModified gesetzt ist.
+    setWindowTitle(QStringLiteral("%1[*] – %2 %3")
+                       .arg(datei, QStringLiteral(PIHKX_APP_NAME), QStringLiteral(PIHKX_APP_VERSION_ANZEIGE)));
     setWindowModified(m_geaendert);
 }
