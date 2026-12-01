@@ -7,7 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
-## [1.1.0] – unveröffentlicht
+## [1.1.0] – 2026-12-01
 
 ### Neu
 - Dialog „Einstellungen“ (Bearbeiten → Einstellungen …, auf dem Mac im Programm-Menü):
