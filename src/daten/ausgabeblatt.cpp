@@ -446,11 +446,17 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion, double pt
                  .arg(abPraes);
 
     // Prüfer
-    if (!p.pruefer.isEmpty()) {
+    // Nur Prüfer mit Rolle (Erst-/Zweitkorrektur) oder anwesend; die übrigen
+    // Ausschussmitglieder haben mit dieser Prüfung nichts zu tun.
+    QList<PrueferEintrag> beteiligt;
+    for (const PrueferEintrag &pe : p.pruefer)
+        if (pe.k1 || pe.k2 || pe.anwesend)
+            beteiligt.append(pe);
+    if (!beteiligt.isEmpty()) {
         h += QStringLiteral("<p class='h2'>Prüfungsausschuss %1</p><table class='raster' cellspacing='0'>"
                             "<tr><th>Prüfer</th><th>Erstkorrektur</th><th>Zweitkorrektur</th><th>anwesend</th></tr>")
                  .arg(esc(p.ausschussName));
-        for (const PrueferEintrag &pe : p.pruefer)
+        for (const PrueferEintrag &pe : beteiligt)
             h += QStringLiteral("<tr><td>%1</td><td class='c'>%2</td><td class='c'>%3</td><td class='c'>%4</td></tr>")
                      .arg(esc(pe.name), pe.k1 ? QStringLiteral("✓") : QString(), pe.k2 ? QStringLiteral("✓") : QString(),
                           pe.anwesend ? QStringLiteral("✓") : QString());

@@ -206,6 +206,16 @@ static void testAusgabeblatt()
     CHECK(u.contains(QStringLiteral("bestanden ab 26 Punkten")));
     CHECK(ausgabeblattDateiname(AusgabeblattArt::Uebersicht, p).endsWith(QStringLiteral("_Uebersicht.pdf")));
 
+    // Übersicht: nur Prüfer mit Rolle oder anwesend
+    p.pruefer = {{QStringLiteral("a"), QStringLiteral("Korrektorin Eins"), true, false, false},
+                 {QStringLiteral("b"), QStringLiteral("Anwesend Zwei"), false, false, true},
+                 {QStringLiteral("c"), QStringLiteral("Unbeteiligt Drei"), false, false, false}};
+    const QString up = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
+    CHECK(up.contains(QStringLiteral("Korrektorin Eins")));
+    CHECK(up.contains(QStringLiteral("Anwesend Zwei")));
+    CHECK(!up.contains(QStringLiteral("Unbeteiligt Drei")));
+    p.pruefer.clear();
+
     // MEP noch offen: zulässige Bereiche mit Grenze
     p.punkte = Eingabe{50, 55, 55, 45, 40, 55, Mep::Keine, 0};
     const QString o = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
