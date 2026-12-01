@@ -194,7 +194,7 @@ static void testAusgabeblatt()
     CHECK(n.contains(QStringLiteral("Erika &lt;Test&gt;")));          // HTML maskiert
     CHECK(n.contains(QStringLiteral(">157<")));                         // 37 × 2 + 83
     CHECK(n.contains(QStringLiteral(">5210<")) && n.contains(QStringLiteral(">80<")));
-    CHECK(n.contains(QStringLiteral(">6210<")));
+    CHECK(n.contains(QStringLiteral("(Summe Teil 1 1000 + Summe Teil 2 5210) : 100")));
     CHECK(n.contains(QStringLiteral(">7350<")));
     CHECK(n.contains(QStringLiteral("☒ hat die Prüfung bestanden")));
     const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));

@@ -280,8 +280,8 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
                 {8, {zahl(rw.gewichtT2)}}, {15, {zahl(rw.erg.teil2)}}, {16, {notenZahl(rw.erg.teil2)}}},
                true, true);
     h += zeile(QStringLiteral("Gesamtergebnis"),
-               {{0, {QStringLiteral("Summe Teil 1 + Teil 2"), 5}},
-                {6, {zahl(rw.summeT1 + rw.summeT2)}}, {7, {D}}, {8, {QStringLiteral("100")}},
+               {{0, {QStringLiteral("(Summe Teil 1 %1 + Summe Teil 2 %2) : 100").arg(rw.summeT1).arg(rw.summeT2),
+                     15}},
                 {15, {zahl(rw.erg.gesamt)}}, {16, {notenZahl(rw.erg.gesamt)}}},
                true, true);
     h += QStringLiteral("</table>");
