@@ -3,6 +3,8 @@
 #include "ankreuzfeld.h"
 
 #include <QApplication>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QCheckBox>
 #include <QHBoxLayout>
 #include <QSignalBlocker>
@@ -21,6 +23,54 @@ const char *farbe(int punkte)
     if (!istAusreichend(punkte))
         return Orange;
     return Gruen;
+}
+
+// Gedämpfte Farben aus der aktuellen Palette (hell und dunkel lesbar). Stile mit Platzhaltern
+// %G% (gedämpfte Schrift), %R% (Rahmen), %D% (abgeschaltet) werden in der Eigenschaft
+// „stilVorlage“ gemerkt und bei jedem Wechsel der Palette (Hell/Dunkel) neu eingesetzt.
+QColor mische(const QColor &a, const QColor &b, double anteilA)
+{
+    return QColor::fromRgbF(a.redF() * anteilA + b.redF() * (1 - anteilA),
+                            a.greenF() * anteilA + b.greenF() * (1 - anteilA),
+                            a.blueF() * anteilA + b.blueF() * (1 - anteilA));
+}
+
+void wendeStilAn(QWidget *w)
+{
+    const QString vorlage = w->property("stilVorlage").toString();
+    if (vorlage.isEmpty())
+        return;
+    const QPalette pal = QGuiApplication::palette();
+    const QColor text = pal.color(QPalette::WindowText), grund = pal.color(QPalette::Window);
+    QString stil = vorlage;
+    stil.replace(QLatin1String("%G%"), mische(text, grund, 0.62).name());
+    stil.replace(QLatin1String("%R%"), mische(text, grund, 0.30).name());
+    stil.replace(QLatin1String("%D%"), mische(text, grund, 0.40).name());
+    stil.replace(QLatin1String("%OK%"), mische(QColor(QLatin1String(Gruen)), grund, 0.16).name());
+    stil.replace(QLatin1String("%NOK%"), mische(QColor(QLatin1String(Rot)), grund, 0.16).name());
+    stil.replace(QLatin1String("%FL%"), mische(text, grund, 0.06).name());
+    w->setStyleSheet(stil);
+}
+
+void setzeStil(QWidget *w, const QString &vorlage)
+{
+    w->setProperty("stilVorlage", vorlage);
+    wendeStilAn(w);
+}
+
+void wendeStileAn(QWidget *wurzel)
+{
+    wendeStilAn(wurzel);
+    for (QWidget *w : wurzel->findChildren<QWidget *>())
+        wendeStilAn(w);
+}
+
+QString plakette(int punkte)
+{
+    const char *hg = istUngenuegend(punkte) ? "#f8d3d3" : !istAusreichend(punkte) ? "#fbe3c2" : "#d5f0de";
+    const char *vg = istUngenuegend(punkte) ? "#9b1c1c" : !istAusreichend(punkte) ? "#8a4b00" : "#17633a";
+    return QStringLiteral("QLabel { background: %1; color: %2; border-radius: 9px; padding: 2px 10px; font-weight: bold; }")
+        .arg(QLatin1String(hg), QLatin1String(vg));
 }
 
 QString notenWort(int punkte)
