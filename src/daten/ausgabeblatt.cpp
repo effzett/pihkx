@@ -1,6 +1,7 @@
 #include "ausgabeblatt.h"
 
 #include <QDateTime>
+#include <QLocale>
 #include <QStringList>
 
 namespace pihkx {
@@ -44,21 +45,33 @@ QString fachrichtungText(const Regelwerk &rw)
          + QString::fromStdString(rw.fachrichtung);
 }
 
-const char *const Stil = R"(
-h1 { font-size: 12pt; margin: 6px 0 2px 0; }
-h2 { font-size: 10pt; margin: 8px 0 2px 0; }
-p { margin: 2px 0; }
-table.raster { border-collapse: collapse; border-color: #888; border-style: solid; }
-table.raster td, table.raster th { border-color: #888; border-style: solid; padding: 2px 4px; }
-.nw { white-space: nowrap; }
-th { background-color: #e8e8e8; text-align: left; font-weight: bold; }
-td.r { text-align: right; }
-td.c { text-align: center; }
-td.grau { background-color: #f2f2f2; }
-.klein { font-size: 7.5pt; color: #444; }
-.gut { color: #1f7a3f; font-weight: bold; }
-.schlecht { color: #b3261e; font-weight: bold; }
-)";
+QString stil(double pt)
+{
+    const QLocale c = QLocale::c();
+    auto g = [&](double f) { return c.toString(pt * f, 'f', 1) + QStringLiteral("pt"); };
+    return QStringLiteral(
+               "p.h1 { font-size: %1; font-weight: bold; margin-top: 6px; margin-bottom: 2px; }\n"
+               "p.h2 { font-size: %2; font-weight: bold; margin-top: 7px; margin-bottom: 2px; }\n"
+               "p { margin: 1px 0; }\n"
+               "table.raster { border-collapse: collapse; border-color: #888; border-style: solid; }\n"
+               "table.raster td, table.raster th { border-color: #888; border-style: solid; padding: 1px 4px; }\n"
+               ".nw { white-space: nowrap; }\n"
+               "th { background-color: #e8e8e8; text-align: left; font-weight: bold; }\n"
+               "td.r { text-align: right; }\n"
+               "td.c { text-align: center; }\n"
+               "td.grau { background-color: #f2f2f2; }\n"
+               ".klein { font-size: %3; color: #444; }\n"
+               ".gut { color: #1f7a3f; font-weight: bold; }\n"
+               ".schlecht { color: #b3261e; font-weight: bold; }\n")
+        .arg(g(1.35), g(1.12), g(0.88));
+}
+
+QString anfang(double pt)
+{
+    return QStringLiteral("<html><head><style>%1</style></head>"
+                          "<body style=\"font-family: 'Helvetica Neue', Arial, sans-serif; font-size: %2pt;\">")
+        .arg(stil(pt), QLocale::c().toString(pt, 'f', 1));
+}
 
 // Kopf: Prüfling, Beruf, Ausschuss, Datum (beide Varianten)
 QString kopf(const Pruefling &p, const Regelwerk &rw)
@@ -134,7 +147,7 @@ struct Rechenweg {
 // ---------------------------------------------------------------------
 // Variante 1: im Stil der Niederschrift
 
-QString niederschrift(const Pruefling &p, const QString &programmVersion)
+QString niederschrift(const Pruefling &p, const QString &programmVersion, double pt)
 {
     const Rechenweg rw(p);
     const Regelwerk &R = *rw.rw;
@@ -142,11 +155,9 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion)
     const Bereichswerte &w = rw.erg.werte;
     const int mG = R.mepGewichtSchriftlich, mM = R.mepGewichtMuendlich;
 
-    QString h = QStringLiteral("<html><head><style>%1</style></head>"
-                                 "<body style=\"font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 8.5pt;\">")
-                      .arg(QLatin1String(Stil));
+    QString h = anfang(pt);
     h += kopf(p, R);
-    h += QStringLiteral("<h1>Abschlussprüfung Teil 2 – Berechnung im Stil der Niederschrift</h1>");
+    h += QStringLiteral("<p class='h1'>Abschlussprüfung Teil 2 – Berechnung wie in der Niederschrift</p>");
 
     // Teil 1
     h += QStringLiteral("<table class='raster' width='100%' cellspacing='0'>"
@@ -162,7 +173,7 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion)
              .arg(zahl(rw.summeT1), zahl(rw.gT1), zahl(w.teil1), notenZahl(w.teil1));
 
     // Teil 2: schriftliche Bereiche
-    h += QStringLiteral("<h2>Teil 2 der Abschlussprüfung</h2>");
+    h += QStringLiteral("<p class='h2'>Teil 2 der Abschlussprüfung</p>");
     h += QStringLiteral("<table class='raster' width='100%' cellspacing='0'>"
                         "<tr><th width='30%'>Prüfungsbereich</th><th>Punkte</th><th></th><th>MEpr</th>"
                         "<th>Erg.1</th><th></th><th>Erg.2</th><th></th><th>Erg.3</th><th>Punkte</th><th>Note</th></tr>");
@@ -251,7 +262,7 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion)
 // ---------------------------------------------------------------------
 // Variante 2: Übersicht
 
-QString uebersicht(const Pruefling &p, const QString &programmVersion)
+QString uebersicht(const Pruefling &p, const QString &programmVersion, double pt)
 {
     const Rechenweg rw(p);
     const Regelwerk &R = *rw.rw;
@@ -261,11 +272,9 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
     const Bereichswerte &w = erg.werte;
     const bool ok = erg.bestehen.bestanden();
 
-    QString h = QStringLiteral("<html><head><style>%1</style></head>"
-                                 "<body style=\"font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 8.5pt;\">")
-                      .arg(QLatin1String(Stil));
+    QString h = anfang(pt);
     h += kopf(p, R);
-    h += QStringLiteral("<h1>%1 – Gesamtergebnis %2 Punkte, Note %3 (%4)</h1>")
+    h += QStringLiteral("<p class='h1'>%1 – Gesamtergebnis %2 Punkte, Note %3 (%4)</p>")
              .arg(ok ? QStringLiteral("<span class='gut'>Bestanden</span>")
                      : QStringLiteral("<span class='schlecht'>Nicht bestanden</span>"),
                   zahl(erg.gesamt), notenZahl(erg.gesamt), esc(notenWort(erg.gesamt)));
@@ -273,8 +282,8 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
              .arg(zahl(erg.teil2), notenZahl(erg.teil2), esc(notenWort(erg.teil2)));
 
     // Bereiche
-    h += QStringLiteral("<h2>Prüfungsbereiche</h2><table class='raster' width='100%' cellspacing='0'>"
-                        "<tr><th width='41%'>Bereich</th><th width='10%' class='nw'>Gewicht</th><th width='15%'>Eingabe</th>"
+    h += QStringLiteral("<p class='h2'>Prüfungsbereiche</p><table class='raster' width='100%' cellspacing='0'>"
+                        "<tr><th width='38%'>Bereich</th><th width='10%' class='nw'>Gewicht</th><th width='18%' class='nw'>Eingabe</th>"
                         "<th width='9%' class='nw'>Punkte</th><th width='17%'>Note</th><th width='8%' class='nw'>≥ 50</th></tr>");
     auto bereichZeile = [&](Bereich b, const QString &eingabe, int wert, bool teil2) {
         const BereichInfo &bi = R.info(b);
@@ -289,7 +298,7 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
         return zahl(roh);
     };
     bereichZeile(Bereich::Teil1, zahl(e.teil1), w.teil1, false);
-    bereichZeile(Bereich::Projekt, QStringLiteral("Doku %1, Präs. %2").arg(e.doku).arg(e.praesentation), w.projekt, true);
+    bereichZeile(Bereich::Projekt, QStringLiteral("Doku %1 · Präs. %2").arg(e.doku).arg(e.praesentation), w.projekt, true);
     bereichZeile(Bereich::Schrift1, mepText(Mep::Schrift1, e.schrift1), w.schrift1, true);
     bereichZeile(Bereich::Schrift2, mepText(Mep::Schrift2, e.schrift2), w.schrift2, true);
     bereichZeile(Bereich::Wiso, mepText(Mep::Wiso, e.wiso), w.wiso, true);
@@ -300,7 +309,7 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
     int ausreichend = 0;
     for (int v : {w.projekt, w.schrift1, w.schrift2, w.wiso})
         ausreichend += istAusreichend(v) ? 1 : 0;
-    h += QStringLiteral("<h2>Bestehensregeln (%1)</h2><table cellpadding='2'>").arg(esc(R.quelle));
+    h += QStringLiteral("<p class='h2'>Bestehensregeln (%1)</p><table cellpadding='2'>").arg(esc(R.quelle));
     h += QStringLiteral("<tr><td>%1</td><td>Gesamtergebnis mindestens ausreichend (%2 Punkte)</td></tr>")
              .arg(haken(b.gesamtAusreichend), zahl(erg.gesamt));
     h += QStringLiteral("<tr><td>%1</td><td>Ergebnis Teil 2 mindestens ausreichend (%2 Punkte)</td></tr>")
@@ -311,7 +320,7 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
     h += QStringLiteral("</table>");
 
     // Rechenweg mit ungerundeten Zwischenwerten
-    h += QStringLiteral("<h2>Rechenweg</h2><table cellpadding='2'>");
+    h += QStringLiteral("<p class='h2'>Rechenweg</p><table cellpadding='2'>");
     h += QStringLiteral("<tr><td>Projektarbeit</td><td>(%1 × %2 + %3 × %4) : %5 = %6 → <b>%7</b></td></tr>")
              .arg(zahl(e.doku), zahl(R.gewichtDoku), zahl(e.praesentation), zahl(R.gewichtPraesentation),
                   zahl(rw.projektNenner), dezimal(rw.projektSumme, rw.projektNenner), zahl(w.projekt));
@@ -332,7 +341,7 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
                         "wird aus den gewichteten Bereichen berechnet, nicht aus dem gerundeten Ergebnis von Teil 2.</p>");
 
     // Ergänzungsprüfung und Simulation
-    h += QStringLiteral("<h2>Ergänzungsprüfung und Simulation</h2>");
+    h += QStringLiteral("<p class='h2'>Ergänzungsprüfung und Simulation</p>");
     if (e.mep != Mep::Keine && !erg.mepAngewendet)
         h += QStringLiteral("<p class='schlecht'>Die eingetragene Ergänzungsprüfung ist nicht zulässig und wurde nicht "
                             "eingerechnet.</p>");
@@ -363,7 +372,7 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
 
     // Prüfer
     if (!p.pruefer.isEmpty()) {
-        h += QStringLiteral("<h2>Prüfungsausschuss %1</h2><table class='raster' cellspacing='0'>"
+        h += QStringLiteral("<p class='h2'>Prüfungsausschuss %1</p><table class='raster' cellspacing='0'>"
                             "<tr><th>Prüfer</th><th>Erstkorrektur</th><th>Zweitkorrektur</th><th>anwesend</th></tr>")
                  .arg(esc(p.ausschussName));
         for (const PrueferEintrag &pe : p.pruefer)
@@ -380,9 +389,10 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion)
 
 } // namespace
 
-QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString &programmVersion)
+QString ausgabeblattHtml(AusgabeblattArt art, const Pruefling &p, const QString &programmVersion, double schriftPt)
 {
-    return art == AusgabeblattArt::Niederschrift ? niederschrift(p, programmVersion) : uebersicht(p, programmVersion);
+    return art == AusgabeblattArt::Niederschrift ? niederschrift(p, programmVersion, schriftPt)
+                                                 : uebersicht(p, programmVersion, schriftPt);
 }
 
 QString ausgabeblattDateiname(AusgabeblattArt art, const Pruefling &p)
