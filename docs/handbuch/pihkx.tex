@@ -451,6 +451,23 @@ dem man sie drucken kann. Jedes Blatt passt auf eine A4--Seite; bei vielen Prüf
 Die Spalte \emph{B} des IHK--Formulars (aus einer früheren Prüfung übernommene Bereiche bei
 Wiederholungsprüfungen) bildet \pihkx nicht ab.
 
+\subsection{Bericht}
+\label{sec:bericht}
+\emph{Datei $\rightarrow$ Bericht über einen Ordner als PDF} fasst alle Prüflingsdateien eines
+Ordners zusammen, typischerweise eines Prüfungstags (A4 quer, bei Bedarf mehrseitig mit
+wiederholtem Tabellenkopf und Seitenzahlen):
+\begin{itemize}
+\item je Prüfling eine Zeile: Datum, Name und Nummer, die Punkte von T1 bis T24 (bei T21 darunter
+      Dokumentation und Präsentation), eine Ergänzungsprüfung (oder der Hinweis \emph{möglich}),
+      Teil~2 und Gesamt mit Note, \emph{bestanden}/\emph{nicht bestanden}, Erst-- und
+      Zweitkorrektur; Bereiche unter 50~Punkten rot, ungenügende fett,
+\item Zusammenfassung: Anzahl bestanden/nicht bestanden, mit Ergänzungsprüfung, Mittel des
+      Gesamtergebnisses, Notenspiegel und die Zahl der Erst-- und Zweitkorrekturen je Prüfer,
+\item Dateien im Ordner, die keine gültige Prüflingsdatei sind, mit Grund.
+\end{itemize}
+Sortiert wird nach Datum und Name. Die Ergebnisse werden wie immer aus den Punkten neu
+berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorher nach.
+
 \subsection{Hilfe}
 Im Menü \emph{Hilfe} öffnet \emph{Handbuch} (\ffile{F1}) dieses Handbuch im PDF--Programm; es ist
 in das Programm eingebettet. \emph{Regularien (FIAusbV)} zeigt den Text der
@@ -618,7 +635,6 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
 \item der Timer für Präsentation und Fachgespräch,
-\item der Bericht (PDF über alle Prüflinge eines Ordners),
 \item ein einstellbares Dateinamensmuster,
 \item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
@@ -690,7 +706,8 @@ Datum & Änderung & Version\\
 \hline
 01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,
-Ausgabeblatt in zwei Varianten, Hilfe--Menü mit Handbuch und FIAusbV, Handbuch & 1.0.0\\
+Ausgabeblatt in zwei Varianten, Bericht über einen Ordner, Hilfe--Menü mit Handbuch und FIAusbV,
+Handbuch & 1.0.0\\
 \hline
 \end{tabular}
 \caption{Änderungshistorie (ausführlich: \ffile{CHANGELOG.md})}

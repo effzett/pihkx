@@ -65,6 +65,7 @@ private:
 
     // Ausgabeblatt und Hilfe
     void ausgabeblatt(bool niederschrift);
+    void bericht();
     void zeigeHandbuch();
     void zeigeRegularien();
     void ueberPihkx();

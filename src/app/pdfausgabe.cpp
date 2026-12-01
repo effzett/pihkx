@@ -41,4 +41,22 @@ int schreibeAusgabeblattPdf(AusgabeblattArt art, const Pruefling &p, const QStri
     return QFileInfo::exists(pfad) ? doc.pageCount() : 0;
 }
 
+int schreibeBerichtPdf(const BerichtDaten &daten, const QString &programmVersion, const QString &pfad)
+{
+    QPdfWriter pdf(pfad);
+    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A4), QPageLayout::Landscape, QMarginsF(12, 10, 12, 10),
+                                  QPageLayout::Millimeter));
+    pdf.setResolution(300);
+    pdf.setTitle(QFileInfo(pfad).completeBaseName());
+    pdf.setCreator(QStringLiteral("PIHKX %1").arg(programmVersion));
+    QTextDocument doc;
+    doc.setHtml(berichtHtml(daten, programmVersion));
+    // ohne eigene Seitengröße: print() bricht selbst um, wiederholt den Tabellenkopf
+    // (thead) und setzt Seitenzahlen
+    doc.print(&pdf);
+    if (!QFileInfo::exists(pfad))
+        return 0;
+    return 1;
+}
+
 } // namespace pihkx

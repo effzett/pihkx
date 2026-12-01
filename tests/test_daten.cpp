@@ -1,10 +1,12 @@
 // Tests für Prüferliste, Prüflingsdatei und Besetzungsprüfung
 #include "mini_test.h"
 #include "ausgabeblatt.h"
+#include "bericht.h"
 #include "pruefer.h"
 #include "pruefling.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QTemporaryDir>
@@ -226,6 +228,44 @@ static void testAusgabeblatt()
     CHECK(on.contains(QStringLiteral("☒ hat die Prüfung nicht bestanden")));
 }
 
+static void testBericht(const QString &dir)
+{
+    using namespace pihkx;
+    const QString ordner = dir + QStringLiteral("/bericht");
+    QDir().mkpath(ordner);
+    auto lege = [&](const QString &name, const QDate &datum, const Eingabe &e) {
+        Pruefling p;
+        p.name = name;
+        p.datum = datum;
+        p.punkte = e;
+        p.pruefer = {{QStringLiteral("a"), QStringLiteral("Erst Korrektor"), true, false, true},
+                     {QStringLiteral("b"), QStringLiteral("Zweit Korrektor"), false, true, true}};
+        QString fehler;
+        CHECK(p.speichern(ordner + QLatin1Char('/') + name + QStringLiteral(".json"), QStringLiteral("x"), &fehler));
+    };
+    lege(QStringLiteral("Zora"), QDate(2026, 1, 29), Eingabe{85, 79, 77, 80, 91, 75, Mep::Keine, 0});
+    lege(QStringLiteral("Anton"), QDate(2026, 1, 29), Eingabe{29, 77, 67, 26, 15, 47, Mep::Keine, 0});
+    lege(QStringLiteral("Berta"), QDate(2026, 1, 28), Eingabe{50, 73, 74, 39, 37, 60, Mep::Schrift2, 83});
+    schreibe(ordner + QStringLiteral("/fremd.json"), "{\"x\": 1}");
+    schreibe(ordner + QStringLiteral("/notiz.txt"), "keine json");
+
+    const BerichtDaten d = ladeBerichtsordner(ordner);
+    CHECK_EQ(d.eintraege.size(), 3);
+    CHECK_EQ(d.uebersprungen.size(), 1);
+    if (d.eintraege.size() == 3) {   // nach Datum, dann Name
+        CHECK(d.eintraege[0].pruefling.name == QStringLiteral("Berta"));
+        CHECK(d.eintraege[1].pruefling.name == QStringLiteral("Anton"));
+        CHECK(d.eintraege[2].pruefling.name == QStringLiteral("Zora"));
+        CHECK_EQ(d.eintraege[0].ergebnis.gesamt, 62);
+    }
+    const QString h = berichtHtml(d, QStringLiteral("x"));
+    CHECK(h.contains(QStringLiteral("28.01.2026 – 29.01.2026")));
+    CHECK(h.contains(QStringLiteral("T23: 83")));
+    CHECK(h.contains(QStringLiteral("fremd.json")));
+    CHECK(h.contains(QStringLiteral("<thead>")));
+    CHECK(berichtDateiname(d) == QStringLiteral("Bericht_20260128.pdf"));
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -235,5 +275,6 @@ int main(int argc, char **argv)
     testPruefling(tmp.path());
     testBesetzung();
     testAusgabeblatt();
+    testBericht(tmp.path());
     TEST_ENDE();
 }
