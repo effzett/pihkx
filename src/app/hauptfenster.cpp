@@ -729,6 +729,7 @@ void Hauptfenster::fuellePrueferTabelle()
     m_prueferTabelle->clearContents();
     m_prueferTabelle->setRowCount(static_cast<int>(m_eintraege.size()));
     int zeilenHoehe = 0;
+    int zellenBreite = 0;
     for (int r = 0; r < m_eintraege.size(); ++r) {
         const PrueferEintrag &e = m_eintraege[r];
         auto *name = new QTableWidgetItem(e.name);
@@ -755,6 +756,7 @@ void Hauptfenster::fuellePrueferTabelle()
             zelle->ensurePolished();
             box->ensurePolished();
             zeilenHoehe = qMax(zeilenHoehe, zelle->sizeHint().height() + 2);
+            zellenBreite = qMax(zellenBreite, zelle->sizeHint().width() + 8);
         }
     }
     // Zeilen und Spalten an die Ankreuzfelder anpassen: Der Windows-11-Stil zeichnet
@@ -766,8 +768,16 @@ void Hauptfenster::fuellePrueferTabelle()
     for (int r = 0; r < m_prueferTabelle->rowCount(); ++r)
         m_prueferTabelle->setRowHeight(r, zeilenHoehe);
     m_prueferTabelle->scrollToTop();
-    for (int c = 1; c <= 3; ++c)
-        m_prueferTabelle->resizeColumnToContents(c);
+    // Spalten K1/K2/anwesend mindestens so breit wie das Ankreuzfeld: "an Inhalt
+    // anpassen" berücksichtigt nur die Überschrift, nicht die Zell-Widgets, und unter
+    // Windows 11 wurde das Kästchen rechts abgeschnitten.
+    QHeaderView *kopf = m_prueferTabelle->horizontalHeader();
+    for (int c = 1; c <= 3; ++c) {
+        kopf->setSectionResizeMode(c, QHeaderView::Fixed);
+        const QString titel = m_prueferTabelle->horizontalHeaderItem(c) ? m_prueferTabelle->horizontalHeaderItem(c)->text()
+                                                                         : QString();
+        kopf->resizeSection(c, qMax(zellenBreite, kopf->fontMetrics().horizontalAdvance(titel) + 24));
+    }
     aktualisiereBesetzung();
 }
 
