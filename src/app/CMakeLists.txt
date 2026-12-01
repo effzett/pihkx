@@ -13,6 +13,20 @@ set(PIHKX_APP_SOURCES
     einstellungendialog.cpp
     pruefungstimer.h
     pruefungstimer.cpp
+    ansicht.h
+    ansicht.cpp
+    standardansicht.h
+    standardansicht.cpp
+    tabellenansicht.h
+    tabellenansicht.cpp
+    notenskalaansicht.h
+    notenskalaansicht.cpp
+    kartenansicht.h
+    kartenansicht.cpp
+    dashboardansicht.h
+    dashboardansicht.cpp
+    bogenansicht.h
+    bogenansicht.cpp
 )
 
 if(APPLE)

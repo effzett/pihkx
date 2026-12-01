@@ -7,6 +7,47 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.2.0] – 2026-12-01
+
+### Neu
+- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1 bis 6; auf dem Mac Cmd+Alt); die
+  Wahl wird gespeichert und lässt sich auch in den Einstellungen festlegen. Alle Ansichten
+  rechnen mit demselben Kern und zeigen denselben Prüfling – Umschalten verliert nichts, auch
+  die laufende Zeitmessung nicht.
+- Ansicht „Tabellenblatt“ (Entwurf 3): alle Bereiche in einer Tabelle mit Gewichtung, Punkten,
+  MEP-Spalte, gewerteten Punkten und farbiger Note; Teil 2 und Gesamtergebnis als Summenzeilen;
+  MEP direkt in der Zeile eintragen („offen“ = geplant), „MEP zurücknehmen“ als Link;
+  Zeitmessung und Simulationen (T21b, MEP mit Markierung der aktuellen Zeile) rechts daneben.
+- Ansicht „Notenskala“ (Entwurf 4, Strg+Alt+3): je Bereich ein Notenband 0–100 in den Farben des
+  Notenschlüssels mit Marke beim Wert (bei MEP: grauer Wert ohne, lila Wert mit MEP); Teil 1,
+  Teil 2 und Gesamt als Kacheln; MEP-Bereich als Knopfleiste; Prüfer als Schaltflächen mit
+  Menü K1/K2/anwesend. Rechts „Was wäre, wenn …“ für T21b und die MEP: ein Schieber zeigt Noten
+  und Bestehen für einen anderen Wert, ohne etwas zu ändern; Doppelklick oder Eingabetaste
+  übernimmt den Wert. Darunter die Schwellen als Text („0–3 T21 ungenügend … ab 46 bestanden“).
+- Ansicht „Karten“ (Entwurf 1, Strg+Alt+4): Karten „Teil 1“, „Teil 2“ (MEP per Kreis in der
+  Zeile des Bereichs, erneuter Klick nimmt sie zurück, „→ 50“ zeigt den Wert mit MEP) und
+  „Ergebnis“ mit drei großen Kacheln; rechts die Simulationen als Tabellen (Zeile anklicken
+  übernimmt den Wert) und der Prüfungsausschuss.
+- Ansicht „Dashboard“ (Entwurf 2, Strg+Alt+5): drei Spalten – Prüfling, Zeitmessung, Prüfer und
+  Datei mit Knöpfen (Arbeitsordner, Speichern, Neuer Prüfling, Ausgabeblatt); Bereiche als
+  Kacheln mit MEP-Knopf; Simulationen als farbiger Balken (nicht bestanden / knapp / bestanden)
+  mit Schwellen, Marke „aktuell“ und Tooltip, darunter die Tabelle.
+- Ansicht „Bewertungsbogen“ (Entwurf 5, Strg+Alt+6): Blatt im Stil des IHK-Bogens mit Tabelle
+  (Gewichtung, Punkte, MEP, Ergebnis, Note als Ziffer), Prüfungsergebnis mit nicht erfüllten
+  Bestehensregeln und Prüfungsausschuss; rechts Zeitmessung, Simulationen und Datei.
+- Alle neuen Ansichten passen ihre Farben an Hell/Dunkel an (auch beim Umschalten).
+- Datei → „Neuer Prüfling, auch Anwesenheit zurücksetzen“ (Strg+Umschalt+N), wie „Prüfling
+  Reset“ mit „Incl. anwesende Prüfer“ in PIHK.
+- Arbeitsordner: Datei → „Arbeitsordner wählen …“ und in den Einstellungen; Öffnen, Speichern,
+  Ausgabeblatt und Bericht beginnen dort. Abschaltbar, dass der Ordner einer anderswo
+  geöffneten oder gespeicherten Datei übernommen wird. Der bisher gemerkte Ordner wird
+  übernommen.
+
+### Geändert
+- Intern: Prüflingsdaten, Ausschussbesetzung und Zeitmessung liegen in einem gemeinsamen Modell
+  (`Sitzung`), die Oberfläche ist davon getrennt. Die bisherige Oberfläche heißt jetzt Ansicht
+  „Standard“ und verhält sich wie in 1.1.
+
 ## [1.1.0] – 2026-12-01
 
 ### Neu

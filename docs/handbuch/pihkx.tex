@@ -455,6 +455,9 @@ Im Menü \emph{Datei}:
 \item \emph{Neuer Prüfling}: leert Name, Nummer und Punkte, setzt das Datum auf heute und hebt
       Erst-- und Zweitkorrektur auf. Die Anwesenheit bleibt, weil sie meist für den ganzen
       Prüfungstag gilt.
+\item \emph{Neuer Prüfling, auch Anwesenheit zurücksetzen} (\ffile{Strg+Umschalt+N}): wie
+      \emph{Neuer Prüfling}, setzt aber auch alle Prüfer auf nicht anwesend -- etwa am Beginn
+      eines neuen Prüfungstags (in PIHK: \emph{Prüfling Reset} mit \emph{Incl.\ anwesende Prüfer}).
 \item \emph{Öffnen \ldots}: lädt eine Prüflingsdatei. Fehlerhafte Dateien werden mit einer Meldung
       abgelehnt.
 \item \emph{Speichern} / \emph{Speichern unter \ldots}: speichert als JSON--Datei
@@ -462,7 +465,10 @@ Im Menü \emph{Datei}:
       vorgeschlagen, z.\,B.\\ \ffile{Max\_Mustermann\_20261124\_123456789.json}.
 \end{itemize}
 Bei ungespeicherten Änderungen fragt \pihkx vor \emph{Neu}, \emph{Öffnen} und \emph{Beenden} nach.
-Der zuletzt benutzte Ordner wird gemerkt.
+Öffnen, Speichern, Ausgabeblatt und Bericht beginnen im \emph{Arbeitsordner}. Er wird unter
+\emph{Datei $\rightarrow$ Arbeitsordner wählen \ldots} oder in den Einstellungen festgelegt
+(Voreinstellung: der Dokumente--Ordner). Wird eine Datei in einem anderen Ordner geöffnet oder
+gespeichert, wird dieser zum neuen Arbeitsordner; das lässt sich in den Einstellungen abschalten.
 
 \subsection{Ausgabeblatt}
 \label{sec:ausgabeblatt}
@@ -514,8 +520,13 @@ berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorhe
 \emph{Bearbeiten $\rightarrow$ Einstellungen \ldots} (auf dem Mac im Programm--Menü
 \emph{PIHKX}, \ffile{Cmd+,}):
 \begin{itemize}
+\item \textbf{Ansicht} beim Start (Abschnitt~\ref{sec:ansichten}); dasselbe wie das Menü
+      \emph{Ansicht}.
 \item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
 \item \textbf{Sollzeit der Zeitmessung} in Minuten (Voreinstellung 15).
+\item \textbf{Arbeitsordner} mit \emph{Wählen \ldots} (leer = Dokumente--Ordner) und
+      \textbf{Ordner zuletzt geöffneter oder gespeicherter Dateien übernehmen} (Voreinstellung:
+      an).
 \item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
       Prüflingsnummer oder nichts -- in beliebiger Reihenfolge, dazu das Trennzeichen
       (\_, -, +, Punkt, Leerzeichen oder keins), was mit Leerzeichen im Namen geschieht und das
@@ -646,39 +657,122 @@ Die Einstellungen von \pihkx (Fachrichtung, Ausschuss, Ordner, Fenstergröße) s
 PIHK getrennt; beide Programme können nebeneinander installiert sein.
 
 % =====================================================================
-\section{Ansichten (in Arbeit)}
+\section{Ansichten}
 \label{sec:ansichten}
-Die jetzige Oberfläche ist eine vorläufige Prüfansicht. Geplant sind mehrere Ansichten, die sich
-in den Einstellungen wählen lassen; die Berechnung ist bei allen dieselbe. Die folgenden
-Abbildungen sind Entwürfe (keine Bildschirmfotos), alle mit demselben Beispiel: T1~50,
-Dokumentation~55, Präsentation~55, T22~45 mit Ergänzungsprüfung~59, T23~40, WiSo~55 --
-Teil~2 = 53, Gesamt = 52, bestanden; Bestehensgrenze in T21b ab 46~Punkten.
+Über das Menü \emph{Ansicht} (oder die Einstellungen) lässt sich die Oberfläche umschalten:
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Ansicht} & \textbf{Tastenkürzel} & \\
+Standard      & \ffile{Strg+Alt+1} & die Prüfansicht aus Abschnitt~\ref{sec:programm}\\
+Tabellenblatt & \ffile{Strg+Alt+2} & alle Bereiche in einer Tabelle (Entwurf~3)\\
+Notenskala    & \ffile{Strg+Alt+3} & Notenbänder und Schieber (Entwurf~4)\\
+Karten        & \ffile{Strg+Alt+4} & Karten mit Ergebniskacheln (Entwurf~1)\\
+Dashboard     & \ffile{Strg+Alt+5} & drei Spalten, Simulationsbalken (Entwurf~2)\\
+Bewertungsbogen & \ffile{Strg+Alt+6} & Formular im Stil des IHK--Bogens (Entwurf~5)\\
+\end{tabular}
+\end{center}
+Auf dem Mac steht \ffile{Cmd} statt \ffile{Strg}. Alle Ansichten zeigen denselben Prüfling und
+rechnen mit demselben Kern; beim Umschalten geht nichts verloren, auch eine laufende Zeitmessung
+läuft weiter. Die gewählte Ansicht wird beim nächsten Start wieder geöffnet.
 
+\subsection{Tabellenblatt}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf1-karten}
-  \caption{Entwurf 1 -- \emph{Karten}: hell, Prüfling oben, Ergebnisse als Kacheln}
+  \includegraphics[width=\textwidth]{ansicht-tabellenblatt}
+  \caption{Ansicht \emph{Tabellenblatt} mit dem Beispielprüfling}
 \end{figure}
+Kopfzeile: Name, Prüflingsnummer, Datum, Fachrichtung, Ausschuss und \emph{Wiederholung}.
+Die Tabelle enthält je Bereich die Gewichtung, die Punkte, die Spalte \emph{MEP}, die gewerteten
+Punkte und die Note; \emph{Ergebnis Teil~2} und \emph{Gesamtergebnis} stehen als Summenzeilen
+darunter. Die mündliche Ergänzungsprüfung wird direkt in der Zeile des Bereichs eingetragen:
+Ein Wert im MEP--Feld wählt den Bereich, \glqq offen\grqq{} bedeutet geplant, aber noch ohne Punkte
+(Abschnitt~\ref{sec:programm}); nur Bereiche, in denen sie zulässig ist, nehmen einen Wert an.
+Der Link \emph{MEP zurücknehmen} unter der Tabelle entfernt sie wieder. Ist
+\emph{Wiederholung} angekreuzt, erscheint die Spalte \emph{B} für übernommene Bereiche.
+
+Rechts stehen die Zeitmessung und die Simulationen für T21b und die Ergänzungsprüfung; die Zeile
+mit dem aktuellen Wert ist gelb markiert. Darunter der Prüfungsausschuss wie in der Standardansicht.
+
+\subsection{Notenskala}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf2-dashboard}
-  \caption{Entwurf 2 -- \emph{Dashboard}: dunkel, Simulation als Schwellen--Skala}
+  \includegraphics[width=\textwidth]{ansicht-notenskala}
+  \caption{Ansicht \emph{Notenskala} mit dem Beispielprüfling}
 \end{figure}
+Oben stehen Name, Prüflingsnummer, Datum, Fachrichtung, Ausschuss und \emph{Wiederholung},
+rechts die Ergebnisse von Teil~1, Teil~2 und Gesamt; die Kachel \emph{Gesamt} ist grün, wenn
+bestanden ist, sonst rot.
+
+Links hat jeder Bereich ein Eingabefeld und ein \emph{Notenband} von 0 bis 100 in den Farben des
+Notenschlüssels; die Marke zeigt den gewerteten Wert. Ist in einem schriftlichen Bereich die
+Ergänzungsprüfung eingerechnet, steht eine graue Marke beim Wert ohne und eine lila Marke beim
+Wert mit MEP. Unter den Bändern die Notengrenzen. Die Ergänzungsprüfung wird mit der Knopfleiste
+\emph{MEP in:} gewählt (nur zulässige Bereiche sind wählbar), die Punkte daneben; \glqq offen\grqq{}
+heißt geplant. Die Prüfer des Ausschusses sind Schaltflächen: ein Klick öffnet ein Menü mit
+Erstkorrektur, Zweitkorrektur und anwesend. Bei \emph{Wiederholung} erscheint je Bereich das
+Feld \emph{B} für übernommene Bereiche.
+
+Rechts die Zeitmessung und \emph{Was wäre, wenn \ldots} für T21b und die Ergänzungsprüfung. Der
+Schieber zeigt für einen anderen Wert die Noten des Bereichs, von Teil~2 und ob bestanden wäre --
+ohne etwas zu ändern (Ziehen, Klicken oder Pfeiltasten). Erst ein Doppelklick oder die
+Eingabetaste übernimmt den Wert. Die Zahlen über dem Band sind die Schwellen, an denen sich eine
+Note oder das Bestehen ändert; der Text darunter fasst sie zusammen. Ist noch keine
+Ergänzungsprüfung gewählt, zeigt die zweite Karte den ersten zulässigen Bereich als Vorschau.
+
+\subsection{Karten}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf3-tabellenblatt}
-  \caption{Entwurf 3 -- \emph{Tabellenblatt}: alle Bereiche in einer Tabelle mit Gewichtung}
+  \includegraphics[width=\textwidth]{ansicht-karten}
+  \caption{Ansicht \emph{Karten} mit dem Beispielprüfling}
 \end{figure}
+Oben Name und Zeitmessung, darunter Prüflingsnummer, Datum, Fachrichtung, Ausschuss und
+\emph{Wiederholung}. Links drei Karten: \emph{Teil~1}, \emph{Teil~2} und \emph{Ergebnis}. In
+\emph{Teil~2} steht die Projektarbeit als Summenzeile unter Dokumentation und Präsentation; jeder
+schriftliche Bereich hat in der Spalte \emph{MEP} einen Kreis. Ein Klick auf den Kreis wählt die
+Ergänzungsprüfung in diesem Bereich (nur wo sie zulässig ist), daneben erscheint das Feld für die
+Punkte (\glqq offen\grqq{} = geplant) und nach dem Eintragen \glqq$\rightarrow$~50\grqq{}, der Wert
+mit MEP. Ein zweiter Klick auf den Kreis nimmt sie zurück. \emph{Ergebnis} zeigt Teil~1, Teil~2
+und Gesamt als große Kacheln, die Gesamtkachel grün oder rot; der Tooltip nennt nicht erfüllte
+Bestehensregeln.
+
+Rechts die Simulationen als Tabellen wie in der Standardansicht (ein Klick auf eine Zeile übernimmt
+deren Wert, die aktuelle Zeile ist gelb) und der Prüfungsausschuss.
+
+\subsection{Dashboard}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf4-notenskala}
-  \caption{Entwurf 4 -- \emph{Notenskala}: Notenbänder je Bereich, Simulation als Schieberegler}
+  \includegraphics[width=\textwidth]{ansicht-dashboard}
+  \caption{Ansicht \emph{Dashboard} mit dem Beispielprüfling (helle Darstellung)}
 \end{figure}
+Drei Spalten. Links Prüfling, Zeitmessung (große Anzeige), Prüfer und \emph{Datei}: die aktuelle
+Datei bzw. der Arbeitsordner und die Knöpfe \emph{Arbeitsordner \ldots}, \emph{Speichern},
+\emph{Neuer Prüfling} und \emph{Ausgabeblatt \ldots} (dasselbe wie im Menü \emph{Datei}). In der
+Mitte die Bereiche als Kacheln, die Projektarbeit gestrichelt als Summe, darunter Teil~1, Teil~2 und
+Gesamt. In den schriftlichen Bereichen erscheint \emph{MEP}, wo eine Ergänzungsprüfung zulässig ist;
+ein Klick öffnet darunter das Punktefeld und zeigt den gewerteten Wert, ein zweiter Klick nimmt sie
+zurück.
+
+Rechts die Simulationen als farbiger Balken über 0 bis 100 Punkte: rot nicht bestanden, orange
+\emph{knapp} (der Bereich reicht, die Prüfung aber noch nicht), grün bestanden (heller, sobald der
+Bereich befriedigend oder besser ist). Die Zahlen darüber sind die Schwellen, die weiße Marke der
+aktuelle Wert; der Tooltip nennt für jede Stelle Noten und Bestehen. Darunter die Tabelle, deren
+Zeilen per Klick übernommen werden. Die Farben folgen der Systemeinstellung; im Dunkelmodus sieht
+die Ansicht aus wie der Entwurf.
+
+\subsection{Bewertungsbogen}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{entwurf5-bewertungsbogen}
-  \caption{Entwurf 5 -- \emph{Bewertungsbogen}: Formular--Optik}
+  \includegraphics[width=\textwidth]{ansicht-bewertungsbogen}
+  \caption{Ansicht \emph{Bewertungsbogen} mit dem Beispielprüfling}
 \end{figure}
+Links ein Blatt im Stil des IHK--Bogens: Kopf mit Prüfling, Prüflingsnummer, Ausschuss, Datum,
+Fachrichtung und \emph{Wiederholungsprüfung}; darunter die Tabelle mit Gewichtung, Punkten,
+\emph{MEP}, Ergebnis und Note als Ziffer (Tooltip: Note als Wort; unter 50~Punkten rot). Die
+Ergänzungsprüfung wird in der Spalte \emph{MEP} angekreuzt (nur wo zulässig), daneben die Punkte.
+Bei einer Wiederholungsprüfung erscheint die Spalte \emph{B}. Unter der Tabelle das
+Prüfungsergebnis -- \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} mit den nicht erfüllten
+Bestehensregeln -- und der Prüfungsausschuss. Rechts Zeitmessung, Simulationen und \emph{Datei} wie
+im Dashboard.
 
 % =====================================================================
 \section{Prüfung der Berechnung}
@@ -694,10 +788,8 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 
 % =====================================================================
 \section{Stand der Entwicklung}
-Gegenüber PIHK~3.6 fehlen in dieser Version noch:
-\begin{itemize}
-\item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
-\end{itemize}
+Die zuletzt hier aufgeführten offenen Punkte gegenüber PIHK~3.6 -- die Ansichten nach den
+Entwürfen~1 bis~5 -- sind mit Version~1.2.0 umgesetzt (Abschnitt~\ref{sec:ansichten}).
 
 % =====================================================================
 \section{Plattform}
@@ -763,6 +855,8 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+01.12.2026 & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt}, \emph{Notenskala}, \emph{Karten}, \emph{Dashboard} und \emph{Bewertungsbogen}; Arbeitsordner; Neuer Prüfling inkl.\ Anwesenheit & 1.2.0\\
 \hline
 01.12.2026 & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
 Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\
