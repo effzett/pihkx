@@ -11,6 +11,8 @@ set(PIHKX_APP_SOURCES
     ankreuzfeld.h
     einstellungendialog.h
     einstellungendialog.cpp
+    pruefungstimer.h
+    pruefungstimer.cpp
 )
 
 if(APPLE)

@@ -401,6 +401,18 @@ ab wann die Prüfung bestanden ist. Ist noch kein Bereich gewählt, zeigt \pihkx
 den ersten zulässigen Bereich. Ein Klick auf eine Zeile wählt den Bereich und überträgt die
 Punktzahl.\marginnote{\textcolor{red}\warning}
 
+\subsection{Zeitmessung}
+Unter dem Ergebnis misst \pihkx die Zeit für Präsentation und Fachgespräch. \emph{Start} beginnt,
+\emph{Stopp} hält an, \emph{Weiter} setzt fort, \emph{Zurücksetzen} stellt auf 0. Der Balken ist
+grün bis 80\,\% der Sollzeit, dann orange und ab Ende rot. Ist die Sollzeit überschritten, steht
+daneben die überzogene Zeit (z.\,B. \emph{+2:12 überzogen}) -- auch nach \emph{Stopp}, bis
+zurückgesetzt wird. Die Sollzeit ist in den Einstellungen wählbar (Voreinstellung 15~Minuten;
+nach FIAusbV dauert die Präsentation höchstens 15, Präsentation und Fachgespräch zusammen
+höchstens 30~Minuten). Die gemessene Zeit wird mit dem Prüfling gespeichert.
+
+Am unteren Fensterrand steht der Notenschlüssel wie auf dem IHK--Bogen, in den Farben der
+Anzeige.
+
 \subsection{Prüfungsausschuss}
 In Bereich (E) wird der Ausschuss gewählt; angeboten werden die Ausschüsse der eingestellten
 Fachrichtung (Abschnitt~\ref{sec:pruefer}). Für jeden Prüfer lassen sich Erstkorrektur,
@@ -478,6 +490,7 @@ berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorhe
 \emph{PIHKX}, \ffile{Cmd+,}):
 \begin{itemize}
 \item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
+\item \textbf{Sollzeit der Zeitmessung} in Minuten (Voreinstellung 15).
 \item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
       Prüflingsnummer oder nichts -- in beliebiger Reihenfolge, dazu das Trennzeichen
       (\_, -, +, Punkt, Leerzeichen oder keins), was mit Leerzeichen im Namen geschieht und das
@@ -655,7 +668,6 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 \section{Stand der Entwicklung}
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
-\item der Timer für Präsentation und Fachgespräch,
 \item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
 
@@ -724,7 +736,8 @@ die Bewertung durch den Prüfungsausschuss.
 \hline
 Datum & Änderung & Version\\
 \hline
-in Arbeit & Einstellungen: Fachrichtung beim Start, Dateinamensmuster & 1.1.0\\
+in Arbeit & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
+Notenschlüssel im Fenster & 1.1.0\\
 \hline
 01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,

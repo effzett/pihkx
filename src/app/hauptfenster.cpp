@@ -2,6 +2,7 @@
 #include "ankreuzfeld.h"
 #include "prueferdialog.h"
 #include "einstellungendialog.h"
+#include "pruefungstimer.h"
 #include "pdfausgabe.h"
 #include "version.h"
 
@@ -85,7 +86,9 @@ QString regelText(bool ok, const QString &text)
 Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 {
     auto *zentral = new QWidget(this);
-    auto *haupt = new QHBoxLayout(zentral);
+    auto *aussen = new QVBoxLayout(zentral);
+    auto *haupt = new QHBoxLayout;
+    aussen->addLayout(haupt, 1);
 
     // ---------------- links: Prüfling, Eingabe, Ergebnis ----------------
     auto *links = new QVBoxLayout;
@@ -208,6 +211,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     ergGrid->addWidget(m_erRegeln, 3, 0, 1, 2);
     ergGrid->setColumnStretch(1, 1);
     links->addWidget(boxErgebnis);
+
+    auto *boxZeit = new QGroupBox(tr("Zeitmessung"), zentral);
+    auto *zeitLay = new QVBoxLayout(boxZeit);
+    m_timer = new PruefungsTimer(boxZeit);
+    zeitLay->addWidget(m_timer);
+    links->addWidget(boxZeit);
     links->addStretch(1);
 
     // ---------------- rechts: Simulationen, Ausschuss ----------------
@@ -254,6 +263,28 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 
     haupt->addLayout(links, 5);
     haupt->addLayout(rechts, 4);
+
+    // Notenschlüssel wie unten auf dem IHK-Bogen, klein und in den Farben der Anzeige
+    auto *schluessel = new QLabel(zentral);
+    schluessel->setAlignment(Qt::AlignCenter);
+    {
+        QFont f = schluessel->font();
+        f.setPointSizeF(f.pointSizeF() * 0.85);
+        schluessel->setFont(f);
+        struct Stufe { int von, bis; const char *text; const char *farbe; };
+        const Stufe stufen[] = {{100, 92, "1 = sehr gut", kGruen}, {91, 81, "2 = gut", kGruen},
+                                {80, 67, "3 = befriedigend", kGruen}, {66, 50, "4 = ausreichend", kGruen},
+                                {49, 30, "5 = mangelhaft", kOrange}, {29, 0, "6 = ungenügend", kRot}};
+        QStringList teile;
+        for (const Stufe &st : stufen)
+            teile << QStringLiteral("<span style='color:%1'>%2–%3 Punkte: <b>%4</b></span>")
+                         .arg(QLatin1String(st.farbe))
+                         .arg(st.von)
+                         .arg(st.bis)
+                         .arg(QString::fromUtf8(st.text));
+        schluessel->setText(teile.join(QStringLiteral(" &nbsp;·&nbsp; ")));
+    }
+    aussen->addWidget(schluessel);
     setCentralWidget(zentral);
     baueMenue();
 
@@ -315,6 +346,12 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     restoreGeometry(st.value("fenster/geometrie").toByteArray());
     if (!st.contains("fenster/geometrie"))
         resize(1180, 820);
+
+    m_timer->setzeSollzeit(m_einstellungen.sollzeitMinuten);
+    connect(m_timer, &PruefungsTimer::zeitGeaendert, this, [this] {
+        if (!m_lade)
+            setzeGeaendert(true);
+    });
 
     m_listePfad = PrueferListe::standardPfad();
     ladePrueferListe();
@@ -669,6 +706,7 @@ void Hauptfenster::einstellungenBearbeiten()
     m_einstellungen = dlg.einstellungen();
     QSettings st;
     m_einstellungen.speichern(st);
+    m_timer->setzeSollzeit(m_einstellungen.sollzeitMinuten);
     statusBar()->showMessage(tr("Einstellungen gespeichert"), 3000);
 }
 
@@ -889,7 +927,7 @@ Pruefling Hauptfenster::sammle() const
         p.ausschussName = a->name;
     }
     p.pruefer = m_eintraege;
-    p.pruefungszeitSekunden = m_pruefungszeit;
+    p.pruefungszeitSekunden = m_timer->sekunden();
     return p;
 }
 
@@ -911,7 +949,7 @@ void Hauptfenster::zeige(const Pruefling &p)
     // MEP-Bereich erst nach den Punkten setzen, sonst wäre er evtl. (noch) nicht zulässig
     aktualisiere();
     m_mepBereich->setCurrentIndex(static_cast<int>(p.punkte.mep));
-    m_pruefungszeit = p.pruefungszeitSekunden;
+    m_timer->setzeSekunden(p.pruefungszeitSekunden);
 
     // Ausschuss: aus der Prüferliste, sonst so wie in der Datei
     const Ausschuss *a = m_liste.findeAusschuss(p.ausschussId);
@@ -983,7 +1021,7 @@ void Hauptfenster::neu()
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
         s->setValue(0);
     m_mepBereich->setCurrentIndex(0);
-    m_pruefungszeit = 0;
+    m_timer->setzeSekunden(0);
     // Korrektoren zurücksetzen, Anwesenheit bleibt (gleicher Prüfungstag)
     for (PrueferEintrag &e : m_eintraege)
         e.k1 = e.k2 = false;

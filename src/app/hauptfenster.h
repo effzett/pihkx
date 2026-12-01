@@ -19,6 +19,7 @@ class QLineEdit;
 class QSpinBox;
 class QTableWidget;
 class QTableWidgetItem;
+class PruefungsTimer;
 
 class Hauptfenster : public QMainWindow {
     Q_OBJECT
@@ -81,7 +82,7 @@ private:
     QString m_dateiPfad;
     bool m_geaendert = false;
     bool m_lade = false;
-    int m_pruefungszeit = 0;
+    PruefungsTimer *m_timer = nullptr;
     QList<pihkx::PrueferEintrag> m_eintraege;   // angezeigter Ausschuss mit Rollen
     QString m_dateiAusschussName;                // Ausschuss aus Datei, der nicht in der Liste ist
 
