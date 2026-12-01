@@ -44,7 +44,7 @@ int schreibeAusgabeblattPdf(AusgabeblattArt art, const Pruefling &p, const QStri
 int schreibeBerichtPdf(const BerichtDaten &daten, const QString &programmVersion, const QString &pfad)
 {
     QPdfWriter pdf(pfad);
-    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A4), QPageLayout::Landscape, QMarginsF(12, 10, 12, 10),
+    pdf.setPageLayout(QPageLayout(QPageSize(QPageSize::A4), QPageLayout::Landscape, QMarginsF(8, 8, 8, 8),
                                   QPageLayout::Millimeter));
     pdf.setResolution(300);
     pdf.setTitle(QFileInfo(pfad).completeBaseName());
