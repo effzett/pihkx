@@ -192,10 +192,10 @@ static void testAusgabeblatt()
     p.punkte = Eingabe{50, 73, 74, 39, 37, 60, Mep::Schrift2, 83};
     const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, p, QStringLiteral("x"));
     CHECK(n.contains(QStringLiteral("Erika &lt;Test&gt;")));          // HTML maskiert
-    CHECK(n.contains(QStringLiteral("= 157")));                         // 37 × 2 + 83
-    CHECK(n.contains(QStringLiteral("5210 : 80")));
-    CHECK(n.contains(QStringLiteral("6210 : 100")));
-    CHECK(n.contains(QStringLiteral("Summe 7350 : 100")));
+    CHECK(n.contains(QStringLiteral(">157<")));                         // 37 × 2 + 83
+    CHECK(n.contains(QStringLiteral(">5210<")) && n.contains(QStringLiteral(">80<")));
+    CHECK(n.contains(QStringLiteral(">6210<")));
+    CHECK(n.contains(QStringLiteral(">7350<")));
     CHECK(n.contains(QStringLiteral("☒ hat die Prüfung bestanden")));
     const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, p, QStringLiteral("x"));
     CHECK(u.contains(QStringLiteral("Bestanden")));
