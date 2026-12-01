@@ -123,7 +123,7 @@ BerichtDaten ladeBerichtsordner(const QString &ordner)
             continue;
         }
         const Rechner r(regelwerkVon(p));
-        d.eintraege.append({fi.fileName(), p, r.bewerte(p.punkte)});
+        d.eintraege.append({fi.fileName(), p, r.bewerte(p.rechenEingabe())});
     }
     std::stable_sort(d.eintraege.begin(), d.eintraege.end(), [](const BerichtEintrag &a, const BerichtEintrag &b) {
         if (a.pruefling.datum != b.pruefling.datum)
@@ -222,6 +222,10 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
             mep = QStringLiteral("%1: %2")
                       .arg(QString::fromStdString(rw.info(static_cast<Bereich>(static_cast<int>(p.punkte.mep) + 1)).kurz))
                       .arg(p.punkte.mepPunkte);
+        } else if (p.mepOffen && p.punkte.mep != Mep::Keine) {
+            const Regelwerk &rw = regelwerkVon(p);
+            mep = QStringLiteral("%1: <i>offen</i>")
+                      .arg(QString::fromStdString(rw.info(static_cast<Bereich>(static_cast<int>(p.punkte.mep) + 1)).kurz));
         } else if (p.punkte.mep != Mep::Keine) {
             mep = QStringLiteral("<span class='schlecht'>unzulässig</span>");
         } else if (!ok && erg.mepMoeglich()) {

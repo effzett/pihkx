@@ -140,7 +140,7 @@ struct Rechenweg {
         if (!rw)
             rw = &Regelwerk::standard();
         const Rechner r(*rw);
-        erg = r.bewerte(p.punkte);
+        erg = r.bewerte(p.rechenEingabe());
         gT1 = rw->info(Bereich::Teil1).gewicht;
         gProjekt = rw->info(Bereich::Projekt).gewicht;
         gS1 = rw->info(Bereich::Schrift1).gewicht;
@@ -306,7 +306,10 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
                         "Mit MEpr: (Punkte × %1 + MEpr) : %2, gerundet. Alle Teilungen werden kaufmännisch "
                         "auf ganze Punkte gerundet.</p>")
              .arg(mG).arg(mG + mM);
-    if (e.mep != Mep::Keine && !rw.erg.mepAngewendet)
+    if (p.mepOffen)
+        h += QStringLiteral("<p class='klein'><b>Ergänzungsprüfung geplant</b>, Punkte noch offen – nicht "
+                            "eingerechnet.</p>");
+    else if (e.mep != Mep::Keine && !rw.erg.mepAngewendet)
         h += QStringLiteral("<p class='schlecht'>Die eingetragene Ergänzungsprüfung ist nicht zulässig und wurde "
                             "nicht eingerechnet.</p>");
 
@@ -428,7 +431,11 @@ QString uebersicht(const Pruefling &p, const QString &programmVersion, double pt
 
     // Ergänzungsprüfung und Simulation
     h += QStringLiteral("<p class='h2'>Ergänzungsprüfung und Simulation</p>");
-    if (e.mep != Mep::Keine && !erg.mepAngewendet)
+    if (p.mepOffen)
+        h += QStringLiteral("<p><b>Ergänzungsprüfung geplant</b> in %1, Punkte noch offen – noch nicht "
+                            "eingerechnet.</p>")
+                 .arg(esc(R.info(static_cast<Bereich>(static_cast<int>(e.mep) + 1)).name));
+    else if (e.mep != Mep::Keine && !erg.mepAngewendet)
         h += QStringLiteral("<p class='schlecht'>Die eingetragene Ergänzungsprüfung ist nicht zulässig und wurde nicht "
                             "eingerechnet.</p>");
     if (rw.mep != Mep::Keine) {

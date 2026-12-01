@@ -72,6 +72,7 @@ private:
     void zeigeHandbuch();
     void zeigeRegularien();
     void ueberPihkx();
+    bool mepOffen() const;
     void einstellungenBearbeiten();
 
     pihkx::Rechner m_rechner;

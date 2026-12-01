@@ -335,22 +335,25 @@ sichtbar. Ein Klick auf eine Zeile überträgt die Punktzahl in das zugehörige 
     \newcommand{\bereich}[5]{%
       \draw[red,very thick,rounded corners] (#1/1180,1-#2/880) rectangle (#3/1180,1-#4/880);
       \node[circle,fill=red,text=white,font=\bfseries\small,inner sep=1.5pt] at (#3/1180-0.018,1-#2/880-0.022) {#5};}
-    \bereich{6}{58}{651}{153}{A}
-    \bereich{6}{158}{651}{490}{B}
-    \bereich{6}{495}{651}{690}{C}
-    \bereich{655}{26}{1174}{582}{D}
-    \bereich{655}{586}{1174}{874}{E}
-    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (395/1180,1-323/880) {1};
-    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (497/1180,1-465/880) {2};
+    \bereich{6}{26}{651}{181}{A}
+    \bereich{6}{184}{651}{517}{B}
+    \bereich{6}{520}{651}{715}{C}
+    \bereich{6}{718}{651}{794}{F}
+    \bereich{655}{26}{1173}{563}{D}
+    \bereich{655}{566}{1173}{853}{E}
+    \bereich{130}{855}{1050}{878}{G}
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (368/1180,1-351/880) {1};
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (368/1180,1-491/880) {2};
   \end{scope}
 \end{tikzpicture}
-\caption{Programmoberfläche (vorläufige Prüfansicht) -- Bereiche}
+\caption{Programmoberfläche (Prüfansicht) -- Bereiche}
 \label{fig:pihkx}
 \end{figure}
 
-Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in fünf Bereiche:
+Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in diese Bereiche:
 \begin{itemize}
-\item[(A)] Fachrichtung sowie Name, Prüflingsnummer und Datum der Prüfung.
+\item[(A)] Fachrichtung sowie Name, Prüflingsnummer und Datum der Prüfung; Haken für eine
+           Wiederholungsprüfung.
 \item[(B)] Eingabe der Punkte aller Prüfungsbereiche und ggf. der mündlichen Ergänzungsprüfung.
            Neben jedem Feld steht das gewertete Ergebnis mit Note.
 \item[(C)] Ergebnis von Teil~2 und Gesamtergebnis, \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} und
@@ -359,6 +362,8 @@ Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in fünf Bereiche:
 \item[(D)] Die beiden Simulationen: oben für Präsentation und Fachgespräch, unten für die
            mündliche Ergänzungsprüfung.
 \item[(E)] Prüfungsausschuss mit Erstkorrektur (K1), Zweitkorrektur (K2) und Anwesenheit.
+\item[(F)] Zeitmessung für Präsentation und Fachgespräch.
+\item[(G)] Notenschlüssel wie auf dem IHK--Bogen.
 \end{itemize}
 
 \subsection{Teil 1}
@@ -391,8 +396,12 @@ zulässige Bereiche sind gesperrt. Die Punkte der Ergänzungsprüfung kommen in 
 angezeigt.
 
 \begin{marker}
-Sobald ein Bereich gewählt ist, wird die Ergänzungsprüfung eingerechnet -- anfangs mit
-0~Punkten. Den Bereich daher erst wählen, wenn die Ergänzungsprüfung stattfindet.
+Nach der Wahl eines Bereichs steht das Punktefeld auf \emph{offen}: Die Ergänzungsprüfung ist
+\emph{geplant}, aber noch nicht eingerechnet (Anzeige \emph{(MEP geplant)}; die Simulation zeigt
+den geplanten Bereich). Erst wenn Punkte eingetragen sind, wird verrechnet. So lässt sich der
+Bereich schon festlegen, ohne dass das Ergebnis vorübergehend mit 0~Punkten erscheint.
+Gespeichert wird eine geplante Ergänzungsprüfung mit offenen Punkten; Ausgabeblätter und
+Bericht weisen darauf hin.
 \end{marker}
 
 \subsubsection*{Simulation der Ergänzungsprüfung}
@@ -756,7 +765,7 @@ die Bewertung durch den Prüfungsausschuss.
 Datum & Änderung & Version\\
 \hline
 in Arbeit & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
-Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche) & 1.1.0\\
+Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\
 \hline
 01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
 alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,

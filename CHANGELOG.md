@@ -23,6 +23,15 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   Niederschrift-Blatt mit B-Spalte; übernommene Projektarbeit nicht rot, Summen nur rot, wenn
   neu gerechnet werden muss; Übersicht und Bericht kennzeichnen übernommene Bereiche.
   Prüflingsdatei: optionales Feld `wiederholung` (Format bleibt 1).
+- MEP geplant: Wird ein MEP-Bereich gewählt, stehen die Punkte zunächst auf „offen“; die MEP wird
+  erst eingerechnet, wenn Punkte eingetragen sind (vorher zog die sofortige 0 das Ergebnis
+  herunter). Anzeige „(MEP geplant)“, Simulation für den geplanten Bereich; Ausgabeblätter und
+  Bericht zeigen „geplant“/„offen“. In der Datei `"mep": {"bereich": …, "punkte": null}`.
+
+### Geändert
+- MEP-Simulation ohne zulässigen Bereich: Spaltenkopf „Bereich“ statt leer.
+- Handbuch: neue Bildschirmfotos (Prüfansicht mit Zeitmessung und Notenschlüssel, Dialog
+  „Prüfer und Ausschüsse“ mit Ankreuzfeldern), Bereiche F und G in der Übersicht.
 
 ## [1.0.0] – 2026-12-01
 

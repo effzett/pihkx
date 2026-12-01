@@ -27,6 +27,8 @@ struct Pruefling {
     static constexpr int FormatVersion = 1;
 
     QString regelwerk = QString::fromLatin1(Regelwerk::StandardId);
+    // MEP geplant, Punkte noch offen: Bereich steht in punkte.mep, wird aber nicht eingerechnet
+    bool mepOffen = false;
     QString name;
     QString nummer;
     QDate datum;
@@ -39,6 +41,14 @@ struct Pruefling {
     // übernommen wird (Spalte „B“ der IHK-Niederschrift). Am Rechnen ändert das nichts.
     bool wiederholung = false;
     bool uebernommen[AnzahlBereiche] = {false, false, false, false, false};
+    // Eingabe für die Berechnung: eine geplante MEP ohne Punkte zählt noch nicht
+    Eingabe rechenEingabe() const
+    {
+        Eingabe e = punkte;
+        if (mepOffen)
+            e.mep = Mep::Keine;
+        return e;
+    }
     bool istUebernommen(Bereich b) const { return wiederholung && uebernommen[static_cast<int>(b)]; }
 
     QJsonObject toJson(const QString &programmVersion) const;
