@@ -34,7 +34,9 @@ Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu a
 - Ausgabeblatt als PDF in zwei Varianten: im Stil der IHK-Niederschrift (Rechenweg Zeile für
   Zeile, Ankreuzfeld, Unterschriften) und als Übersicht (Bereiche, Bestehensregeln, Rechenweg
   mit ungerundeten Zwischenwerten, MEP-Grenzen, Ausschuss); immer auf einer A4-Seite, die
-  Schrift wird bei Bedarf verkleinert.
+  Schrift wird bei Bedarf verkleinert. In der Niederschrift-Variante stehen die Rechenzeichen
+  in einem festen Raster; Werte, die in der IHK-Niederschrift von Hand eingetragen werden
+  (Projektarbeit, Summe/Ergebnis Teil 2, Gesamtergebnis, ggf. MEP-Zeile), sind hellrot hinterlegt.
 - Handbuch: Formeln in der Textschrift (mathastext), Spalte §§ der Bereichstabelle erklärt.
 - Menü Hilfe: Handbuch (eingebettetes PDF), Regularien (Text der FIAusbV mit
   Inhaltsverzeichnis), Über PIHKX.

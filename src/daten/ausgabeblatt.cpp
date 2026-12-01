@@ -72,6 +72,7 @@ QString stil(double pt)
                "td.l { text-align: left; }\n"
                "td.abschnitt { padding-top: 8px; padding-bottom: 2px; border-bottom: 1px solid #888; }\n"
                ".klein { font-size: %3; color: #444; }\n"
+               "td.hand, span.hand { background-color: #fbd9d9; }\n"
                ".gut { color: #1f7a3f; font-weight: bold; }\n"
                ".schlecht { color: #b3261e; font-weight: bold; }\n")
         .arg(g(1.35), g(1.12), g(0.88));
@@ -176,7 +177,7 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
     //   0 Punkte | 1 × | 2 Faktor | 3 + | 4 MEpr | 5 = | 6 Erg.1 | 7 : | 8 Teiler |
     //   9 = | 10 Erg.2 | 11 × | 12 Faktor | 13 = | 14 Erg.3 | 15 Punkte | 16 Note
     constexpr int Spalten = 17;
-    struct Zelle { QString text; int span = 1; };
+    struct Zelle { QString text; int span = 1; bool hand = false; };   // hand: in der Niederschrift handschriftlich
     auto zeile = [&](const QString &bereich, const QVector<std::pair<int, Zelle>> &zellen, bool summe,
                      bool fettBereich = false) {
         QString cls = summe ? QStringLiteral(" grau") : QString();
@@ -194,7 +195,7 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
                 klasse = QStringLiteral("c");
             const QString inhalt = ergebnis ? QStringLiteral("<b>%1</b>").arg(zelle.text) : zelle.text;
             z += QStringLiteral("<td class='%1%2'%3>%4</td>")
-                     .arg(klasse, cls,
+                     .arg(klasse, zelle.hand ? QStringLiteral(" hand") : cls,
                           zelle.span > 1 ? QStringLiteral(" colspan='%1'").arg(zelle.span) : QString(), inhalt);
             spalte = pos + zelle.span;
         }
@@ -207,6 +208,7 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
             .arg(Spalten + 1)
             .arg(esc(titel));
     };
+    auto hand = [](const QString &t, int span = 1) { return Zelle{t, span, true}; };
     const QString X = QStringLiteral("×"), P = QStringLiteral("+"), G = QStringLiteral("="), D = QStringLiteral(":");
 
     h += QStringLiteral("<table class='nieder' width='100%' cellspacing='0' cellpadding='0'>");
@@ -251,41 +253,46 @@ QString niederschrift(const Pruefling &p, const QString &programmVersion, double
         const bool mitMep = rw.mep == z.m;
         h += zeile(QString::fromStdString(R.info(z.b).name),
                    {{0, {zahl(z.roh)}}, {1, {X}}, {2, {zahl(mG)}}, {3, {P}},
-                    {4, {mitMep ? zahl(e.mepPunkte) : QString()}}, {5, {G}},
-                    {6, {mitMep ? zahl(z.roh * mG + e.mepPunkte * mM) : QString()}}, {7, {D}}, {8, {zahl(mG + mM)}},
-                    {9, {G}}, {10, {zahl(z.wert)}}, {11, {X}}, {12, {zahl(z.gewicht)}}, {13, {G}},
-                    {14, {zahl(z.wert * z.gewicht)}}, {15, {zahl(z.wert)}}, {16, {notenZahl(z.wert)}}},
+                    {4, {mitMep ? zahl(e.mepPunkte) : QString(), 1, mitMep}}, {5, {G}},
+                    {6, {mitMep ? zahl(z.roh * mG + e.mepPunkte * mM) : QString(), 1, mitMep}}, {7, {D}},
+                    {8, {zahl(mG + mM)}}, {9, {G}}, {10, {zahl(z.wert), 1, mitMep}}, {11, {X}},
+                    {12, {zahl(z.gewicht)}}, {13, {G}}, {14, {zahl(z.wert * z.gewicht), 1, mitMep}},
+                    {15, {zahl(z.wert), 1, mitMep}}, {16, {notenZahl(z.wert), 1, mitMep}}},
                    false);
     }
 
     // Projekt
     h += zeile(QStringLiteral("Betriebliche Projektarbeit (Dokumentation)"),
-               {{0, {zahl(e.doku)}}, {1, {X}}, {2, {zahl(R.gewichtDoku)}}, {5, {G}},
-                {6, {zahl(e.doku * R.gewichtDoku)}}},
+               {{0, hand(zahl(e.doku))}, {1, {X}}, {2, {zahl(R.gewichtDoku)}}, {5, {G}},
+                {6, hand(zahl(e.doku * R.gewichtDoku))}},
                false);
     h += zeile(QStringLiteral("Präsentation und Fachgespräch"),
-               {{0, {zahl(e.praesentation)}}, {1, {X}}, {2, {zahl(R.gewichtPraesentation)}}, {5, {G}},
-                {6, {zahl(e.praesentation * R.gewichtPraesentation)}}},
+               {{0, hand(zahl(e.praesentation))}, {1, {X}}, {2, {zahl(R.gewichtPraesentation)}}, {5, {G}},
+                {6, hand(zahl(e.praesentation * R.gewichtPraesentation))}},
                false);
     h += zeile(QString::fromStdString(R.info(Bereich::Projekt).name),
-               {{0, {QStringLiteral("Summe"), 5}}, {6, {zahl(rw.projektSumme)}}, {7, {D}},
-                {8, {zahl(rw.projektNenner)}}, {9, {G}}, {10, {zahl(w.projekt)}}, {11, {X}},
-                {12, {zahl(rw.gProjekt)}}, {13, {G}}, {14, {zahl(w.projekt * rw.gProjekt)}},
+               {{0, {QStringLiteral("Summe"), 5}}, {6, hand(zahl(rw.projektSumme))}, {7, {D}},
+                {8, {zahl(rw.projektNenner)}}, {9, {G}}, {10, hand(zahl(w.projekt))}, {11, {X}},
+                {12, {zahl(rw.gProjekt)}}, {13, {G}}, {14, hand(zahl(w.projekt * rw.gProjekt))},
                 {15, {zahl(w.projekt)}}, {16, {notenZahl(w.projekt)}}},
                false);
 
     // Summen
     h += zeile(QStringLiteral("Ergebnis Teil 2"),
-               {{0, {QStringLiteral("Summe Teil 2"), 5}}, {6, {zahl(rw.summeT2)}}, {7, {D}},
-                {8, {zahl(rw.gewichtT2)}}, {15, {zahl(rw.erg.teil2)}}, {16, {notenZahl(rw.erg.teil2)}}},
+               {{0, {QStringLiteral("Summe Teil 2"), 5}}, {6, hand(zahl(rw.summeT2))}, {7, {D}},
+                {8, {zahl(rw.gewichtT2)}}, {15, hand(zahl(rw.erg.teil2))}, {16, hand(notenZahl(rw.erg.teil2))}},
                true, true);
     h += zeile(QStringLiteral("Gesamtergebnis"),
-               {{0, {QStringLiteral("(Summe Teil 1 %1 + Summe Teil 2 %2) : 100").arg(rw.summeT1).arg(rw.summeT2),
+               {{0, {QStringLiteral("(Summe Teil 1 %1 + Summe Teil 2 <span class='hand'>&nbsp;%2&nbsp;</span>) : 100")
+                         .arg(rw.summeT1)
+                         .arg(rw.summeT2),
                      15}},
-                {15, {zahl(rw.erg.gesamt)}}, {16, {notenZahl(rw.erg.gesamt)}}},
+                {15, hand(zahl(rw.erg.gesamt))}, {16, hand(notenZahl(rw.erg.gesamt))}},
                true, true);
     h += QStringLiteral("</table>");
 
+    h += QStringLiteral("<p class='klein'><span class='hand'>&nbsp;Rot hinterlegt&nbsp;</span>: Werte, die in der "
+                        "Niederschrift von Hand eingetragen werden (bei einer Ergänzungsprüfung auch deren Zeile).</p>");
     h += QStringLiteral("<p class='klein'>Ohne mündliche Ergänzungsprüfung (MEpr) ist Erg.2 = Punkte. "
                         "Mit MEpr: (Punkte × %1 + MEpr) : %2, gerundet. Alle Teilungen werden kaufmännisch "
                         "auf ganze Punkte gerundet.</p>")
