@@ -8,6 +8,7 @@ set(PIHKX_APP_SOURCES
     prueferdialog.cpp
     pdfausgabe.h
     pdfausgabe.cpp
+    ankreuzfeld.h
 )
 
 if(APPLE)

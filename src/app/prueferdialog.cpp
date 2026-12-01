@@ -1,4 +1,5 @@
 #include "prueferdialog.h"
+#include "ankreuzfeld.h"
 #include <QCheckBox>
 #include <QSize>
 #include "regelwerk.h"
@@ -322,7 +323,7 @@ void PrueferDialog::fuelleMitglieder()
             auto *zeile = new QWidget;
             auto *lay = new QHBoxLayout(zeile);
             lay->setContentsMargins(4, 2, 4, 2);
-            auto *box = new QCheckBox(zeile);
+            auto *box = ankreuzfeld(zeile);
             box->setChecked(mitglied);
             auto *name = new QLabel(p.name.isEmpty() ? tr("(ohne Namen)") : p.name, zeile);
             lay->addWidget(box);
