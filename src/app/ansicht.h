@@ -34,6 +34,17 @@ inline const char *const Gruen = "#1f9d55";
 inline const char *const Rot = "#d63b3b";
 inline const char *const Orange = "#d98a00";
 
+// Farben passend zur aktuellen Palette (hell/dunkel). Stilvorlagen mit Platzhaltern:
+// %G% gedämpfte Schrift, %R% Rahmen, %D% abgeschaltet, %FL% leichte Fläche,
+// %OK% / %NOK% grün/rot getönte Fläche. setzeStil merkt die Vorlage am Widget;
+// wendeStileAn setzt sie (z. B. nach einem Wechsel Hell/Dunkel) für alle Kinder neu ein.
+QColor mische(const QColor &a, const QColor &b, double anteilA);
+void setzeStil(QWidget *w, const QString &vorlage);
+void wendeStilAn(QWidget *w);
+void wendeStileAn(QWidget *wurzel);
+// Stil einer Note als „Plakette“ (heller Grund, dunkle Schrift: hell und dunkel lesbar)
+QString plakette(int punkte);
+
 // Farbe einer Punktzahl: rot ungenügend, orange mangelhaft, sonst grün
 const char *farbe(int punkte);
 QString notenWort(int punkte);

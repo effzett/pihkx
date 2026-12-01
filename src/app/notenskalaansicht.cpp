@@ -325,36 +325,6 @@ private:
     QColor m_knopf;   // ungültig: Schriftfarbe der Palette
 };
 
-// Gedämpfte Farben aus der aktuellen Palette (hell und dunkel lesbar). Stile mit Platzhaltern
-// %G% (gedämpfte Schrift), %R% (Rahmen), %D% (abgeschaltet) werden in der Eigenschaft
-// „stilVorlage“ gemerkt und bei jedem Wechsel der Palette (Hell/Dunkel) neu eingesetzt.
-QColor mische(const QColor &a, const QColor &b, double anteilA)
-{
-    return QColor::fromRgbF(a.redF() * anteilA + b.redF() * (1 - anteilA),
-                            a.greenF() * anteilA + b.greenF() * (1 - anteilA),
-                            a.blueF() * anteilA + b.blueF() * (1 - anteilA));
-}
-
-void wendeStilAn(QWidget *w)
-{
-    const QString vorlage = w->property("stilVorlage").toString();
-    if (vorlage.isEmpty())
-        return;
-    const QPalette pal = QGuiApplication::palette();
-    const QColor text = pal.color(QPalette::WindowText), grund = pal.color(QPalette::Window);
-    QString stil = vorlage;
-    stil.replace(QLatin1String("%G%"), mische(text, grund, 0.62).name());
-    stil.replace(QLatin1String("%R%"), mische(text, grund, 0.30).name());
-    stil.replace(QLatin1String("%D%"), mische(text, grund, 0.40).name());
-    w->setStyleSheet(stil);
-}
-
-void setzeStil(QWidget *w, const QString &vorlage)
-{
-    w->setProperty("stilVorlage", vorlage);
-    wendeStilAn(w);
-}
-
 // Kachel: kleine Überschrift, darunter ein Wert
 struct Kachel {
     QFrame *rahmen = nullptr;
@@ -828,8 +798,7 @@ void NotenskalaAnsicht::changeEvent(QEvent *e)
         if (m_stilWechsel)
             return;
         m_stilWechsel = true;   // setStyleSheet löst selbst StyleChange aus
-        for (QWidget *w : findChildren<QWidget *>())
-            wendeStilAn(w);
+        wendeStileAn(this);
         m_stilWechsel = false;
     }
 }

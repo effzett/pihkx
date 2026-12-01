@@ -24,15 +24,6 @@ namespace {
 
 const char *const Blau = "#1a6fc9";
 
-// Hintergrund einer Note als „Plakette“ (hell, mit dunkler Schrift: in Hell und Dunkel lesbar)
-QString plakette(int punkte)
-{
-    const char *hg = istUngenuegend(punkte) ? "#f8d3d3" : !istAusreichend(punkte) ? "#fbe3c2" : "#d5f0de";
-    const char *vg = istUngenuegend(punkte) ? "#9b1c1c" : !istAusreichend(punkte) ? "#8a4b00" : "#17633a";
-    return QStringLiteral("QLabel { background: %1; color: %2; border-radius: 4px; padding: 1px 8px; font-weight: bold; }")
-        .arg(QLatin1String(hg), QLatin1String(vg));
-}
-
 QSpinBox *zahlFeld(QWidget *parent, int minimum = 0)
 {
     auto *s = new QSpinBox(parent);

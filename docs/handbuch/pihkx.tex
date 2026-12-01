@@ -657,6 +657,7 @@ PIHK getrennt; beide Programme können nebeneinander installiert sein.
 Standard      & \ffile{Strg+Alt+1} & die Prüfansicht aus Abschnitt~\ref{sec:programm}\\
 Tabellenblatt & \ffile{Strg+Alt+2} & alle Bereiche in einer Tabelle (Entwurf~3)\\
 Notenskala    & \ffile{Strg+Alt+3} & Notenbänder und Schieber (Entwurf~4)\\
+Karten        & \ffile{Strg+Alt+4} & Karten mit Ergebniskacheln (Entwurf~1)\\
 \end{tabular}
 \end{center}
 Auf dem Mac steht \ffile{Cmd} statt \ffile{Strg}. Alle Ansichten zeigen denselben Prüfling und
@@ -707,6 +708,25 @@ Eingabetaste übernimmt den Wert. Die Zahlen über dem Band sind die Schwellen, 
 Note oder das Bestehen ändert; der Text darunter fasst sie zusammen. Ist noch keine
 Ergänzungsprüfung gewählt, zeigt die zweite Karte den ersten zulässigen Bereich als Vorschau.
 
+\subsection{Karten}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{ansicht-karten}
+  \caption{Ansicht \emph{Karten} mit dem Beispielprüfling}
+\end{figure}
+Oben Name und Zeitmessung, darunter Prüflingsnummer, Datum, Fachrichtung, Ausschuss und
+\emph{Wiederholung}. Links drei Karten: \emph{Teil~1}, \emph{Teil~2} und \emph{Ergebnis}. In
+\emph{Teil~2} steht die Projektarbeit als Summenzeile unter Dokumentation und Präsentation; jeder
+schriftliche Bereich hat in der Spalte \emph{MEP} einen Kreis. Ein Klick auf den Kreis wählt die
+Ergänzungsprüfung in diesem Bereich (nur wo sie zulässig ist), daneben erscheint das Feld für die
+Punkte (\glqq offen\grqq{} = geplant) und nach dem Eintragen \glqq$\rightarrow$~50\grqq{}, der Wert
+mit MEP. Ein zweiter Klick auf den Kreis nimmt sie zurück. \emph{Ergebnis} zeigt Teil~1, Teil~2
+und Gesamt als große Kacheln, die Gesamtkachel grün oder rot; der Tooltip nennt nicht erfüllte
+Bestehensregeln.
+
+Rechts die Simulationen als Tabellen wie in der Standardansicht (ein Klick auf eine Zeile übernimmt
+deren Wert, die aktuelle Zeile ist gelb) und der Prüfungsausschuss.
+
 \subsection{Weitere Entwürfe}
 Die übrigen Entwürfe sollen als weitere Ansichten folgen. Die Abbildungen sind Entwürfe (keine
 Bildschirmfotos), alle mit demselben Beispiel: T1~50, Dokumentation~55, Präsentation~55, T22~45
@@ -755,7 +775,7 @@ hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
 \section{Stand der Entwicklung}
 Gegenüber PIHK~3.6 fehlen in dieser Version noch:
 \begin{itemize}
-\item die Ansichten nach den Entwürfen 1, 2 und 5 (Abschnitt~\ref{sec:ansichten}).
+\item die Ansichten nach den Entwürfen 2 und 5 (Abschnitt~\ref{sec:ansichten}).
 \end{itemize}
 
 % =====================================================================
@@ -823,7 +843,7 @@ die Bewertung durch den Prüfungsausschuss.
 \hline
 Datum & Änderung & Version\\
 \hline
-in Arbeit & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt} und \emph{Notenskala} & 1.2.0\\
+in Arbeit & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt}, \emph{Notenskala} und \emph{Karten} & 1.2.0\\
 \hline
 01.12.2026 & Einstellungen (Fachrichtung beim Start, Dateinamensmuster, Sollzeit), Zeitmessung,
 Notenschlüssel im Fenster, Wiederholungsprüfung (übernommene Bereiche), MEP geplant & 1.1.0\\

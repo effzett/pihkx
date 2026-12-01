@@ -10,7 +10,7 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
 ## [1.2.0] – unveröffentlicht
 
 ### Neu
-- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1, 2, 3; auf dem Mac Cmd+Alt); die
+- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1 bis 4; auf dem Mac Cmd+Alt); die
   Wahl wird gespeichert und lässt sich auch in den Einstellungen festlegen. Alle Ansichten
   rechnen mit demselben Kern und zeigen denselben Prüfling – Umschalten verliert nichts, auch
   die laufende Zeitmessung nicht.
@@ -24,6 +24,11 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   Menü K1/K2/anwesend. Rechts „Was wäre, wenn …“ für T21b und die MEP: ein Schieber zeigt Noten
   und Bestehen für einen anderen Wert, ohne etwas zu ändern; Doppelklick oder Eingabetaste
   übernimmt den Wert. Darunter die Schwellen als Text („0–3 T21 ungenügend … ab 46 bestanden“).
+- Ansicht „Karten“ (Entwurf 1, Strg+Alt+4): Karten „Teil 1“, „Teil 2“ (MEP per Kreis in der
+  Zeile des Bereichs, erneuter Klick nimmt sie zurück, „→ 50“ zeigt den Wert mit MEP) und
+  „Ergebnis“ mit drei großen Kacheln; rechts die Simulationen als Tabellen (Zeile anklicken
+  übernimmt den Wert) und der Prüfungsausschuss.
+- Alle neuen Ansichten passen ihre Farben an Hell/Dunkel an (auch beim Umschalten).
 
 ### Geändert
 - Intern: Prüflingsdaten, Ausschussbesetzung und Zeitmessung liegen in einem gemeinsamen Modell

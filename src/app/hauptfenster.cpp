@@ -5,6 +5,7 @@
 #include "standardansicht.h"
 #include "tabellenansicht.h"
 #include "notenskalaansicht.h"
+#include "kartenansicht.h"
 #include "version.h"
 
 #include <QAction>
@@ -34,7 +35,8 @@ using namespace pihkx;
 QList<QPair<QString, QString>> Hauptfenster::ansichten()
 {
     return {{QStringLiteral("standard"), tr("&Standard")}, {QStringLiteral("tabelle"), tr("&Tabellenblatt")},
-            {QStringLiteral("notenskala"), tr("&Notenskala")}};
+            {QStringLiteral("notenskala"), tr("&Notenskala")},
+            {QStringLiteral("karten"), tr("&Karten")}};
 }
 
 Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
@@ -49,6 +51,7 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     m_ansichten.insert(QStringLiteral("standard"), new StandardAnsicht(m_sitzung, m_stapel));
     m_ansichten.insert(QStringLiteral("tabelle"), new TabellenAnsicht(m_sitzung, m_stapel));
     m_ansichten.insert(QStringLiteral("notenskala"), new NotenskalaAnsicht(m_sitzung, m_stapel));
+    m_ansichten.insert(QStringLiteral("karten"), new KartenAnsicht(m_sitzung, m_stapel));
     for (Ansicht *a : std::as_const(m_ansichten)) {
         m_stapel->addWidget(a);
         connect(a, &Ansicht::prueferVerwaltenGewuenscht, this, &Hauptfenster::prueferVerwalten);
