@@ -56,9 +56,13 @@ const Regelwerk *Regelwerk::finde(const std::string &id)
     return nullptr;
 }
 
+const char *const Regelwerk::StandardId = "FISI-2020";
+
 const Regelwerk &Regelwerk::standard()
 {
-    return alle().front();
+    // Voreinstellung: Systemintegration
+    const Regelwerk *rw = finde(StandardId);
+    return rw ? *rw : alle().front();
 }
 
 } // namespace pihkx

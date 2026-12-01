@@ -16,10 +16,13 @@ Zweck: in der Prüfung schnell und präzise sehen,
 | Ordner | Inhalt |
 |---|---|
 | `src/core/` | Rechenkern in reinem C++17 (ohne Qt): Notenschlüssel, Regelwerke, Bewertung, Simulation |
-| `src/app/` | Qt-6-Oberfläche (zurzeit eine vorläufige Prüfansicht) |
+| `src/daten/` | Prüferliste und Prüflingsdatei (JSON, Qt Core), Prüfung der Ausschussbesetzung |
+| `src/app/` | Qt-6-Oberfläche (zurzeit eine vorläufige Prüfansicht und der Dialog „Prüfer und Ausschüsse“) |
 | `tests/` | Einzeltests und Vergleichstest gegen die Rechenlogik von PIHK 3.6.0 (`tests/legacy/`) |
-| `windows/`, `macos/` | Windows-Installer (Inno Setup), macOS-Installationsskript |
-| `docs/` | Befunde aus PIHK 3, Planung |
+| `windows/`, `macos/` | Windows-Installer (Inno Setup, mit Bildern), macOS-Installationsskript |
+| `resources/` | App-Symbole (`pihkx.icns`, `pihkx.ico`, `pihkx-256.png`); Vorlagen in `resources/logo/` (Varianten a, b, c) |
+| `tools/` | `erzeuge_icons.py`: erzeugt alle Symbole und Logo-Bilder aus einer Vorlage |
+| `docs/` | Handbuch (`handbuch/pihkx.tex`), Dateiformate, Release-Ablauf, Befunde aus PIHK 3, `bilder/` (PNG + PDF für LaTeX) |
 
 ## Regeln
 
@@ -45,12 +48,16 @@ Nur Rechenkern und Tests (ohne Qt): `-DPIHKX_BUILD_APP=OFF`.
 Ausführlicher Vergleich mit PIHK 3 (85,8 Mio. Kombinationen, einige Minuten):
 `PIHKX_VOLL=1 ./build/tests/test_vergleich_pihk3`.
 
+## Änderungen und Versionen
+
+Siehe `CHANGELOG.md` und `docs/release.md`.
+
 ## Branches und Releases
 
 - `develop`: Arbeitszweig, jeder Push baut und testet (Artefakte im Actions-Tab).
 - `master`: nur freigegebene Stände. Release über ein annotiertes Tag `x.y.z` (ohne „v“)
   auf einem master-Commit.
-- Versionsnummer: `PIHKX_VERSION` in `CMakeLists.txt`; der Release-Build übernimmt sie aus dem Tag.
+- Versionsnummer: `CMakeLists.txt`, `docs/handbuch/version.tex` und `CHANGELOG.md` – gleich halten (Test `versionen`).
 
 ## Lizenz
 

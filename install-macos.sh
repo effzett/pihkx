@@ -9,7 +9,7 @@ URL="https://github.com/$REPO/releases/latest/download/PIHKX-macos-arm64.dmg"
 COMMON="https://raw.githubusercontent.com/$REPO/master/macos/install_common.sh"
 
 TMP="$(mktemp -d)"
-cleanup() { hdiutil detach "$TMP/mnt" -quiet >/dev/null 2>&1; rm -rf "$TMP"; }
+cleanup() { diskutil eject "$TMP/mnt" >/dev/null 2>&1 || hdiutil detach "$TMP/mnt" -quiet >/dev/null 2>&1; rm -rf "$TMP"; }
 trap cleanup EXIT
 
 echo "Lade PIHKX herunter ..."

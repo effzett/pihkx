@@ -2,6 +2,8 @@
 
 #define PIHKX_APP_NAME "PIHKX"
 #define PIHKX_APP_VERSION "@PROJECT_VERSION@"
+// Anzeigeversion: bei Testbuilds mit Build-Kennung, z. B. 0.1.0-dev.17+ab12cd3
+#define PIHKX_APP_VERSION_ANZEIGE "@PIHKX_VERSION_ANZEIGE@"
 #define PIHKX_ORGANIZATION "zenmeister"
 #define PIHKX_DOMAIN "zenmeister.de"
 #define PIHKX_AUTHOR "Frank Zimmermann"

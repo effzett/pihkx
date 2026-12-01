@@ -1,0 +1,719 @@
+\documentclass[a4paper,notitlepage,parskip=half]{scrartcl}
+% Handbuch PIHKX -- Bauen (im Ordner docs/handbuch):
+%   pdflatex pihkx.tex && pdflatex pihkx.tex
+% Bilder liegen in ../bilder (PDF-Fassungen werden bevorzugt).
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pifont}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{listingsutf8}
+\usepackage[german]{varioref}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{marginnote}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\graphicspath{{../bilder/}}
+\DeclareGraphicsExtensions{.pdf,.png,.jpg}
+
+% Schrift: Frutiger, wenn installiert (wie im PIHK-Handbuch), sonst cmbright
+\IfFileExists{frutiger.sty}{%
+  \usepackage[scaled=0.90]{frutiger}%
+  \renewcommand\familydefault{\sfdefault}%
+}{%
+  \usepackage{cmbright}%
+}
+% Formeln in der Textschrift (Ziffern, Buchstaben, Operatoren passen zur Grundschrift)
+\usepackage[italic,defaultmathsizes]{mathastext}
+% Bezeichner von Prüfungsbereichen in Formeln aufrecht
+\newcommand{\pb}[1]{\mathrm{#1}}
+% Warnsymbol am Rand (fourier-orns), falls vorhanden
+\IfFileExists{fourier-orns.sty}{\usepackage{fourier-orns}}{\newcommand{\warning}{\textbf{!}}}
+
+\input{version}
+\newcommand{\pihkx}{PIHKX\ }
+\newcommand{\titel}{PIHKX}
+\newcommand{\ffile}[1]{{\texttt{#1}}}
+\newcommand{\cfile}[1]{{\texttt{#1}}}
+\newcommand{\paragraf}[1]{\S\,#1}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
+\newtcbox{\button}[1][yellow]{on line,
+arc=3pt,colback=#1!5!white,colframe=#1!20!black,
+before upper={\rule[-2pt]{0pt}{10pt}},boxrule=1pt,
+boxsep=0pt,left=2pt,right=2pt,top=1pt,bottom=.5pt}
+
+\definecolor{listinggray}{gray}{0.95}
+\definecolor{OliveGreen}{rgb}{0,0.5,0}
+\definecolor{pastellblau}{rgb}{0.85,0.95,1.0}
+\definecolor{nUng}{HTML}{E5484D}
+\definecolor{nMan}{HTML}{F2994A}
+\definecolor{nAus}{HTML}{D9D24A}
+\definecolor{nBef}{HTML}{A8D672}
+\definecolor{nGut}{HTML}{6CC070}
+\definecolor{nSgu}{HTML}{2F9E55}
+
+\lstset{numbers=none,frame=single,basicstyle=\scriptsize\ttfamily,breaklines=true,
+    captionpos=b,backgroundcolor=\color{listinggray},xleftmargin=6pt,xrightmargin=6pt,
+    literate={Ö}{{\"O}}1 {Ä}{{\"A}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1 {ü}{{\"u}}1 {ä}{{\"a}}1 {ö}{{\"o}}1}
+
+\setlength{\parindent}{0em}
+
+\newtcolorbox{marker}[1][]{enhanced,
+  before skip=2mm,after skip=3mm,
+  boxrule=0.4pt,left=5mm,right=2mm,top=1mm,bottom=1mm,
+  colback=yellow!50,
+  colframe=yellow!20!black,
+  sharp corners,rounded corners=southeast,arc is angular,arc=3mm,
+  underlay={%
+    \path[fill=tcbcolback!80!black] ([yshift=3mm]interior.south east)--++(-0.4,-0.1)--++(0.1,-0.2);
+    \path[draw=tcbcolframe,shorten <=-0.05mm,shorten >=-0.05mm] ([yshift=3mm]interior.south east)--++(-0.4,-0.1)--++(0.1,-0.2);
+    \path[fill=yellow!50!black,draw=none] (interior.south west) rectangle node[red!20!white]{\Huge\bfseries !} ([xshift=4mm]interior.north west);
+    },
+  drop fuzzy shadow,#1}
+
+\begin{document}
+
+\titlehead{\centerline{Frank Zimmermann \ding{70} Software \ding{70} Tools }}
+\title{\begin{center}
+\includegraphics[width=3.2cm]{pihkx-logo}
+\end{center}PIHKX\\{\small Version \vnr}}
+\subtitle{Programm zur Unterstützung bei IHK--Prüfungen\\Fachinformatiker/-in (Verordnung 2020)\\[2ex]{\small Letztes Änderungsdatum: \today}}
+\author{Frank Zimmermann\\[0.5ex]{\small fz@zenmeister.de}}
+\date{\small Erstellungsdatum: 30.11.2026 \quad (Nachfolger von PIHK, Erstellung 20.06.2016)}
+\publishers{\vspace{1ex}\includegraphics[width=0.58\textwidth]{pruefansicht}}
+\maketitle
+
+\begin{abstract}
+\setlength{\parindent}{0em}
+Dieses Handbuch beschreibt \pihkx in der Version \vnr, den Nachfolger von PIHK~3.6.
+\end{abstract}
+
+\newpage
+\hrule height 1pt
+\tableofcontents
+\hrule height 1pt
+
+\newpage
+
+% =====================================================================
+\section{Motivation}
+Das Programm \pihkx soll bei IHK--Abschlussprüfungen der Fachinformatiker/-innen eine Hilfe bei der
+Berechnung und Vergabe der Punkte sein. Im Mittelpunkt steht, \emph{während} der Prüfung schnell und
+präzise zu sehen,
+\begin{itemize}
+\item welches Ergebnis (Teil~2, Gesamt, bestanden oder nicht) sich aus den Punkten ergibt,
+\item welche Punktzahl in Präsentation und Fachgespräch zu welchen Noten führt und
+\item ob und in welchem Prüfungsbereich eine mündliche Ergänzungsprüfung (MEP) zulässig ist und
+      welche Punktzahl dort zum Bestehen reicht.
+\end{itemize}
+
+Grundlage ist die
+\begin{quote}
+\emph{Verordnung über die Berufsausbildung zum Fachinformatiker und zur Fachinformatikerin
+(Fachinformatikerausbildungsverordnung -- FIAusbV) vom 28.~Februar 2020, BGBl.~I S.~250
+(Nr.~9 vom 05.~März 2020).}
+\end{quote}
+Sie gilt für alle vier Fachrichtungen; \pihkx unterstützt alle vier. Voreingestellt ist
+\emph{Systemintegration}; die zuletzt gewählte Fachrichtung merkt sich das Programm.
+
+Warum ein neues Programm? PIHK ist über Jahre gewachsen; Rechenlogik und Oberfläche waren eng
+verzahnt. \pihkx trennt beides: Der Rechenkern ist ein eigener, vollständig getesteter Teil, die
+Oberfläche baut darauf auf. Damit lassen sich verschiedene Ansichten anbieten
+(Abschnitt~\ref{sec:ansichten}), ohne die Berechnung anzufassen. PIHK~3.6 bleibt als
+eigenständiges Programm erhalten und dient als Referenz (Abschnitt~\ref{sec:pruefung}).
+
+% =====================================================================
+\section{Prüfungsordnung}
+\label{sec:ordnung}
+
+\subsection{Aufbau und Gewichtung}
+Die Abschlussprüfung besteht aus Teil~1 und Teil~2. Teil~1 umfasst einen Prüfungsbereich, Teil~2
+vier. Tabelle~\ref{tab:gewichte} zeigt die Prüfungsbereiche und ihre Gewichtung am Gesamtergebnis,
+Abbildung~\ref{fig:struktur} den Rechenweg.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+Kürzel & Prüfungsbereich & Gewicht\\
+\midrule
+T1  & Einrichten eines IT--gestützten Arbeitsplatzes (Teil~1, alle Fachrichtungen) & 20\,\%\\
+T21 & Betriebliche Projektarbeit: Dokumentation (T21a) und Präsentation mit Fachgespräch (T21b), je 50\,\% & 50\,\%\\
+T22 & erster fachrichtungsspezifischer schriftlicher Bereich & 10\,\%\\
+T23 & zweiter fachrichtungsspezifischer schriftlicher Bereich & 10\,\%\\
+T24 & Wirtschafts-- und Sozialkunde (alle Fachrichtungen) & 10\,\%\\
+\bottomrule
+\end{tabularx}
+
+\vspace{2ex}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xc@{}}
+\toprule
+Fachrichtung & T22 & T23 & \S\S\\
+\midrule
+Anwendungsentwicklung & Planen eines Softwareproduktes & Entwicklung und Umsetzung von Algorithmen & 16 / 17\\
+Systemintegration & Konzeption und Administration von IT--Systemen & Analyse und Entwicklung von Netzwerken & 24 / 25\\
+Daten-- und Prozessanalyse & Durchführen einer Prozessanalyse & Sicherstellen der Datenqualität & 32 / 33\\
+Digitale Vernetzung & Diagnose und Störungsbeseitigung in vernetzten Systemen & Betrieb und Erweiterung von vernetzten Systemen & 40 / 41\\
+\bottomrule
+\end{tabularx}
+\caption[Prüfungsbereiche und Gewichtung (FIAusbV 2020)]{Prüfungsbereiche und Gewichtung (FIAusbV 2020). Spalte \S\S: der erste Paragraf regelt Gewichtung und Bestehen, der zweite die mündliche Ergänzungsprüfung (MEP), z.\,B. Systemintegration \paragraf{24} und \paragraf{25}.}
+\label{tab:gewichte}
+\end{table}
+
+Projekt (T21) und Teilbereiche der Projektarbeit heißen je Fachrichtung etwas anders
+(z.\,B. \emph{Planen und Umsetzen eines Softwareprojektes} in der Anwendungsentwicklung),
+die Gewichtung ist in allen vier Fachrichtungen gleich.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2.2mm]}, font=\sffamily\small,
+  kasten/.style={draw,thick,minimum height=9mm,align=center},
+  bereich/.style={kasten,fill=red!45,minimum width=22mm},
+  roh/.style={draw,thick,circle,fill=yellow!25,minimum size=14mm,inner sep=0pt,align=center,font=\sffamily\scriptsize},
+  mep/.style={draw,thick,circle,fill=magenta!45,minimum size=8mm,inner sep=0pt,font=\sffamily\scriptsize},
+  pf/.style={->,very thick,cyan!70!black},
+  pfm/.style={->,very thick,orange!70!black},
+  pfg/.style={->,very thick,gray!55},
+  gw/.style={font=\sffamily\scriptsize,fill=white,inner sep=1pt}]
+  % graue Pfeile Bereich -> Gesamt zuerst (liegen hinter dem Teil-2-Kasten)
+  \foreach \x/\g in {3.4/0{,}5, 7.1/0{,}1, 9.7/0{,}1, 12.3/0{,}1}{
+    \draw[pfg] (\x,2.45) -- (\x,5.55);
+    \node[gw,anchor=east] at (\x-0.05,5.0) {\g};
+  }
+  % Kästen
+  \node[kasten,fill=blue!45,minimum width=14.6cm] (G) at (6.6,6) {\large Gesamtergebnis};
+  \node[kasten,fill=blue!20,minimum width=2.6cm] (T1t) at (0,4) {\large Teil 1};
+  \node[kasten,fill=blue!20,minimum width=11.4cm] (T2t) at (8.4,4) {\large Teil 2};
+  \node[bereich] (B1)  at (0,2) {\textbf{T1}\\[-1pt]{\scriptsize Arbeitsplatz}};
+  \node[bereich,minimum width=30mm] (B21) at (4,2) {\textbf{T21}\\[-1pt]{\scriptsize Projektarbeit}};
+  \node[bereich] (B22) at (7.6,2)  {\textbf{T22}\\[-1pt]{\scriptsize schriftlich}};
+  \node[bereich] (B23) at (10.2,2) {\textbf{T23}\\[-1pt]{\scriptsize schriftlich}};
+  \node[bereich] (B24) at (12.8,2) {\textbf{T24}\\[-1pt]{\scriptsize WiSo}};
+  % Rohwerte
+  \node[roh] (r1)   at (0,0)   {T1};
+  \node[roh] (r21a) at (3.2,0) {T21a\\Doku};
+  \node[roh] (r21b) at (4.8,0) {T21b\\Präs.+FG};
+  \node[roh] (r22) at (7.15,0) {T22};  \node[mep] (m22) at (8.25,0)  {M};
+  \node[roh] (r23) at (9.75,0) {T23};  \node[mep] (m23) at (10.85,0) {M};
+  \node[roh] (r24) at (12.35,0){T24};  \node[mep] (m24) at (13.45,0) {M};
+  % Rohwerte -> Bereiche
+  \draw[pf] (r1) -- node[gw,anchor=west,xshift=2pt]{1} (B1);
+  \draw[pf] (r21a) -- node[gw,anchor=east,xshift=-2pt]{0{,}5} (r21a|-B21.south);
+  \draw[pf] (r21b) -- node[gw,anchor=west,xshift=2pt]{0{,}5} (r21b|-B21.south);
+  \foreach \b in {22,23,24}{
+    \draw[pf]  (r\b) -- node[gw,anchor=east,xshift=-2pt]{2/3} (r\b|-B\b.south);
+    \draw[pfm] (m\b) -- node[gw,anchor=west,xshift=2pt]{1/3} (m\b|-B\b.south);
+  }
+  % Bereiche -> Teil 1 / Teil 2
+  \draw[pf] (B1) -- node[gw,anchor=west,xshift=2pt]{1} (T1t);
+  \foreach \x/\g in {4.6/{5/8}, 8.1/{1/8}, 10.7/{1/8}, 13.3/{1/8}}{
+    \draw[pf] (\x,2.45) -- node[gw,anchor=west,xshift=2pt]{\g} (\x,3.55);
+  }
+  % Teil 1 -> Gesamt
+  \draw[pf] (T1t) -- node[gw,anchor=west,xshift=2pt]{0{,}2} (T1t|-G.south);
+  % Rundungsstufen
+  \foreach \y in {6,4,2}{
+    \draw[cyan!70!black,very thick,dash pattern=on 6pt off 4pt] (14.6,\y) -- (15.6,\y);
+  }
+  \node[font=\sffamily\scriptsize] at (15.1,6.75) {Rundung};
+\end{tikzpicture}}
+\caption{Rechenweg mit Gewichtungen. Grau: Das Gesamtergebnis wird aus den Prüfungsbereichen
+berechnet, nicht aus dem Ergebnis von Teil~2. M: mündliche Ergänzungsprüfung (in höchstens einem
+der Bereiche T22--T24). Gestrichelt: Stufen, auf denen gerundet wird.}
+\label{fig:struktur}
+\end{figure}
+
+Gleichwertig lässt sich schreiben (alle Werte in Punkten 0--100):
+\begin{align*}
+\pb{T21} &= \frac{\pb{T21a} + \pb{T21b}}{2}\\[1ex]
+\pb{T2x}_{\,\text{mit MEP}} &= \frac{2\cdot\pb{T2x} + \pb{MEP}}{3}\\[1ex]
+\text{Teil 2} &= \frac{5\cdot\pb{T21} + \pb{T22} + \pb{T23} + \pb{T24}}{8}\\[1ex]
+\text{Gesamt} &= \frac{2\cdot\pb{T1} + 5\cdot\pb{T21} + \pb{T22} + \pb{T23} + \pb{T24}}{10}
+\end{align*}
+Jeder Bruch wird für sich auf ganze Punkte gerundet (Abschnitt~\ref{sec:rundung}).
+
+\subsection{Notenschlüssel}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Punkte & 0--29 & 30--49 & 50--66 & 67--80 & 81--91 & 92--100\\
+Note & 6 ungenügend & 5 mangelhaft & 4 ausreichend & 3 befriedigend & 2 gut & 1 sehr gut\\
+\bottomrule
+\end{tabular}
+\caption{100--Punkte--Schlüssel}
+\end{table}
+
+\subsection{Bestehen}
+Nach \paragraf{16} Abs.~2 FIAusbV (Anwendungsentwicklung; entsprechend \paragraf\paragraf{24, 32, 40})
+ist die Abschlussprüfung bestanden, wenn die Leistungen -- auch unter Berücksichtigung einer
+mündlichen Ergänzungsprüfung -- wie folgt bewertet worden sind:
+\begin{enumerate}
+\item im Gesamtergebnis von Teil~1 und Teil~2 mit mindestens \emph{ausreichend},
+\item im Ergebnis von Teil~2 mit mindestens \emph{ausreichend},
+\item in mindestens drei Prüfungsbereichen von Teil~2 mit mindestens \emph{ausreichend},
+\item in keinem Prüfungsbereich von Teil~2 mit \emph{ungenügend}.
+\end{enumerate}
+Für Teil~1 gibt es keine eigene Mindestanforderung; er zählt nur über das Gesamtergebnis.
+\pihkx zeigt alle vier Bedingungen einzeln an.
+
+\subsection{Mündliche Ergänzungsprüfung}
+\label{sec:mep}
+Nach \paragraf{17} FIAusbV (entsprechend \paragraf\paragraf{25, 33, 41}) ist dem Antrag auf eine
+mündliche Ergänzungsprüfung stattzugeben, wenn
+\begin{enumerate}
+\item er für einen der Prüfungsbereiche T22, T23 oder T24 (Wirtschafts-- und Sozialkunde) gestellt wird,
+\item dieser Bereich schlechter als \emph{ausreichend} bewertet wurde und
+\item die Ergänzungsprüfung für das Bestehen den Ausschlag geben kann.
+\end{enumerate}
+Sie darf nur in einem einzigen Prüfungsbereich stattfinden, soll 15~Minuten dauern, und das
+bisherige Ergebnis und das Ergebnis der Ergänzungsprüfung werden im Verhältnis 2:1 gewichtet.
+
+\pihkx legt Bedingung~3 so aus: Die Prüfung ist ohne Ergänzungsprüfung \emph{nicht} bestanden,
+wäre aber mit der bestmöglichen Ergänzungsprüfung (100~Punkte) in diesem Bereich bestanden.
+Ist die Prüfung schon bestanden, ist keine Ergänzungsprüfung zulässig.
+
+\subsection{Rundung}
+\label{sec:rundung}
+\begin{marker}
+Die Verordnung legt nicht fest, wann gerundet wird. \pihkx rundet -- wie PIHK und das
+Berechnungsblatt der IHK -- auf jeder Stufe kaufmännisch auf ganze Punkte (gestrichelte Linien in
+Abbildung~\ref{fig:struktur}): das Ergebnis der Projektarbeit, ein Bereich mit Ergänzungsprüfung,
+Teil~2 und das Gesamtergebnis. Der Zeitpunkt der Rundung kann die Note beeinflussen.
+\end{marker}
+
+Die Niederschrift der IHK Hannover (Abschlussprüfung Teil~2, Winter 2025/26) bestätigt dieses
+Vorgehen Schritt für Schritt:
+\begin{itemize}
+  \item Projektarbeit: $(\text{Doku}\cdot 50 + \text{Präs.}\cdot 50) : 100$, gerundet, dann
+        $\times 50$ (z.\,B. $6550:100 = 65{,}5 \to 66$),
+  \item schriftliche Bereiche: $(\text{Punkte}\cdot 2 + \text{MEP}) : 3$, gerundet, dann
+        $\times 10$ (ohne Ergänzungsprüfung gilt $\text{Erg.}2 = \text{Punkte}$),
+  \item Teil~2: Summe $: 80$, gerundet ($6840:80 = 85{,}5 \to 86$),
+  \item Gesamtergebnis: $(\text{Summe Teil 1} + \text{Summe Teil 2}) : 100$, gerundet
+        ($6850:100 = 68{,}5 \to 69$) -- also aus den gewichteten Bereichen, \emph{nicht} aus dem
+        gerundeten Ergebnis von Teil~2.
+\end{itemize}
+Halbe Punkte werden in allen Fällen aufgerundet. Die Fälle sind (ohne personenbezogene Daten) als
+Test im Rechenkern hinterlegt.
+
+% =====================================================================
+\section{Funktion des Programms}
+Die erste Funktion ist die Berechnung der Punkte und Noten der Prüfungsbereiche, von Teil~2 und des
+Gesamtergebnisses einschließlich der Prüfung aller Bestehensbedingungen. Gerade bei einer
+mündlichen Ergänzungsprüfung ist das unter Zeitdruck fehleranfällig (2:1--Gewichtung, Rundung).
+
+Die zweite Funktion ist die \emph{Simulation}: \pihkx setzt für Präsentation und Fachgespräch
+(T21b) bzw. für die Ergänzungsprüfung alle Punktzahlen von 0 bis 100 ein und zeigt jede Stelle, an
+der sich eine Note oder das Bestehen ändert. So sind Notengrenzen und die Bestehensgrenze sofort
+sichtbar. Ein Klick auf eine Zeile überträgt die Punktzahl in das zugehörige Feld.
+
+% =====================================================================
+\section{Das Programm}
+\label{sec:programm}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0] (bild) at (0,0) {\includegraphics[width=\textwidth]{pruefansicht}};
+  \begin{scope}[x={(bild.south east)},y={(bild.north west)}]
+    % Koordinaten relativ zum Bild (0..1), Bild 1180 x 880
+    \newcommand{\bereich}[5]{%
+      \draw[red,very thick,rounded corners] (#1/1180,1-#2/880) rectangle (#3/1180,1-#4/880);
+      \node[circle,fill=red,text=white,font=\bfseries\small,inner sep=1.5pt] at (#3/1180-0.018,1-#2/880-0.022) {#5};}
+    \bereich{6}{58}{651}{153}{A}
+    \bereich{6}{158}{651}{490}{B}
+    \bereich{6}{495}{651}{690}{C}
+    \bereich{655}{26}{1174}{582}{D}
+    \bereich{655}{586}{1174}{874}{E}
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (395/1180,1-323/880) {1};
+    \node[circle,draw=blue,very thick,fill=white,font=\bfseries\small,inner sep=1.5pt] at (497/1180,1-465/880) {2};
+  \end{scope}
+\end{tikzpicture}
+\caption{Programmoberfläche (vorläufige Prüfansicht) -- Bereiche}
+\label{fig:pihkx}
+\end{figure}
+
+Das Programm (Abbildung~\ref{fig:pihkx}) gliedert sich in fünf Bereiche:
+\begin{itemize}
+\item[(A)] Fachrichtung sowie Name, Prüflingsnummer und Datum der Prüfung.
+\item[(B)] Eingabe der Punkte aller Prüfungsbereiche und ggf. der mündlichen Ergänzungsprüfung.
+           Neben jedem Feld steht das gewertete Ergebnis mit Note.
+\item[(C)] Ergebnis von Teil~2 und Gesamtergebnis, \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} und
+           die vier Bestehensbedingungen einzeln. Ist eine Ergänzungsprüfung zulässig, steht hier, in
+           welchen Bereichen.
+\item[(D)] Die beiden Simulationen: oben für Präsentation und Fachgespräch, unten für die
+           mündliche Ergänzungsprüfung.
+\item[(E)] Prüfungsausschuss mit Erstkorrektur (K1), Zweitkorrektur (K2) und Anwesenheit.
+\end{itemize}
+
+\subsection{Teil 1}
+Das Ergebnis von Teil~1 liegt bei der Prüfung von Teil~2 vor und wird eingetragen. Es zählt mit
+20\,\% zum Gesamtergebnis, hat aber keine eigene Bestehensgrenze.
+
+\subsection{Teil 2}
+\subsubsection*{Projektarbeit T21}
+Das Ergebnis der Dokumentation (T21a) liegt in der Regel schon vor. Nach Präsentation und
+Fachgespräch wird deren Ergebnis in T21b \circled{1} eingetragen. Daneben steht das gerundete
+Ergebnis T21.
+
+\subsubsection*{Simulation für T21b}
+\pihkx setzt für T21b alle Werte von 0 bis 100 ein und listet jede Punktzahl, ab der sich die Note
+von T21, von Teil~2 oder des Gesamtergebnisses oder das Bestehen ändert. Bestandene Zeilen sind
+grün hinterlegt, darüber steht die Bestehensgrenze (\emph{bestanden ab \ldots{} Punkten}). Eine
+eingerechnete Ergänzungsprüfung wird berücksichtigt.
+
+Die Spalte \emph{Status} zeigt, ob die Prüfung insgesamt bestanden ist. Das Gesamtergebnis kann
+\emph{ausreichend} sein, obwohl eine andere Bedingung fehlt (z.\,B. zwei mangelhafte Bereiche) --
+dann steht dort \ding{55}.
+
+Ein Klick auf eine Zeile überträgt deren Punktzahl in das Feld T21b.\marginnote{\textcolor{red}\warning}
+
+\subsubsection*{T22, T23, T24 und mündliche Ergänzungsprüfung}
+Die Ergebnisse der schriftlichen Bereiche werden eingetragen. Ist eine Ergänzungsprüfung zulässig
+(Abschnitt~\ref{sec:mep}), lässt sich der Bereich in der Auswahl \emph{Bereich} wählen; nicht
+zulässige Bereiche sind gesperrt. Die Punkte der Ergänzungsprüfung kommen in das Feld daneben
+\circled{2}, das Ergebnis des Bereichs wird 2:1 verrechnet und mit dem Zusatz \emph{(mit MEP)}
+angezeigt.
+
+\begin{marker}
+Sobald ein Bereich gewählt ist, wird die Ergänzungsprüfung eingerechnet -- anfangs mit
+0~Punkten. Den Bereich daher erst wählen, wenn die Ergänzungsprüfung stattfindet.
+\end{marker}
+
+\subsubsection*{Simulation der Ergänzungsprüfung}
+Die untere Simulation zeigt für die Ergänzungsprüfung, ab welcher Punktzahl sich Noten ändern und
+ab wann die Prüfung bestanden ist. Ist noch kein Bereich gewählt, zeigt \pihkx eine Vorschau für
+den ersten zulässigen Bereich. Ein Klick auf eine Zeile wählt den Bereich und überträgt die
+Punktzahl.\marginnote{\textcolor{red}\warning}
+
+\subsection{Prüfungsausschuss}
+In Bereich (E) wird der Ausschuss gewählt; angeboten werden die Ausschüsse der eingestellten
+Fachrichtung (Abschnitt~\ref{sec:pruefer}). Für jeden Prüfer lassen sich Erstkorrektur,
+Zweitkorrektur und Anwesenheit ankreuzen. Unter der Tabelle prüft \pihkx laufend die Besetzung:
+\begin{itemize}
+\item genau ein Erstkorrektor und genau ein Zweitkorrektor, nicht dieselbe Person,
+\item mindestens drei anwesende Prüfer,
+\item Hinweis, wenn ein Korrektor nicht als anwesend markiert ist.
+\end{itemize}
+Beim Speichern erscheint bei einer Abweichung eine Warnung, die man übergehen kann.
+
+\subsection{Speichern und Öffnen}
+Im Menü \emph{Datei}:
+\begin{itemize}
+\item \emph{Neuer Prüfling}: leert Name, Nummer und Punkte, setzt das Datum auf heute und hebt
+      Erst-- und Zweitkorrektur auf. Die Anwesenheit bleibt, weil sie meist für den ganzen
+      Prüfungstag gilt.
+\item \emph{Öffnen \ldots}: lädt eine Prüflingsdatei. Fehlerhafte Dateien werden mit einer Meldung
+      abgelehnt.
+\item \emph{Speichern} / \emph{Speichern unter \ldots}: speichert als JSON--Datei
+      (Abschnitt~\ref{sec:dateien}). Der Dateiname wird aus Name, Datum und Prüflingsnummer
+      vorgeschlagen, z.\,B.\\ \ffile{Max\_Mustermann\_20261124\_123456789.json}.
+\end{itemize}
+Bei ungespeicherten Änderungen fragt \pihkx vor \emph{Neu}, \emph{Öffnen} und \emph{Beenden} nach.
+Der zuletzt benutzte Ordner wird gemerkt.
+
+\subsection{Ausgabeblatt}
+\label{sec:ausgabeblatt}
+Unter \emph{Datei $\rightarrow$ Ausgabeblatt als PDF} gibt es zwei Varianten. Beide werden als PDF
+gespeichert (vorgeschlagen neben der Prüflingsdatei) und danach im PDF--Programm geöffnet, aus
+dem man sie drucken kann. Jedes Blatt passt auf eine A4--Seite; bei vielen Prüfern verkleinert
+\pihkx die Schrift schrittweise (von 9 bis 6,5\,pt).
+\begin{description}
+\item[im Stil der Niederschrift] (\ffile{Strg+P} bzw. \ffile{Cmd+P}): der Rechenweg Zeile für
+      Zeile wie im Formular der IHK -- Punkte $\times$ Faktor, Ergänzungsprüfung
+      $(\text{Punkte}\cdot 2 + \text{MEpr}) : 3$, Projekt aus Dokumentation und Präsentation,
+      Summen von Teil~1 und Teil~2, Gesamtergebnis, Ankreuzfeld \emph{bestanden/nicht bestanden}
+      und Unterschriftszeilen mit den anwesenden Prüfern. Hellrot hinterlegt sind die Werte, die
+      in der IHK--Niederschrift von Hand eingetragen werden: Dokumentation, Präsentation und
+      Projektsumme, Summe und Ergebnis von Teil~2, Gesamtergebnis und -- bei einer
+      Ergänzungsprüfung -- deren Zeile. Damit lässt sich der amtliche Bogen Zahl
+      für Zahl gegenprüfen. Das Blatt ist ausdrücklich \emph{kein} amtliches Dokument.
+\item[Übersicht:] Ergebnis und Note vorneweg, alle Bereiche mit Gewicht, Eingabe, Punkten und
+      Note, die vier Bestehensregeln mit Haken bzw. Kreuz, der Rechenweg mit den ungerundeten
+      Zwischenwerten (z.\,B. $5210:80 = 65{,}125 \rightarrow 65$), Hinweise zur
+      Ergänzungsprüfung (zulässige Bereiche und ab welcher Punktzahl bestanden wäre), die Grenze für
+      Präsentation und Fachgespräch sowie die beteiligten Prüfer mit Rollen (nur Korrektoren und Anwesende).
+\end{description}
+Die Spalte \emph{B} des IHK--Formulars (aus einer früheren Prüfung übernommene Bereiche bei
+Wiederholungsprüfungen) bildet \pihkx nicht ab.
+
+\subsection{Bericht}
+\label{sec:bericht}
+\emph{Datei $\rightarrow$ Bericht über einen Ordner als PDF} fasst alle Prüflingsdateien eines
+Ordners zusammen, typischerweise eines Prüfungstags (A4 quer, bei Bedarf mehrseitig mit
+wiederholtem Tabellenkopf und Seitenzahlen):
+\begin{itemize}
+\item je Prüfling eine Zeile: Datum, Name und Nummer, die Punkte von T1 bis T24 (bei T21 darunter
+      Dokumentation und Präsentation), eine Ergänzungsprüfung (oder der Hinweis \emph{möglich}),
+      Teil~2 und Gesamt mit Note, \emph{bestanden}/\emph{nicht bestanden}, Erst-- und
+      Zweitkorrektur (K1, K2) und die anwesenden Prüfer, jeweils als Kürzel (z.\,B. FZ für
+      Frank Zimmermann; bei gleichen Anfangsbuchstaben verlängert, z.\,B. FZi/FZa); Bereiche unter
+      50~Punkten rot, ungenügende fett; darunter die Namen der Bereiche zu den Kürzeln T1--T24,
+\item Zusammenfassung: Anzahl bestanden/nicht bestanden, mit Ergänzungsprüfung, Mittel des
+      Gesamtergebnisses, Notenspiegel und eine Prüfertabelle (Kürzel, Name, Zahl der Erst-- und
+      Zweitkorrekturen und Anwesenheiten),
+\item Dateien im Ordner, die keine gültige Prüflingsdatei sind, mit Grund.
+\end{itemize}
+Sortiert wird nach Datum und Name. Die Ergebnisse werden wie immer aus den Punkten neu
+berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorher nach.
+
+\subsection{Hilfe}
+Im Menü \emph{Hilfe} öffnet \emph{Handbuch} (\ffile{F1}) dieses Handbuch im PDF--Programm; es ist
+in das Programm eingebettet. \emph{Regularien (FIAusbV)} zeigt den Text der
+Fachinformatikerausbildungsverordnung mit anklickbarem Inhaltsverzeichnis (ohne die Anlage
+Ausbildungsrahmenplan). \emph{Über PIHKX} nennt Version und Build--Kennung.
+
+% =====================================================================
+\section{Prüfer und Ausschüsse}
+\label{sec:pruefer}
+Im Menü \emph{Bearbeiten} oder mit \button{Prüfer verwalten \ldots} öffnet sich der Dialog
+\emph{Prüfer und Ausschüsse} (Abbildungen~\ref{fig:dlgpruefer} und~\ref{fig:dlgausschuss}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{prueferdialog-pruefer}
+  \caption{Prüfer anlegen und bearbeiten}
+  \label{fig:dlgpruefer}
+\end{figure}
+
+\textbf{Prüfer:} Name, Gruppe (optional: Arbeitgeber, Arbeitnehmer, Lehrkraft -- nur zur
+Information, \pihkx prüft daraus nichts), Telefon Firma, Telefon privat, E--Mail und Bemerkung.
+Unten steht, in welchen Ausschüssen der Prüfer ist. Beim Löschen fragt \pihkx nach und nennt die
+Ausschüsse, aus denen der Prüfer dabei entfernt wird.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{prueferdialog-ausschuesse}
+  \caption{Ausschüsse und ihre Mitglieder}
+  \label{fig:dlgausschuss}
+\end{figure}
+
+\textbf{Ausschüsse:} Name und Fachrichtung; Mitglieder werden angehakt und mit den Pfeilen
+geordnet. Ein Prüfer kann in mehreren Ausschüssen sein.
+
+\begin{marker}
+Der Dialog arbeitet auf einer Kopie: \button{Abbrechen} verwirft alle Änderungen, erst \button{OK}
+übernimmt sie und speichert die Prüferliste sofort. Die vorherige Fassung bleibt als Sicherung
+erhalten (Abschnitt~\ref{sec:dateien}).
+\end{marker}
+
+% =====================================================================
+\section{Benutzung}
+Ein empfohlener Ablauf:
+\begin{enumerate}
+\item Einmalig: im Dialog \emph{Prüfer und Ausschüsse} die Prüfer und den Ausschuss anlegen.
+\item Fachrichtung wählen (oben links) und den Ausschuss (Bereich E).
+\item Anwesende Prüfer ankreuzen.
+\item Name, Prüflingsnummer und Datum eintragen.
+\item T1, T21a, T22, T23 und T24 eintragen. Die Simulation für T21b zeigt sofort, ab wie vielen
+      Punkten bestanden ist.
+\item Erst-- und Zweitkorrektor ankreuzen.
+\item Nach Präsentation und Fachgespräch die Punkte in T21b eintragen (Simulation beachten).
+\item Falls eine Ergänzungsprüfung zulässig ist und stattfindet: Bereich wählen und Punkte
+      eintragen (Simulation beachten).
+\item \emph{Speichern}.
+\item \emph{Neuer Prüfling} und weiter bei Punkt~4.
+\end{enumerate}
+
+% =====================================================================
+\section{Dateien}
+\label{sec:dateien}
+
+\subsection{Prüflingsdatei}
+Jeder Prüfling wird als JSON--Datei gespeichert (Listing~\ref{lst:datei}). Gespeichert werden
+nur Eingaben; Teil~2, Gesamtergebnis und Bestehen werden beim Öffnen immer neu berechnet. Von den
+Prüfern stehen nur die beteiligten mit ID, Name und Rolle in der Datei, keine Kontaktdaten.
+
+\noindent\begin{minipage}[t]{0.96\linewidth}
+\begin{lstlisting}[caption={\cfile{Prüflingsdatei Max\_Mustermann\_20261124\_123456789.json}},label=lst:datei]
+{
+  "format": "pihkx-pruefling",
+  "version": 1,
+  "programm": "PIHKX 1.0.0",
+  "regelwerk": "FIAE-2020",
+  "pruefling": { "name": "Max Mustermann", "nummer": "123456789" },
+  "datum": "2026-11-24",
+  "punkte": { "teil1": 50, "doku": 55, "praesentation": 55,
+              "schrift1": 45, "schrift2": 40, "wiso": 55 },
+  "mep": { "bereich": "schrift1", "punkte": 59 },
+  "ausschuss": { "id": "5f0c...", "name": "FIAE 2" },
+  "pruefer": [
+    { "id": "8a1e...", "name": "Anna Arndt",
+      "erstkorrektur": true, "zweitkorrektur": false, "anwesend": true },
+    { "id": "c37b...", "name": "Bernd Brandt",
+      "erstkorrektur": false, "zweitkorrektur": true, "anwesend": true },
+    { "id": "e902...", "name": "Carla Czech",
+      "erstkorrektur": false, "zweitkorrektur": false, "anwesend": true }
+  ],
+  "pruefungszeitSekunden": 0
+}
+\end{lstlisting}
+\end{minipage}
+
+\begin{itemize}
+\item Punkte sind ganze Zahlen von 0 bis 100; das Datum steht im Format JJJJ--MM--TT.
+\item \texttt{mep} ist \texttt{null} oder nennt den Bereich (\texttt{schrift1} = T22,
+      \texttt{schrift2} = T23, \texttt{wiso} = T24).
+\item Ist der Ausschuss beim Öffnen nicht (mehr) in der Prüferliste, zeigt \pihkx Prüfer und Rollen
+      aus der Datei und weist darauf hin.
+\item Dateien von PIHK (\ffile{.json} mit \texttt{PIHKVersion}) werden nicht gelesen.
+\end{itemize}
+
+\subsection{Prüferliste}
+Die Prüferliste liegt nur auf dem eigenen Rechner:
+\begin{itemize}
+\item macOS:\\ \ffile{\textasciitilde/Library/Application Support/zenmeister/PIHKX/pruefer.json}
+\item Windows: \ffile{\%APPDATA\%\textbackslash zenmeister\textbackslash PIHKX\textbackslash pruefer.json}
+\end{itemize}
+Vor jedem Speichern wird die vorige Fassung als \ffile{pruefer.json.bak} gesichert. Ist die Datei
+beim Start nicht lesbar, startet \pihkx mit leerer Liste und benennt die alte Datei beim nächsten
+Speichern um (\ffile{pruefer.json.defekt-\ldots}); sie wird nie überschrieben.
+
+Die Einstellungen von \pihkx (Fachrichtung, Ausschuss, Ordner, Fenstergröße) sind von denen von
+PIHK getrennt; beide Programme können nebeneinander installiert sein.
+
+% =====================================================================
+\section{Ansichten (in Arbeit)}
+\label{sec:ansichten}
+Die jetzige Oberfläche ist eine vorläufige Prüfansicht. Geplant sind mehrere Ansichten, die sich
+in den Einstellungen wählen lassen; die Berechnung ist bei allen dieselbe. Die folgenden
+Abbildungen sind Entwürfe (keine Bildschirmfotos), alle mit demselben Beispiel: T1~50,
+Dokumentation~55, Präsentation~55, T22~45 mit Ergänzungsprüfung~59, T23~40, WiSo~55 --
+Teil~2 = 53, Gesamt = 52, bestanden; Bestehensgrenze in T21b ab 46~Punkten.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entwurf1-karten}
+  \caption{Entwurf 1 -- \emph{Karten}: hell, Prüfling oben, Ergebnisse als Kacheln}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entwurf2-dashboard}
+  \caption{Entwurf 2 -- \emph{Dashboard}: dunkel, Simulation als Schwellen--Skala}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entwurf3-tabellenblatt}
+  \caption{Entwurf 3 -- \emph{Tabellenblatt}: alle Bereiche in einer Tabelle mit Gewichtung}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entwurf4-notenskala}
+  \caption{Entwurf 4 -- \emph{Notenskala}: Notenbänder je Bereich, Simulation als Schieberegler}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entwurf5-bewertungsbogen}
+  \caption{Entwurf 5 -- \emph{Bewertungsbogen}: Formular--Optik}
+\end{figure}
+
+% =====================================================================
+\section{Prüfung der Berechnung}
+\label{sec:pruefung}
+Die Rechenlogik von PIHK~3.6.0 ist als Referenz in die Tests von \pihkx übernommen. Bei jedem
+Build vergleicht ein Test für rund 2,8~Millionen Eingaben, ob \pihkx und PIHK dieselben
+Bereichswerte, dasselbe Ergebnis von Teil~2 und Gesamt, dieselben Bestehensbedingungen, dieselbe
+Zulässigkeit der Ergänzungsprüfung und dieselben Simulationszeilen liefern. Ein ausführlicher Lauf
+mit 116~Millionen Fällen ergab ebenfalls keine Abweichung.
+
+Einzige gewollte Abweichung: \pihkx zeigt in den Simulationen immer eine Zeile für 0~Punkte; PIHK
+hat sie weggelassen, wenn dort alle Noten \emph{ungenügend} waren.
+
+% =====================================================================
+\section{Stand der Entwicklung}
+Gegenüber PIHK~3.6 fehlen in dieser Version noch:
+\begin{itemize}
+\item der Timer für Präsentation und Fachgespräch,
+\item ein einstellbares Dateinamensmuster,
+\item die Auswahl der Ansichten (Abschnitt~\ref{sec:ansichten}).
+\end{itemize}
+
+% =====================================================================
+\section{Plattform}
+Das Programm läuft unter Microsoft Windows und Apple macOS. Es basiert auf Qt~6 und wird über
+\emph{GitHub Actions} gebaut und getestet.
+\begin{itemize}
+\item Windows 10/11, 64 Bit (x64)
+\item macOS ab Version 12 auf Apple Silicon (M1 und neuer), nativ ohne Rosetta.
+\end{itemize}
+
+% =====================================================================
+\section{Installation}
+Alle Versionen stehen auf der GitHub--Seite zum Herunterladen bereit:
+\url{https://github.com/effzett/pihkx/releases}
+
+\subsection{Windows}
+\begin{itemize}
+\item \textbf{Installer}\\ \ffile{PIHKX-x.y.z-win64-setup.exe}\\
+      Installiert ohne Administratorrechte für den eigenen Benutzer, mit Eintrag im Startmenü und
+      Deinstallation; wahlweise für alle Benutzer. Zielordner für den eigenen Benutzer:\\
+      \ffile{\%LOCALAPPDATA\%\textbackslash Programs\textbackslash PIHKX}
+\item \textbf{Portabel} \ffile{PIHKX-x.y.z-win64.zip}: entpacken und \ffile{PIHKX.exe} starten.
+\end{itemize}
+
+\subsection{macOS}
+Installation im \emph{Terminal}:
+{\footnotesize
+\begin{verbatim}
+curl -fsSL \
+  https://raw.githubusercontent.com/effzett/pihkx/master/install-macos.sh | bash
+\end{verbatim}
+}
+{\small Manuell mit geöffneter DMG--Datei:}
+{\small
+\begin{verbatim}
+ditto --norsrc --noextattr --noacl /Volumes/PIHKX*/PIHKX.app \
+      ~/Applications/PIHKX.app
+codesign --force --deep -s - ~/Applications/PIHKX.app
+\end{verbatim}
+}
+
+\begin{marker}
+Das Programm ist weder von Microsoft noch von Apple signiert bzw. notarisiert; es enthält keinen
+Schadcode. \textbf{Windows:} SmartScreen warnt beim ersten Start -- \emph{„Weitere Informationen“},
+dann \emph{„Trotzdem ausführen“}. \textbf{macOS:} Installation über den \ffile{curl}--Befehl.
+Jedes Release enthält \ffile{SHA256SUMS.txt} mit den Prüfsummen aller Dateien
+(\ffile{shasum -a 256 DATEI} bzw. \ffile{Get-FileHash DATEI}).
+\end{marker}
+
+% =====================================================================
+\section{Programmpflege}
+Das Programm wurde ohne finanzielles Interesse zur Erleichterung der eigenen Arbeit im
+Prüfungsausschuss erstellt. Es kann von anderen frei genutzt werden (LGPL~3); eine Verpflichtung
+zur Pflege erwächst dem Autor daraus nicht. Fehler werden \emph{nach Möglichkeit} korrigiert;
+Hinweise bitte per E--Mail an die angegebene Adresse.
+
+Die IHK hat keinerlei Verantwortung für dieses Programm. Maßgeblich ist immer die Verordnung und
+die Bewertung durch den Prüfungsausschuss.
+
+% =====================================================================
+\section{Änderungshistorie}
+\begin{table}[H]\centering
+\begin{tabular}{|l|p{10cm}|r|}
+\hline
+Datum & Änderung & Version\\
+\hline
+01.12.2026 & Erste Version des Nachfolgers von PIHK~3.6: neuer Rechenkern (mit PIHK abgeglichen),
+alle vier Fachrichtungen, Prüfer-- und Ausschussverwaltung, neues Dateiformat, neues Symbol,
+Ausgabeblatt in zwei Varianten, Bericht über einen Ordner, Hilfe--Menü mit Handbuch und FIAusbV,
+Handbuch & 1.0.0\\
+\hline
+\end{tabular}
+\caption{Änderungshistorie (ausführlich: \ffile{CHANGELOG.md})}
+\end{table}
+
+\end{document}

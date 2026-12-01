@@ -1,37 +1,92 @@
 // PIHKX – vorläufiges Hauptfenster ("Prüfansicht")
 //
-// Schlichte Oberfläche, um den Rechenkern mit echten Eingaben auszuprobieren.
-// Die eigentlichen Designs (Tabellenblatt, Karten, ...) folgen als eigene Views.
+// Schlichte Oberfläche, um Rechenkern, Prüferverwaltung und Prüflingsdateien
+// mit echten Eingaben auszuprobieren. Die eigentlichen Designs (Tabellenblatt,
+// Karten, ...) folgen als eigene Views.
 #pragma once
 
+#include "pruefer.h"
+#include "pruefling.h"
 #include "rechner.h"
 
 #include <QMainWindow>
 
 class QComboBox;
+class QDateEdit;
 class QLabel;
+class QLineEdit;
 class QSpinBox;
 class QTableWidget;
+class QTableWidgetItem;
 
 class Hauptfenster : public QMainWindow {
     Q_OBJECT
 public:
     explicit Hauptfenster(QWidget *parent = nullptr);
 
+    // für Tests/Bildschirmfotos: anderer Ort der Prüferliste
+    void setzePrueferListenPfad(const QString &pfad);
+    bool oeffneDatei(const QString &pfad);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
+    void baueMenue();
     void aktualisiere();
     void fuelleSimulation(QTableWidget *tabelle, const std::vector<pihkx::SimZeile> &zeilen,
                           const QString &bereichKurz);
     pihkx::Eingabe eingabe() const;
     pihkx::Mep gewaehlteMep() const;
     void setzeBeschriftungen();
+    QString regelwerkId() const;
+
+    // Prüferliste und Ausschuss
+    void ladePrueferListe();
+    bool speicherePrueferListe();
+    void prueferVerwalten();
+    void fuelleAusschussAuswahl(const QString &auswahlId);
+    void ausschussGewechselt();
+    void fuellePrueferTabelle();
+    void aktualisiereBesetzung();
+    void prueferHaekchenGeaendert(int zeile, int spalte, const QString &id, bool an);
+
+    // Prüflingsdatei
+    void neu();
+    void oeffnen();
+    bool speichern();
+    bool speichernUnter();
+    bool schreibe(const QString &pfad);
+    pihkx::Pruefling sammle() const;
+    void zeige(const pihkx::Pruefling &p);
+    bool frageSpeichern();
+    void setzeGeaendert(bool geaendert);
+    void aktualisiereTitel();
+
+    // Ausgabeblatt und Hilfe
+    void ausgabeblatt(bool niederschrift);
+    void bericht();
+    void zeigeHandbuch();
+    void zeigeRegularien();
+    void ueberPihkx();
 
     pihkx::Rechner m_rechner;
+    pihkx::PrueferListe m_liste;
+    QString m_listePfad;
+    bool m_listeDefekt = false;
+
+    QString m_dateiPfad;
+    bool m_geaendert = false;
+    bool m_lade = false;
+    int m_pruefungszeit = 0;
+    QList<pihkx::PrueferEintrag> m_eintraege;   // angezeigter Ausschuss mit Rollen
+    QString m_dateiAusschussName;                // Ausschuss aus Datei, der nicht in der Liste ist
 
     QComboBox *m_regelwerk = nullptr;
+    QLineEdit *m_name = nullptr;
+    QLineEdit *m_nummer = nullptr;
+    QDateEdit *m_datum = nullptr;
+
     QSpinBox *m_teil1 = nullptr;
     QSpinBox *m_doku = nullptr;
     QSpinBox *m_praes = nullptr;
@@ -61,6 +116,10 @@ private:
     QLabel *m_simMepInfo = nullptr;
     QTableWidget *m_simPraes = nullptr;
     QTableWidget *m_simMep = nullptr;
+
+    QComboBox *m_ausschuss = nullptr;
+    QTableWidget *m_prueferTabelle = nullptr;
+    QLabel *m_besetzung = nullptr;
 
     bool m_aktualisiere = false;
 };
