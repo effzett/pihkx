@@ -7,7 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
-## [1.2.0] – unveröffentlicht
+## [1.2.0] – 2026-12-01
 
 ### Neu
 - Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1 bis 6; auf dem Mac Cmd+Alt); die
