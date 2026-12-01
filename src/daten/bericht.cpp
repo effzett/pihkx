@@ -198,9 +198,31 @@ QString berichtHtml(const BerichtDaten &daten, const QString &programmVersion)
     if (daten.eintraege.isEmpty())
         h += QStringLiteral("<tr><td colspan='14'>Keine Prüflingsdateien im Ordner.</td></tr>");
     h += QStringLiteral("</table>");
-    h += QStringLiteral("<p class='klein'>T21 = Projektarbeit (darunter Dokumentation / Präsentation mit "
-                        "Fachgespräch); bei einer Ergänzungsprüfung steht im Bereich der verrechnete Wert. Rot: "
-                        "unter 50 Punkten, fett: ungenügend. Teil 2 und Gesamt: Punkte (Note).</p>");
+    // Legende der Bereichskürzel je vorkommender Fachrichtung
+    QStringList gezeigt;
+    for (const BerichtEintrag &e : daten.eintraege) {
+        const Regelwerk &rw = regelwerkVon(e.pruefling);
+        const QString id = QString::fromStdString(rw.id);
+        if (gezeigt.contains(id))
+            continue;
+        gezeigt << id;
+        QStringList teile;
+        for (int b = 0; b < AnzahlBereiche; ++b) {
+            const BereichInfo &bi = rw.bereiche[b];
+            QString t = QStringLiteral("<b>%1</b> %2").arg(esc(QString::fromStdString(bi.kurz)),
+                                                         esc(QString::fromStdString(bi.name)));
+            if (static_cast<Bereich>(b) == Bereich::Projekt)
+                t += QStringLiteral(" (darunter Dokumentation / Präsentation mit Fachgespräch)");
+            teile << t;
+        }
+        h += QStringLiteral("<p class='klein'>%1%2</p>")
+                 .arg(daten.eintraege.size() > 0 && fachrichtungen.size() > 1
+                          ? QStringLiteral("%1: ").arg(esc(QString::fromStdString(rw.fachrichtung)))
+                          : QString(),
+                      teile.join(QStringLiteral(" · ")));
+    }
+    h += QStringLiteral("<p class='klein'>Bei einer Ergänzungsprüfung (MEP) steht im Bereich der verrechnete Wert. "
+                        "Rot: unter 50 Punkten, fett: ungenügend. Teil 2 und Gesamt: Punkte (Note).</p>");
 
     // Zusammenfassung
     const int n = daten.eintraege.size();

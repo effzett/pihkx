@@ -263,6 +263,7 @@ static void testBericht(const QString &dir)
     CHECK(h.contains(QStringLiteral("T23: 83")));
     CHECK(h.contains(QStringLiteral("fremd.json")));
     CHECK(h.contains(QStringLiteral("<thead>")));
+    CHECK(h.contains(QStringLiteral("<b>T22</b> Konzeption und Administration von IT-Systemen")));
     CHECK(berichtDateiname(d) == QStringLiteral("Bericht_20260128.pdf"));
 }
 
