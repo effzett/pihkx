@@ -18,18 +18,19 @@ QString mmss(int sekunden)
 
 } // namespace
 
-PruefungsTimer::PruefungsTimer(QWidget *parent) : QWidget(parent)
+PruefungsTimer::PruefungsTimer(pihkx::Pruefungsuhr *uhr, QWidget *parent, bool kompakt)
+    : QWidget(parent), m_uhr(uhr), m_kompakt(kompakt)
 {
     m_anzeige = new QLabel(this);
     QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    f.setPointSizeF(font().pointSizeF() * 1.8);
+    f.setPointSizeF(font().pointSizeF() * (kompakt ? 2.4 : 1.8));
     f.setBold(true);
     m_anzeige->setFont(f);
     m_anzeige->setMinimumWidth(QFontMetrics(f).horizontalAdvance(QStringLiteral("000:00")) + 8);
     m_anzeige->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
     m_ueberzogen = new QLabel(this);
-    m_ueberzogen->setMinimumWidth(QFontMetrics(font()).horizontalAdvance(tr("+00:00 überzogen")) + 16);
+    m_ueberzogen->setMinimumWidth(QFontMetrics(font()).horizontalAdvance(tr("+00:00 überzogen (Soll 00:00)")) + 8);
 
     m_balken = new QProgressBar(this);
     m_balken->setTextVisible(false);
@@ -55,49 +56,41 @@ PruefungsTimer::PruefungsTimer(QWidget *parent) : QWidget(parent)
     m_takt = new QTimer(this);
     m_takt->setInterval(250);
     connect(m_takt, &QTimer::timeout, this, &PruefungsTimer::aktualisiere);
-    connect(m_start, &QPushButton::clicked, this, &PruefungsTimer::startStopp);
-    connect(m_reset, &QPushButton::clicked, this, &PruefungsTimer::zuruecksetzen);
+    connect(m_start, &QPushButton::clicked, this, [this] {
+        if (m_uhr->laeuft())
+            m_uhr->stopp();
+        else
+            m_uhr->start();
+    });
+    connect(m_reset, &QPushButton::clicked, m_uhr, &pihkx::Pruefungsuhr::zuruecksetzen);
+    connect(m_uhr, &pihkx::Pruefungsuhr::zustandGeaendert, this, &PruefungsTimer::aktualisiere);
     aktualisiere();
 }
 
-void PruefungsTimer::setzeSollzeit(int minuten)
+void PruefungsTimer::stapeln()
 {
-    m_sollSekunden = qMax(1, minuten) * 60;
-    aktualisiere();
-}
-
-int PruefungsTimer::sekunden() const
-{
-    return m_bisher + (m_laeuft ? static_cast<int>(m_uhr.elapsed() / 1000) : 0);
-}
-
-void PruefungsTimer::setzeSekunden(int sekunden)
-{
-    m_takt->stop();
-    m_laeuft = false;
-    m_bisher = qMax(0, sekunden);
-    aktualisiere();
-}
-
-void PruefungsTimer::startStopp()
-{
-    if (m_laeuft) {
-        m_bisher = sekunden();
-        m_laeuft = false;
-        m_takt->stop();
-    } else {
-        m_uhr.start();
-        m_laeuft = true;
-        m_takt->start();
-    }
-    aktualisiere();
-    emit zeitGeaendert(sekunden());
-}
-
-void PruefungsTimer::zuruecksetzen()
-{
-    setzeSekunden(0);
-    emit zeitGeaendert(0);
+    auto *lay = qobject_cast<QGridLayout *>(layout());
+    for (QWidget *w : {static_cast<QWidget *>(m_anzeige), static_cast<QWidget *>(m_balken),
+                       static_cast<QWidget *>(m_ueberzogen), static_cast<QWidget *>(m_start),
+                       static_cast<QWidget *>(m_reset)})
+        lay->removeWidget(w);
+    for (int c = 0; c < 4; ++c)
+        lay->setColumnStretch(c, 0);
+    QFont f = m_anzeige->font();
+    f.setPointSizeF(font().pointSizeF() * 3.2);
+    m_anzeige->setFont(f);
+    m_anzeige->setMinimumWidth(0);
+    m_anzeige->setAlignment(Qt::AlignCenter);
+    m_ueberzogen->setMinimumWidth(0);
+    m_ueberzogen->setAlignment(Qt::AlignCenter);
+    m_ueberzogen->setWordWrap(true);
+    lay->addWidget(m_anzeige, 0, 0, 1, 4);
+    lay->addWidget(m_balken, 1, 0, 1, 4);
+    lay->addWidget(m_ueberzogen, 2, 0, 1, 4);
+    lay->addWidget(m_start, 3, 1);
+    lay->addWidget(m_reset, 3, 2);
+    lay->setColumnStretch(0, 1);
+    lay->setColumnStretch(3, 1);
 }
 
 void PruefungsTimer::changeEvent(QEvent *e)
@@ -109,12 +102,17 @@ void PruefungsTimer::changeEvent(QEvent *e)
 
 void PruefungsTimer::aktualisiere()
 {
-    const int s = sekunden();
-    const int ueber = s - m_sollSekunden;
+    const int s = m_uhr->sekunden();
+    const int soll = m_uhr->sollSekunden();
+    const int ueber = s - soll;
+    if (m_uhr->laeuft() && !m_takt->isActive())
+        m_takt->start();
+    else if (!m_uhr->laeuft() && m_takt->isActive())
+        m_takt->stop();
 
-    m_balken->setRange(0, m_sollSekunden);
-    m_balken->setValue(qMin(s, m_sollSekunden));
-    const char *farbe = ueber >= 0 ? "#d63b3b" : (s >= m_sollSekunden * 8 / 10 ? "#d98a00" : "#1f9d55");
+    m_balken->setRange(0, soll);
+    m_balken->setValue(qMin(s, soll));
+    const char *farbe = ueber >= 0 ? "#d63b3b" : (s >= soll * 8 / 10 ? "#d98a00" : "#1f9d55");
     // eigener Stil: der native macOS-Balken ist im Dunkelmodus kaum sichtbar
     m_balken->setStyleSheet(
         QStringLiteral("QProgressBar { border: 1px solid palette(mid); border-radius: 3px;"
@@ -129,10 +127,10 @@ void PruefungsTimer::aktualisiere()
 
     if (ueber > 0)
         m_ueberzogen->setText(QStringLiteral("<span style='color:#d63b3b'><b>+%1 überzogen</b></span> (Soll %2)")
-                                  .arg(mmss(ueber), mmss(m_sollSekunden)));
+                                  .arg(mmss(ueber), mmss(soll)));
     else
-        m_ueberzogen->setText(tr("Soll %1, noch %2").arg(mmss(m_sollSekunden), mmss(-ueber)));
+        m_ueberzogen->setText(tr("Soll %1, noch %2").arg(mmss(soll), mmss(-ueber)));
 
-    m_start->setText(m_laeuft ? tr("Stopp") : (s > 0 ? tr("Weiter") : tr("Start")));
-    m_reset->setEnabled(!m_laeuft && s > 0);
+    m_start->setText(m_uhr->laeuft() ? tr("Stopp") : (s > 0 ? tr("Weiter") : tr("Start")));
+    m_reset->setEnabled(!m_uhr->laeuft() && s > 0);
 }

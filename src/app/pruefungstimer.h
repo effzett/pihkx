@@ -1,11 +1,13 @@
-// PIHKX – Zeitmessung für Präsentation und Fachgespräch
+// PIHKX – Anzeige der Zeitmessung für Präsentation und Fachgespräch
 //
-// Zählt hoch; Balken grün bis 80 % der Sollzeit, dann orange, ab Ende rot.
-// Nach Ablauf zeigt die Anzeige die überzogene Zeit (+m:ss) – auch nach „Stopp“,
-// bis „Zurücksetzen“ gedrückt wird. „Start“ nach „Stopp“ setzt die Zeit fort.
+// Zeigt eine Pruefungsuhr an (die Uhr selbst gehört zur Sitzung, damit sie beim
+// Wechsel der Ansicht weiterläuft). Balken grün bis 80 % der Sollzeit, dann
+// orange, ab Ende rot. Nach Ablauf steht die überzogene Zeit (+m:ss) da – auch
+// nach „Stopp“, bis „Zurücksetzen“ gedrückt wird. „Weiter“ setzt fort.
 #pragma once
 
-#include <QElapsedTimer>
+#include "pruefungsuhr.h"
+
 #include <QWidget>
 
 class QLabel;
@@ -16,36 +18,24 @@ class QTimer;
 class PruefungsTimer : public QWidget {
     Q_OBJECT
 public:
-    explicit PruefungsTimer(QWidget *parent = nullptr);
+    // kompakt: ohne Text unter dem Balken (überzogene Zeit erscheint dann in der Anzeige)
+    explicit PruefungsTimer(pihkx::Pruefungsuhr *uhr, QWidget *parent = nullptr, bool kompakt = false);
 
-    void setzeSollzeit(int minuten);
-    int sollzeitMinuten() const { return m_sollSekunden / 60; }
-
-    // bisher gemessene Zeit in Sekunden (ohne laufenden Abschnitt, wenn gestoppt)
-    int sekunden() const;
-    // setzt die Zeit (z. B. beim Laden einer Prüflingsdatei); hält einen laufenden Timer an
-    void setzeSekunden(int sekunden);
-    bool laeuft() const { return m_laeuft; }
-
-signals:
-    void zeitGeaendert(int sekunden);   // bei Start, Stopp und Zurücksetzen
+    // Anordnung untereinander für schmale Spalten: große Anzeige, Balken, Text, Knöpfe
+    void stapeln();
 
 protected:
     void changeEvent(QEvent *e) override;
 
 private:
-    void startStopp();
-    void zuruecksetzen();
     void aktualisiere();
 
+    pihkx::Pruefungsuhr *m_uhr;
+    bool m_kompakt;
     QLabel *m_anzeige = nullptr;
     QLabel *m_ueberzogen = nullptr;
     QProgressBar *m_balken = nullptr;
     QPushButton *m_start = nullptr;
     QPushButton *m_reset = nullptr;
     QTimer *m_takt = nullptr;
-    QElapsedTimer m_uhr;
-    int m_bisher = 0;          // Sekunden aus früheren Abschnitten
-    int m_sollSekunden = 15 * 60;
-    bool m_laeuft = false;
 };

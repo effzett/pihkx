@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 # Versionsnummer: hier pflegen. Der Release-Build setzt sie aus dem Git-Tag
 # (cmake -DPIHKX_VERSION=x.y.z).
-set(PIHKX_VERSION "1.1.0" CACHE STRING "Versionsnummer von PIHKX")
+set(PIHKX_VERSION "1.2.0" CACHE STRING "Versionsnummer von PIHKX")
 
 project(PIHKX VERSION ${PIHKX_VERSION} LANGUAGES CXX)
 
@@ -84,6 +84,9 @@ if(PIHKX_BUILD_APP)
         src/daten/bericht.cpp
         src/daten/einstellungen.h
         src/daten/einstellungen.cpp
+        src/daten/pruefungsuhr.h
+        src/daten/sitzung.h
+        src/daten/sitzung.cpp
     )
     target_include_directories(pihkx_daten PUBLIC src/daten)
     target_link_libraries(pihkx_daten PUBLIC pihkx_core Qt6::Core)
