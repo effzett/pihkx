@@ -19,6 +19,8 @@ set(PIHKX_APP_SOURCES
     standardansicht.cpp
     tabellenansicht.h
     tabellenansicht.cpp
+    notenskalaansicht.h
+    notenskalaansicht.cpp
 )
 
 if(APPLE)

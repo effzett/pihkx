@@ -10,7 +10,7 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
 ## [1.2.0] – unveröffentlicht
 
 ### Neu
-- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1, Strg+Alt+2; auf dem Mac Cmd+Alt); die
+- Menü „Ansicht“ mit wählbaren Ansichten (Strg+Alt+1, 2, 3; auf dem Mac Cmd+Alt); die
   Wahl wird gespeichert und lässt sich auch in den Einstellungen festlegen. Alle Ansichten
   rechnen mit demselben Kern und zeigen denselben Prüfling – Umschalten verliert nichts, auch
   die laufende Zeitmessung nicht.
@@ -18,6 +18,12 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   MEP-Spalte, gewerteten Punkten und farbiger Note; Teil 2 und Gesamtergebnis als Summenzeilen;
   MEP direkt in der Zeile eintragen („offen“ = geplant), „MEP zurücknehmen“ als Link;
   Zeitmessung und Simulationen (T21b, MEP mit Markierung der aktuellen Zeile) rechts daneben.
+- Ansicht „Notenskala“ (Entwurf 4, Strg+Alt+3): je Bereich ein Notenband 0–100 in den Farben des
+  Notenschlüssels mit Marke beim Wert (bei MEP: grauer Wert ohne, lila Wert mit MEP); Teil 1,
+  Teil 2 und Gesamt als Kacheln; MEP-Bereich als Knopfleiste; Prüfer als Schaltflächen mit
+  Menü K1/K2/anwesend. Rechts „Was wäre, wenn …“ für T21b und die MEP: ein Schieber zeigt Noten
+  und Bestehen für einen anderen Wert, ohne etwas zu ändern; Doppelklick oder Eingabetaste
+  übernimmt den Wert. Darunter die Schwellen als Text („0–3 T21 ungenügend … ab 46 bestanden“).
 
 ### Geändert
 - Intern: Prüflingsdaten, Ausschussbesetzung und Zeitmessung liegen in einem gemeinsamen Modell
