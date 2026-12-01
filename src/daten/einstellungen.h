@@ -8,6 +8,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStandardPaths>
 
 class QSettings;
 
@@ -38,6 +39,13 @@ struct Einstellungen {
     int sollzeitMinuten = 15;
     // Ansicht des Hauptfensters: "standard", "tabelle"
     QString ansicht = QStringLiteral("standard");
+    // Arbeitsordner für Öffnen, Speichern, Ausgabeblatt und Bericht (leer = Dokumente)
+    QString arbeitsordner;
+    // Ordner einer anderswo geöffneten oder gespeicherten Datei als neuen Arbeitsordner übernehmen
+    bool ordnerMerken = true;
+
+    // Arbeitsordner oder, wenn leer, der Dokumente-Ordner
+    QString ordner() const;
 
     static Einstellungen laden(QSettings &s);
     void speichern(QSettings &s) const;

@@ -29,6 +29,12 @@ Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `m
   „Ergebnis“ mit drei großen Kacheln; rechts die Simulationen als Tabellen (Zeile anklicken
   übernimmt den Wert) und der Prüfungsausschuss.
 - Alle neuen Ansichten passen ihre Farben an Hell/Dunkel an (auch beim Umschalten).
+- Datei → „Neuer Prüfling, auch Anwesenheit zurücksetzen“ (Strg+Umschalt+N), wie „Prüfling
+  Reset“ mit „Incl. anwesende Prüfer“ in PIHK.
+- Arbeitsordner: Datei → „Arbeitsordner wählen …“ und in den Einstellungen; Öffnen, Speichern,
+  Ausgabeblatt und Bericht beginnen dort. Abschaltbar, dass der Ordner einer anderswo
+  geöffneten oder gespeicherten Datei übernommen wird. Der bisher gemerkte Ordner wird
+  übernommen.
 
 ### Geändert
 - Intern: Prüflingsdaten, Ausschussbesetzung und Zeitmessung liegen in einem gemeinsamen Modell

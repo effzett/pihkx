@@ -251,7 +251,7 @@ void Sitzung::setzeListe(const PrueferListe &liste)
     emit geaendert();
 }
 
-void Sitzung::neu()
+void Sitzung::neu(bool auchAnwesenheit)
 {
     const QString regelwerk = m_p.regelwerk;
     const QList<PrueferEintrag> alt = m_p.pruefer;
@@ -261,8 +261,11 @@ void Sitzung::neu()
     m_p.mepOffen = true;
     // Korrektoren zurücksetzen, Anwesenheit bleibt (gleicher Prüfungstag)
     m_p.pruefer = alt;
-    for (PrueferEintrag &e : m_p.pruefer)
+    for (PrueferEintrag &e : m_p.pruefer) {
         e.k1 = e.k2 = false;
+        if (auchAnwesenheit)
+            e.anwesend = false;
+    }
     m_uhr->setzeSekunden(0);
     if (!m_dateiAusschussName.isEmpty() || m_ausschussId == QLatin1String(DateiAusschussId)) {
         m_dateiAusschussName.clear();

@@ -3,7 +3,14 @@
 
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QCheckBox>
+#include <QDir>
+#include <QFileDialog>
 #include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QStandardPaths>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -54,6 +61,24 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
     m_soll->setSuffix(tr(" min"));
     m_soll->setToolTip(tr("Präsentation höchstens 15 min, Präsentation + Fachgespräch höchstens 30 min (FIAusbV)"));
     fa->addRow(tr("Sollzeit der Zeitmessung"), m_soll);
+    auto *ordnerZeile = new QHBoxLayout;
+    m_ordner = new QLineEdit(allg);
+    m_ordner->setPlaceholderText(QDir::toNativeSeparators(
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)));
+    m_ordner->setMinimumWidth(260);
+    auto *ordnerWahl = new QPushButton(tr("Wählen …"), allg);
+    ordnerZeile->addWidget(m_ordner, 1);
+    ordnerZeile->addWidget(ordnerWahl);
+    fa->addRow(tr("Arbeitsordner"), ordnerZeile);
+    m_ordnerMerken = new QCheckBox(tr("Ordner zuletzt geöffneter oder gespeicherter Dateien übernehmen"), allg);
+    fa->addRow(QString(), m_ordnerMerken);
+    connect(ordnerWahl, &QPushButton::clicked, this, [this] {
+        const QString start = m_ordner->text().isEmpty() ? m_ordner->placeholderText() : m_ordner->text();
+        const QString o = QFileDialog::getExistingDirectory(this, tr("Arbeitsordner"), QDir::fromNativeSeparators(start),
+                                                            QFileDialog::ShowDirsOnly);
+        if (!o.isEmpty())
+            m_ordner->setText(QDir::toNativeSeparators(o));
+    });
     lay->addWidget(allg);
 
     // ---- Dateinamen
@@ -120,6 +145,8 @@ EinstellungenDialog::EinstellungenDialog(const Einstellungen &e, const Pruefling
     waehle(m_start, e.startRegelwerk);
     waehle(m_ansicht, e.ansicht);
     m_soll->setValue(e.sollzeitMinuten);
+    m_ordner->setText(QDir::toNativeSeparators(e.arbeitsordner));
+    m_ordnerMerken->setChecked(e.ordnerMerken);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(e.dateinamen.teile[i]));
     waehle(m_trenner, e.dateinamen.trenner);
@@ -137,6 +164,8 @@ Einstellungen EinstellungenDialog::einstellungen() const
     e.startRegelwerk = m_start->currentData().toString();
     e.sollzeitMinuten = m_soll->value();
     e.ansicht = m_ansicht->currentData().toString();
+    e.arbeitsordner = QDir::fromNativeSeparators(m_ordner->text().trimmed());
+    e.ordnerMerken = m_ordnerMerken->isChecked();
     for (int i = 0; i < 3; ++i)
         e.dateinamen.teile[i] = static_cast<Dateinamensmuster::Teil>(m_teil[i]->currentData().toInt());
     e.dateinamen.trenner = m_trenner->currentData().toString();
@@ -156,6 +185,8 @@ void EinstellungenDialog::setzeStandard()
     waehle(m_start, std.startRegelwerk);
     waehle(m_ansicht, std.ansicht);
     m_soll->setValue(std.sollzeitMinuten);
+    m_ordner->clear();
+    m_ordnerMerken->setChecked(std.ordnerMerken);
     for (int i = 0; i < 3; ++i)
         waehle(m_teil[i], static_cast<int>(std.dateinamen.teile[i]));
     waehle(m_trenner, std.dateinamen.trenner);

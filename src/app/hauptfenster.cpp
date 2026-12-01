@@ -138,8 +138,13 @@ QString Hauptfenster::aktuelleAnsicht() const
 void Hauptfenster::baueMenue()
 {
     QMenu *datei = menuBar()->addMenu(tr("&Datei"));
-    QAction *aNeu = datei->addAction(tr("&Neuer Prüfling"), this, &Hauptfenster::neu);
+    QAction *aNeu = datei->addAction(tr("&Neuer Prüfling"), this, [this] { neu(false); });
     aNeu->setShortcut(QKeySequence::New);
+    aNeu->setToolTip(tr("Punkte, Name und Korrektoren leeren; anwesende Prüfer bleiben"));
+    QAction *aNeuAlles = datei->addAction(tr("Neuer Prüfling, auch &Anwesenheit zurücksetzen"), this,
+                                          [this] { neu(true); });
+    aNeuAlles->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N));
+    datei->setToolTipsVisible(true);
     QAction *aOeffnen = datei->addAction(tr("Ö&ffnen …"), this, &Hauptfenster::oeffnen);
     aOeffnen->setShortcut(QKeySequence::Open);
     QAction *aSpeichern = datei->addAction(tr("&Speichern"), this, &Hauptfenster::speichern);
@@ -152,6 +157,8 @@ void Hauptfenster::baueMenue()
     aNieder->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_P));
     blatt->addAction(tr("&Übersicht …"), this, [this] { ausgabeblatt(false); });
     datei->addAction(tr("&Bericht über einen Ordner als PDF …"), this, &Hauptfenster::bericht);
+    datei->addSeparator();
+    datei->addAction(tr("A&rbeitsordner wählen …"), this, &Hauptfenster::waehleArbeitsordner);
     datei->addSeparator();
     QAction *aEnde = datei->addAction(tr("&Beenden"), this, &QWidget::close);
     aEnde->setShortcut(QKeySequence::Quit);
@@ -200,7 +207,7 @@ void Hauptfenster::ausgabeblatt(bool niederschrift)
     const AusgabeblattArt art = niederschrift ? AusgabeblattArt::Niederschrift : AusgabeblattArt::Uebersicht;
     const Pruefling p = m_sitzung->alsPruefling();
     const QString ordner = m_dateiPfad.isEmpty()
-        ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
+        ? m_einstellungen.ordner()
         : QFileInfo(m_dateiPfad).absolutePath();
     const QString pfad = QFileDialog::getSaveFileName(this, tr("Ausgabeblatt speichern"),
                                                       ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p, m_einstellungen.dateinamen),
@@ -227,7 +234,7 @@ void Hauptfenster::bericht()
             return;
     }
     const QString start = m_dateiPfad.isEmpty()
-        ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
+        ? m_einstellungen.ordner()
         : QFileInfo(m_dateiPfad).absolutePath();
     const QString ordner = QFileDialog::getExistingDirectory(this, tr("Ordner mit Prüflingsdateien"), start);
     if (ordner.isEmpty())
@@ -401,7 +408,7 @@ bool Hauptfenster::oeffneDatei(const QString &pfad)
     m_dateiPfad = pfad;
     m_sitzung->lade(p);
     aktualisiereTitel();
-    QSettings().setValue("ordner", QFileInfo(pfad).absolutePath());
+    merkeOrdner(pfad);
     if (!m_sitzung->dateiAusschussName().isEmpty())
         statusBar()->showMessage(tr("Der Ausschuss „%1“ steht nicht in der Prüferliste; "
                                     "Prüfer und Rollen werden aus der Datei angezeigt.")
@@ -414,22 +421,44 @@ void Hauptfenster::oeffnen()
 {
     if (!frageSpeichern())
         return;
-    const QString ordner = QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString();
+    const QString ordner = m_einstellungen.ordner();
     const QString pfad = QFileDialog::getOpenFileName(this, tr("Prüfling öffnen"), ordner,
                                                       tr("PIHKX-Prüfling (*.json)"));
     if (!pfad.isEmpty())
         oeffneDatei(pfad);
 }
 
-void Hauptfenster::neu()
+void Hauptfenster::neu(bool auchAnwesenheit)
 {
     if (!frageSpeichern())
         return;
     m_dateiPfad.clear();
-    m_sitzung->neu();
+    m_sitzung->neu(auchAnwesenheit);
     aktualisiereTitel();
     if (auto *a = qobject_cast<Ansicht *>(m_stapel->currentWidget()))
         a->fokusAufName();
+}
+
+void Hauptfenster::merkeOrdner(const QString &dateiPfad)
+{
+    const QString ordner = QFileInfo(dateiPfad).absolutePath();
+    if (!m_einstellungen.ordnerMerken || ordner == m_einstellungen.arbeitsordner)
+        return;
+    m_einstellungen.arbeitsordner = ordner;
+    QSettings einst;
+    m_einstellungen.speichern(einst);
+}
+
+void Hauptfenster::waehleArbeitsordner()
+{
+    const QString ordner = QFileDialog::getExistingDirectory(this, tr("Arbeitsordner"), m_einstellungen.ordner(),
+                                                             QFileDialog::ShowDirsOnly);
+    if (ordner.isEmpty())
+        return;
+    m_einstellungen.arbeitsordner = ordner;
+    QSettings einst;
+    m_einstellungen.speichern(einst);
+    statusBar()->showMessage(tr("Arbeitsordner: %1").arg(QDir::toNativeSeparators(ordner)), 5000);
 }
 
 bool Hauptfenster::schreibe(const QString &pfad)
@@ -450,7 +479,7 @@ bool Hauptfenster::schreibe(const QString &pfad)
         return false;
     }
     m_dateiPfad = pfad;
-    QSettings().setValue("ordner", QFileInfo(pfad).absolutePath());
+    merkeOrdner(pfad);
     m_sitzung->setzeGeaendert(false);
     aktualisiereTitel();
     statusBar()->showMessage(tr("Gespeichert: %1").arg(QDir::toNativeSeparators(pfad)), 5000);
@@ -466,7 +495,7 @@ bool Hauptfenster::speichern()
 
 bool Hauptfenster::speichernUnter()
 {
-    const QString ordner = QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString();
+    const QString ordner = m_einstellungen.ordner();
     const QString vorschlag = m_dateiPfad.isEmpty()
         ? ordner + QLatin1Char('/') + m_einstellungen.dateinamen.dateiname(m_sitzung->alsPruefling())
         : m_dateiPfad;

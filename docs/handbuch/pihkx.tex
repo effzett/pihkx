@@ -455,6 +455,9 @@ Im Menü \emph{Datei}:
 \item \emph{Neuer Prüfling}: leert Name, Nummer und Punkte, setzt das Datum auf heute und hebt
       Erst-- und Zweitkorrektur auf. Die Anwesenheit bleibt, weil sie meist für den ganzen
       Prüfungstag gilt.
+\item \emph{Neuer Prüfling, auch Anwesenheit zurücksetzen} (\ffile{Strg+Umschalt+N}): wie
+      \emph{Neuer Prüfling}, setzt aber auch alle Prüfer auf nicht anwesend -- etwa am Beginn
+      eines neuen Prüfungstags (in PIHK: \emph{Prüfling Reset} mit \emph{Incl.\ anwesende Prüfer}).
 \item \emph{Öffnen \ldots}: lädt eine Prüflingsdatei. Fehlerhafte Dateien werden mit einer Meldung
       abgelehnt.
 \item \emph{Speichern} / \emph{Speichern unter \ldots}: speichert als JSON--Datei
@@ -462,7 +465,10 @@ Im Menü \emph{Datei}:
       vorgeschlagen, z.\,B.\\ \ffile{Max\_Mustermann\_20261124\_123456789.json}.
 \end{itemize}
 Bei ungespeicherten Änderungen fragt \pihkx vor \emph{Neu}, \emph{Öffnen} und \emph{Beenden} nach.
-Der zuletzt benutzte Ordner wird gemerkt.
+Öffnen, Speichern, Ausgabeblatt und Bericht beginnen im \emph{Arbeitsordner}. Er wird unter
+\emph{Datei $\rightarrow$ Arbeitsordner wählen \ldots} oder in den Einstellungen festgelegt
+(Voreinstellung: der Dokumente--Ordner). Wird eine Datei in einem anderen Ordner geöffnet oder
+gespeichert, wird dieser zum neuen Arbeitsordner; das lässt sich in den Einstellungen abschalten.
 
 \subsection{Ausgabeblatt}
 \label{sec:ausgabeblatt}
@@ -518,6 +524,9 @@ berechnet. Ist der aktuelle Prüfling noch nicht gespeichert, fragt \pihkx vorhe
       \emph{Ansicht}.
 \item \textbf{Fachrichtung beim Start:} die zuletzt verwendete (Voreinstellung) oder eine feste.
 \item \textbf{Sollzeit der Zeitmessung} in Minuten (Voreinstellung 15).
+\item \textbf{Arbeitsordner} mit \emph{Wählen \ldots} (leer = Dokumente--Ordner) und
+      \textbf{Ordner zuletzt geöffneter oder gespeicherter Dateien übernehmen} (Voreinstellung:
+      an).
 \item \textbf{Dateinamen für Prüflinge:} bis zu drei Bestandteile -- Name, Datum,
       Prüflingsnummer oder nichts -- in beliebiger Reihenfolge, dazu das Trennzeichen
       (\_, -, +, Punkt, Leerzeichen oder keins), was mit Leerzeichen im Namen geschieht und das
