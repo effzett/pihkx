@@ -711,6 +711,7 @@ void Hauptfenster::fuellePrueferTabelle()
 {
     m_prueferTabelle->clearContents();
     m_prueferTabelle->setRowCount(static_cast<int>(m_eintraege.size()));
+    int zeilenHoehe = 0;
     for (int r = 0; r < m_eintraege.size(); ++r) {
         const PrueferEintrag &e = m_eintraege[r];
         auto *name = new QTableWidgetItem(e.name);
@@ -724,7 +725,7 @@ void Hauptfenster::fuellePrueferTabelle()
         for (int c = 0; c < 3; ++c) {
             auto *zelle = new QWidget;
             auto *lay = new QHBoxLayout(zelle);
-            lay->setContentsMargins(0, 0, 0, 0);
+            lay->setContentsMargins(2, 2, 2, 2);
             lay->setAlignment(Qt::AlignCenter);
             auto *box = new QCheckBox(zelle);
             box->setChecked(werte[c]);
@@ -734,8 +735,19 @@ void Hauptfenster::fuellePrueferTabelle()
                 prueferHaekchenGeaendert(r, c, id, an);
             });
             m_prueferTabelle->setCellWidget(r, c + 1, zelle);
+            zelle->ensurePolished();
+            box->ensurePolished();
+            zeilenHoehe = qMax(zeilenHoehe, zelle->sizeHint().height() + 2);
         }
     }
+    // Zeilen und Spalten an die Ankreuzfelder anpassen: Der Windows-11-Stil zeichnet
+    // sie größer (mit Rahmen für Fokus/Hover) als die Standard-Zeilenhöhe vorsieht.
+    m_prueferTabelle->resizeRowsToContents();
+    for (int r = 0; r < m_prueferTabelle->rowCount(); ++r)
+        if (m_prueferTabelle->rowHeight(r) < zeilenHoehe)
+            m_prueferTabelle->setRowHeight(r, zeilenHoehe);
+    for (int c = 1; c <= 3; ++c)
+        m_prueferTabelle->resizeColumnToContents(c);
     aktualisiereBesetzung();
 }
 

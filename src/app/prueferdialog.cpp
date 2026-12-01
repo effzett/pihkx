@@ -1,5 +1,6 @@
 #include "prueferdialog.h"
 #include <QCheckBox>
+#include <QSize>
 #include "regelwerk.h"
 
 #include <QComboBox>
@@ -320,13 +321,17 @@ void PrueferDialog::fuelleMitglieder()
             it->setData(Qt::UserRole, p.id);
             auto *zeile = new QWidget;
             auto *lay = new QHBoxLayout(zeile);
-            lay->setContentsMargins(4, 1, 4, 1);
+            lay->setContentsMargins(4, 2, 4, 2);
             auto *box = new QCheckBox(zeile);
             box->setChecked(mitglied);
             auto *name = new QLabel(p.name.isEmpty() ? tr("(ohne Namen)") : p.name, zeile);
             lay->addWidget(box);
             lay->addWidget(name, 1);
-            it->setSizeHint(zeile->sizeHint());
+            // Stil erst anwenden, dann messen – sonst ist die Zeile unter Windows zu niedrig
+            zeile->ensurePolished();
+            box->ensurePolished();
+            name->ensurePolished();
+            it->setSizeHint(zeile->sizeHint().expandedTo(QSize(0, box->sizeHint().height() + 6)));
             m_mitglieder->setItemWidget(it, zeile);
             const QString id = p.id;
             connect(box, &QCheckBox::toggled, this, [this, id](bool an) {
