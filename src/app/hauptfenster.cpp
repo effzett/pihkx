@@ -200,6 +200,11 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     m_mepBereich = new QComboBox(boxEingabe);
     m_mepPunkte = punkteFeld(boxEingabe);
     m_mepPunkte->setFixedWidth(m_teil1->maximumWidth());
+    // -1 = „offen“: MEP geplant, Punkte noch nicht bekannt (wird nicht eingerechnet)
+    m_mepPunkte->setMinimum(-1);
+    m_mepPunkte->setSpecialValueText(tr("offen"));
+    m_mepPunkte->setValue(-1);
+    m_mepPunkte->setToolTip(tr("„offen“: Ergänzungsprüfung geplant, Punkte noch nicht bekannt"));
     auto *mepZeile = new QHBoxLayout;
     mepZeile->addWidget(new QLabel(tr("Bereich"), boxEingabe));
     mepZeile->addWidget(m_mepBereich, 1);
@@ -310,7 +315,14 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     };
     for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
         connect(s, &QSpinBox::valueChanged, this, eingabeGeaendert);
-    connect(m_mepBereich, &QComboBox::currentIndexChanged, this, eingabeGeaendert);
+    connect(m_mepBereich, &QComboBox::currentIndexChanged, this, [this, eingabeGeaendert] {
+        // neuer Bereich: Punkte zunächst offen (MEP geplant), statt sofort mit 0 zu rechnen
+        if (!m_lade && !m_aktualisiere) {
+            const QSignalBlocker sperre(m_mepPunkte);
+            m_mepPunkte->setValue(-1);
+        }
+        eingabeGeaendert();
+    });
     connect(m_wiederholung, &QCheckBox::toggled, this, [this](bool an) {
         for (QCheckBox *c : m_uebernommen)
             c->setVisible(an);
@@ -435,6 +447,11 @@ Mep Hauptfenster::gewaehlteMep() const
     return static_cast<Mep>(m_mepBereich->currentIndex() < 0 ? 0 : m_mepBereich->currentIndex());
 }
 
+bool Hauptfenster::mepOffen() const
+{
+    return gewaehlteMep() != Mep::Keine && m_mepPunkte->value() < 0;
+}
+
 Eingabe Hauptfenster::eingabe() const
 {
     Eingabe e;
@@ -444,8 +461,9 @@ Eingabe Hauptfenster::eingabe() const
     e.schrift1 = m_schrift1->value();
     e.schrift2 = m_schrift2->value();
     e.wiso = m_wiso->value();
-    e.mep = gewaehlteMep();
-    e.mepPunkte = m_mepPunkte->value();
+    // geplante MEP ohne Punkte wird nicht eingerechnet
+    e.mep = mepOffen() ? Mep::Keine : gewaehlteMep();
+    e.mepPunkte = qMax(0, m_mepPunkte->value());
     return e;
 }
 
@@ -464,13 +482,15 @@ void Hauptfenster::aktualisiere()
             if (auto *it = modell->item(i + 1))
                 it->setEnabled(erg.mepZulaessig[i]);
     }
-    if (gewaehlteMep() != Mep::Keine && !erg.mepAngewendet) {
+    const Mep gewaehlt = gewaehlteMep();
+    if (gewaehlt != Mep::Keine && !erg.mepAngewendet
+        && !(mepOffen() && erg.mepZulaessig[static_cast<int>(gewaehlt) - 1])) {
         const QSignalBlocker sperre(m_mepBereich);
         m_mepBereich->setCurrentIndex(0);
         erg = m_rechner.bewerte(eingabe());
     }
-    m_mepBereich->setEnabled(erg.mepMoeglich());
-    m_mepPunkte->setEnabled(erg.mepAngewendet);
+    m_mepBereich->setEnabled(erg.mepMoeglich() || gewaehlteMep() != Mep::Keine);
+    m_mepPunkte->setEnabled(gewaehlteMep() != Mep::Keine);
 
     m_erTeil1->setText(punkteText(erg.werte.teil1));
     m_erProjekt->setText(QStringLiteral("%1 = %2").arg(QString::fromStdString(rw.info(Bereich::Projekt).kurz),
@@ -479,6 +499,8 @@ void Hauptfenster::aktualisiere()
         QString s = punkteText(wert);
         if (erg.mepAngewendet && eingabe().mep == m)
             s += tr(" <span style='color:gray'>(mit MEP)</span>");
+        else if (mepOffen() && gewaehlteMep() == m)
+            s += tr(" <span style='color:gray'>(MEP geplant)</span>");
         return s;
     };
     m_erSchrift1->setText(mitMep(Mep::Schrift1, erg.werte.schrift1));
@@ -502,6 +524,9 @@ void Hauptfenster::aktualisiere()
                 moeglich << m_mepBereich->itemText(i + 1);
         regeln << tr("MEP zulässig in: <b>%1</b>").arg(moeglich.join(QStringLiteral(", ")));
     }
+    if (mepOffen())
+        regeln << tr("MEP in <b>%1</b> geplant – Punkte noch offen, nicht eingerechnet")
+                      .arg(m_mepBereich->currentText());
     m_erRegeln->setText(regeln.join(QStringLiteral("<br>")));
 
     // Simulationen
@@ -514,7 +539,7 @@ void Hauptfenster::aktualisiere()
                                           .arg(abP)
                                           .arg(e.praesentation));
 
-    Mep simMep = erg.mepAngewendet ? e.mep : Mep::Keine;
+    Mep simMep = erg.mepAngewendet ? e.mep : (mepOffen() ? gewaehlteMep() : Mep::Keine);
     bool vorschau = false;
     if (simMep == Mep::Keine) {
         for (int i = 0; i < 3; ++i)
@@ -525,7 +550,7 @@ void Hauptfenster::aktualisiere()
             }
     }
     if (simMep == Mep::Keine) {
-        fuelleSimulation(m_simMep, {}, QString());
+        fuelleSimulation(m_simMep, {}, tr("Bereich"));
         m_simMepInfo->setText(tr("Keine mündliche Ergänzungsprüfung zulässig."));
     } else {
         const auto mep = m_rechner.simuliereMep(e, simMep);
@@ -536,6 +561,8 @@ void Hauptfenster::aktualisiere()
         QString info = tr("MEP in %1: bestanden ab <b>%2</b> Punkten.").arg(kurz).arg(Rechner::bestandenAb(mep));
         if (vorschau)
             info += tr(" (Vorschau – Bereich noch nicht gewählt)");
+        else if (mepOffen())
+            info += tr(" (geplant, Punkte offen)");
         m_simMepInfo->setText(info);
     }
 
@@ -944,6 +971,8 @@ Pruefling Hauptfenster::sammle() const
     p.nummer = m_nummer->text().trimmed();
     p.datum = m_datum->date();
     p.punkte = eingabe();
+    p.punkte.mep = gewaehlteMep();   // auch eine geplante MEP speichern
+    p.mepOffen = mepOffen();
     const QString aid = m_ausschuss->currentData().toString();
     if (aid == QLatin1String("__datei__")) {
         p.ausschussName = m_dateiAusschussName;
@@ -973,7 +1002,7 @@ void Hauptfenster::zeige(const Pruefling &p)
     m_schrift1->setValue(p.punkte.schrift1);
     m_schrift2->setValue(p.punkte.schrift2);
     m_wiso->setValue(p.punkte.wiso);
-    m_mepPunkte->setValue(p.punkte.mepPunkte);
+    m_mepPunkte->setValue(p.mepOffen ? -1 : p.punkte.mepPunkte);
     // MEP-Bereich erst nach den Punkten setzen, sonst wäre er evtl. (noch) nicht zulässig
     aktualisiere();
     m_mepBereich->setCurrentIndex(static_cast<int>(p.punkte.mep));
@@ -1049,8 +1078,9 @@ void Hauptfenster::neu()
     m_name->clear();
     m_nummer->clear();
     m_datum->setDate(QDate::currentDate());
-    for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso, m_mepPunkte})
+    for (QSpinBox *s : {m_teil1, m_doku, m_praes, m_schrift1, m_schrift2, m_wiso})
         s->setValue(0);
+    m_mepPunkte->setValue(-1);
     m_mepBereich->setCurrentIndex(0);
     m_timer->setzeSekunden(0);
     m_wiederholung->setChecked(false);

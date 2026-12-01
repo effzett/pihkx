@@ -56,6 +56,8 @@ Speichern in `pruefer.json.defekt-JJJJMMTT-HHMMSS` um (nichts wird überschriebe
 
 - Punkte sind ganze Zahlen 0–100; alles andere wird beim Laden mit Meldung abgelehnt.
 - `mep` ist `null` oder enthält `bereich` (`schrift1` = T22, `schrift2` = T23, `wiso` = T24).
+  Ab PIHKX 1.1 darf `punkte` `null` sein: MEP geplant, Punkte noch offen (nicht eingerechnet).
+  PIHKX 1.0 lehnt solche Dateien mit einer Meldung ab.
 - Ergebnisse (Teil 2, Gesamt, bestanden) werden **nicht** gespeichert, sondern immer neu berechnet.
 - Prüfer: nur beteiligte (Korrektur oder anwesend), mit ID **und** Name, damit die Datei auch
   ohne Prüferliste lesbar ist. Kontaktdaten werden nicht übernommen.

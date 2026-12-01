@@ -378,6 +378,36 @@ static void testWiederholung(const QString &dir)
     CHECK(u.count(QStringLiteral("(übernommen)")) == 3);
 }
 
+static void testMepGeplant(const QString &dir)
+{
+    using namespace pihkx;
+    Pruefling p;
+    p.name = QStringLiteral("Geplant");
+    p.punkte = Eingabe{50, 55, 55, 45, 40, 55, Mep::Schrift1, 0};
+    p.mepOffen = true;
+    // nicht eingerechnet: Ergebnis wie ohne MEP
+    const Rechner r;
+    CHECK(!r.bewerte(p.rechenEingabe()).mepAngewendet);
+    CHECK_EQ(r.bewerte(p.rechenEingabe()).werte.schrift1, 45);
+
+    const QJsonObject o = p.toJson(QStringLiteral("x"));
+    CHECK(o.value(QStringLiteral("mep")).toObject().value(QStringLiteral("punkte")).isNull());
+    const QString pfad = dir + QStringLiteral("/geplant.json");
+    QString fehler;
+    CHECK(p.speichern(pfad, QStringLiteral("x"), &fehler));
+    Pruefling g;
+    CHECK(Pruefling::laden(pfad, g, &fehler));
+    CHECK(g.mepOffen);
+    CHECK(g.punkte.mep == Mep::Schrift1);
+
+    const QString u = ausgabeblattHtml(AusgabeblattArt::Uebersicht, g, QStringLiteral("x"));
+    CHECK(u.contains(QStringLiteral("Ergänzungsprüfung geplant")));
+    CHECK(u.contains(QStringLiteral("Nicht bestanden")));
+    const QString n = ausgabeblattHtml(AusgabeblattArt::Niederschrift, g, QStringLiteral("x"));
+    CHECK(n.contains(QStringLiteral("Ergänzungsprüfung geplant")));
+    CHECK(!n.contains(QStringLiteral("nicht zulässig")));
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -390,5 +420,6 @@ int main(int argc, char **argv)
     testBericht(tmp.path());
     testEinstellungen(tmp.path());
     testWiederholung(tmp.path());
+    testMepGeplant(tmp.path());
     TEST_ENDE();
 }

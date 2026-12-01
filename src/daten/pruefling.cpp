@@ -65,7 +65,7 @@ QJsonObject Pruefling::toJson(const QString &programmVersion) const
     if (punkte.mep != Mep::Keine) {
         QJsonObject mep;
         mep["bereich"] = QLatin1String(kMepSchluessel[static_cast<int>(punkte.mep)]);
-        mep["punkte"] = punkte.mepPunkte;
+        mep["punkte"] = mepOffen ? QJsonValue(QJsonValue::Null) : QJsonValue(punkte.mepPunkte);
         root["mep"] = mep;
     } else {
         root["mep"] = QJsonValue::Null;
@@ -152,8 +152,12 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
             setze(fehler, tr("Unbekannter Bereich der mündlichen Ergänzungsprüfung „%1“.").arg(b));
             return false;
         }
-        if (!lesePunkte(mep, "punkte", neu.punkte.mepPunkte, fehler))
+        if (mep.value("punkte").isNull()) {
+            neu.mepOffen = true;   // geplant, Punkte noch offen
+            neu.punkte.mepPunkte = 0;
+        } else if (!lesePunkte(mep, "punkte", neu.punkte.mepPunkte, fehler)) {
             return false;
+        }
     }
 
     const QJsonObject a = root.value("ausschuss").toObject();
