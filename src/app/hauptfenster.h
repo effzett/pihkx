@@ -5,6 +5,7 @@
 // Karten, ...) folgen als eigene Views.
 #pragma once
 
+#include "einstellungen.h"
 #include "pruefer.h"
 #include "pruefling.h"
 #include "rechner.h"
@@ -18,6 +19,8 @@ class QLineEdit;
 class QSpinBox;
 class QTableWidget;
 class QTableWidgetItem;
+class PruefungsTimer;
+class QCheckBox;
 
 class Hauptfenster : public QMainWindow {
     Q_OBJECT
@@ -69,21 +72,26 @@ private:
     void zeigeHandbuch();
     void zeigeRegularien();
     void ueberPihkx();
+    bool mepOffen() const;
+    void einstellungenBearbeiten();
 
     pihkx::Rechner m_rechner;
     pihkx::PrueferListe m_liste;
+    pihkx::Einstellungen m_einstellungen;
     QString m_listePfad;
     bool m_listeDefekt = false;
 
     QString m_dateiPfad;
     bool m_geaendert = false;
     bool m_lade = false;
-    int m_pruefungszeit = 0;
+    PruefungsTimer *m_timer = nullptr;
     QList<pihkx::PrueferEintrag> m_eintraege;   // angezeigter Ausschuss mit Rollen
     QString m_dateiAusschussName;                // Ausschuss aus Datei, der nicht in der Liste ist
 
     QComboBox *m_regelwerk = nullptr;
     QLineEdit *m_name = nullptr;
+    QCheckBox *m_wiederholung = nullptr;
+    QCheckBox *m_uebernommen[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
     QLineEdit *m_nummer = nullptr;
     QDateEdit *m_datum = nullptr;
 
