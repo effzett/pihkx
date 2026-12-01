@@ -6,7 +6,9 @@
 
 #include <QDialog>
 
+class QCheckBox;
 class QComboBox;
+class QLineEdit;
 class QLabel;
 class QSpinBox;
 
@@ -26,6 +28,8 @@ private:
     QComboBox *m_start = nullptr;
     QSpinBox *m_soll = nullptr;
     QComboBox *m_ansicht = nullptr;
+    QLineEdit *m_ordner = nullptr;
+    QCheckBox *m_ordnerMerken = nullptr;
     QComboBox *m_teil[3] = {nullptr, nullptr, nullptr};
     QComboBox *m_trenner = nullptr;
     QComboBox *m_leerzeichen = nullptr;

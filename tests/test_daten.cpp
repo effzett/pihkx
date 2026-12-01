@@ -318,6 +318,21 @@ static void testEinstellungen(const QString &dir)
     const Einstellungen g = Einstellungen::laden(ini2);
     CHECK(g.startRegelwerk == QStringLiteral("FIAE-2020"));
     CHECK(g.dateinamen == m);
+    CHECK(g.arbeitsordner.isEmpty() && g.ordnerMerken);
+
+    e.arbeitsordner = QStringLiteral("/tmp/pruefungen");
+    e.ordnerMerken = false;
+    e.speichern(ini);
+    ini.sync();
+    QSettings ini3(dir + QStringLiteral("/einst.ini"), QSettings::IniFormat);
+    const Einstellungen h = Einstellungen::laden(ini3);
+    CHECK(h.arbeitsordner == QStringLiteral("/tmp/pruefungen") && !h.ordnerMerken);
+    CHECK(h.ordner() == QStringLiteral("/tmp/pruefungen"));
+
+    // alter Schlüssel „ordner“ wird als Arbeitsordner übernommen
+    QSettings alt(dir + QStringLiteral("/alt.ini"), QSettings::IniFormat);
+    alt.setValue(QStringLiteral("ordner"), QStringLiteral("/tmp/alt"));
+    CHECK(Einstellungen::laden(alt).arbeitsordner == QStringLiteral("/tmp/alt"));
 
     // ohne gespeicherte Werte: Standard
     QSettings leerIni(dir + QStringLiteral("/leer.ini"), QSettings::IniFormat);
@@ -476,6 +491,9 @@ static void testSitzung()
     CHECK_EQ(s.punkte().schrift1, 0);
     CHECK(!s.pruefer()[0].k2);
     CHECK(s.pruefer()[0].anwesend);
+    // Neu inklusive Anwesenheit
+    s.neu(true);
+    CHECK(!s.pruefer()[0].anwesend && !s.pruefer()[0].k1 && !s.pruefer()[0].k2);
 
     // Laden mit unbekanntem Ausschuss: Prüfer aus der Datei
     Pruefling p;

@@ -89,11 +89,19 @@ bool Dateinamensmuster::operator==(const Dateinamensmuster &o) const
            && leerzeichen == o.leerzeichen && datumsformat == o.datumsformat;
 }
 
+QString Einstellungen::ordner() const
+{
+    return arbeitsordner.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) : arbeitsordner;
+}
+
 Einstellungen Einstellungen::laden(QSettings &s)
 {
     Einstellungen e;
     e.startRegelwerk = s.value(QStringLiteral("einstellungen/startRegelwerk")).toString();
     e.ansicht = s.value(QStringLiteral("einstellungen/ansicht"), e.ansicht).toString();
+    // früher ohne Einstellung unter „ordner“ (zuletzt benutzter Ordner) gemerkt
+    e.arbeitsordner = s.value(QStringLiteral("einstellungen/arbeitsordner"), s.value(QStringLiteral("ordner"))).toString();
+    e.ordnerMerken = s.value(QStringLiteral("einstellungen/ordnerMerken"), true).toBool();
     e.sollzeitMinuten = qBound(1, s.value(QStringLiteral("einstellungen/sollzeitMinuten"), 15).toInt(), 180);
     s.beginGroup(QStringLiteral("dateinamen"));
     const Dateinamensmuster std;
@@ -114,6 +122,8 @@ void Einstellungen::speichern(QSettings &s) const
     s.setValue(QStringLiteral("einstellungen/startRegelwerk"), startRegelwerk);
     s.setValue(QStringLiteral("einstellungen/sollzeitMinuten"), sollzeitMinuten);
     s.setValue(QStringLiteral("einstellungen/ansicht"), ansicht);
+    s.setValue(QStringLiteral("einstellungen/arbeitsordner"), arbeitsordner);
+    s.setValue(QStringLiteral("einstellungen/ordnerMerken"), ordnerMerken);
     s.beginGroup(QStringLiteral("dateinamen"));
     for (int i = 0; i < 3; ++i)
         s.setValue(QStringLiteral("teil%1").arg(i + 1), QString::fromLatin1(teilName(dateinamen.teile[i])));

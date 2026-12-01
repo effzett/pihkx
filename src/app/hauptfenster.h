@@ -43,7 +43,9 @@ private:
     void prueferVerwalten();
 
     // Prüflingsdatei
-    void neu();
+    void neu(bool auchAnwesenheit = false);
+    void merkeOrdner(const QString &dateiPfad);
+    void waehleArbeitsordner();
     void oeffnen();
     bool speichern();
     bool speichernUnter();

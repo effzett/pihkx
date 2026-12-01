@@ -75,7 +75,9 @@ public:
 
     // ---- Ganze Vorgänge (setzen „geändert“ zurück)
     void setzeListe(const PrueferListe &liste);   // nach „Prüfer verwalten“; Auswahl bleibt möglichst
-    void neu();                                   // Anwesenheit bleibt, Korrektoren und Punkte nicht
+    // Neuer Prüfling: Punkte und Korrektoren weg; Anwesenheit bleibt (gleicher Prüfungstag),
+    // außer auchAnwesenheit (wie „Prüfling Reset“ mit „Incl. anwesende Prüfer“ in PIHK)
+    void neu(bool auchAnwesenheit = false);
     void lade(const Pruefling &p);
     void setzeGeaendert(bool g);
 
