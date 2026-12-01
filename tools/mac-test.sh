@@ -42,13 +42,31 @@ finde_qt() {
     echo "$kandidat"
 }
 
+# CMake/Ninja: aus dem PATH, sonst die vom Qt-Installer (~/Qt/Tools) oder Homebrew
+finde_werkzeuge() {
+    local d
+    for d in "$HOME/Qt/Tools/CMake/CMake.app/Contents/bin" "$HOME/Qt/Tools/Ninja" /opt/homebrew/bin /usr/local/bin; do
+        [[ -d "$d" ]] && PATH="$PATH:$d"
+    done
+    export PATH
+    if ! command -v cmake >/dev/null; then
+        echo "CMake nicht gefunden. Im Qt Maintenance Tool unter \"Developer and Designer Tools\"" >&2
+        echo "CMake und Ninja installieren (oder: brew install cmake ninja)." >&2
+        exit 1
+    fi
+}
+
 lokal() {
     local qt
     qt=$(finde_qt)
+    finde_werkzeuge
     echo "Qt: $qt"
+    echo "CMake: $(command -v cmake)"
     if [[ ! -f "$BUILD/CMakeCache.txt" ]]; then
-        cmake -S "$REPO" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$qt" \
-              -DCMAKE_OSX_ARCHITECTURES=arm64
+        local generator=()
+        command -v ninja >/dev/null && generator=(-G Ninja)
+        cmake -S "$REPO" -B "$BUILD" ${generator[@]+"${generator[@]}"} -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_PREFIX_PATH="$qt" -DCMAKE_OSX_ARCHITECTURES=arm64
     else
         # Build-Kennung (Git-Commit) bei jedem Lauf neu bestimmen
         cmake -U PIHKX_BUILD "$BUILD" >/dev/null
