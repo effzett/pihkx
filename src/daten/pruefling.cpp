@@ -1,4 +1,5 @@
 #include "pruefling.h"
+#include "einstellungen.h"
 #include "jsondatei.h"
 
 #include <QCoreApplication>
@@ -179,18 +180,7 @@ bool Pruefling::laden(const QString &pfad, Pruefling &ziel, QString *fehler)
 
 QString Pruefling::dateinamenVorschlag() const
 {
-    auto sauber = [](QString s) {
-        s = s.trimmed();
-        s.replace(QRegularExpression(QStringLiteral("[<>:\"/\\\\|?*\\x00-\\x1F]")), QString());
-        s.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral("_"));
-        return s;
-    };
-    QStringList teile;
-    if (!sauber(name).isEmpty()) teile << sauber(name);
-    if (datum.isValid()) teile << datum.toString(QStringLiteral("yyyyMMdd"));
-    if (!sauber(nummer).isEmpty()) teile << sauber(nummer);
-    if (teile.isEmpty()) teile << QStringLiteral("Pruefling");
-    return teile.join(QLatin1Char('_')) + QStringLiteral(".json");
+    return Dateinamensmuster().dateiname(*this);
 }
 
 BesetzungsBefund pruefeBesetzung(const QList<PrueferEintrag> &pruefer)

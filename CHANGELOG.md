@@ -7,6 +7,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.1.0] – unveröffentlicht
+
+### Neu
+- Dialog „Einstellungen“ (Bearbeiten → Einstellungen …, auf dem Mac im Programm-Menü):
+  Fachrichtung beim Start (zuletzt verwendete oder eine feste) und Muster für Dateinamen wie in
+  PIHK – bis zu drei Bestandteile (Name, Datum, Prüflingsnummer) in beliebiger Reihenfolge,
+  Trennzeichen, Ersatz für Leerzeichen im Namen, Datumsformat, mit Vorschau. Das Muster gilt
+  für neue Prüflingsdateien und die Ausgabeblätter.
+
 ## [1.0.0] – 2026-12-01
 
 Erste Version des Nachfolgers von PIHK 3.6.0, als eigenständiges Programm neu aufgebaut.

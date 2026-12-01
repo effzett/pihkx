@@ -5,6 +5,7 @@
 // Karten, ...) folgen als eigene Views.
 #pragma once
 
+#include "einstellungen.h"
 #include "pruefer.h"
 #include "pruefling.h"
 #include "rechner.h"
@@ -69,9 +70,11 @@ private:
     void zeigeHandbuch();
     void zeigeRegularien();
     void ueberPihkx();
+    void einstellungenBearbeiten();
 
     pihkx::Rechner m_rechner;
     pihkx::PrueferListe m_liste;
+    pihkx::Einstellungen m_einstellungen;
     QString m_listePfad;
     bool m_listeDefekt = false;
 

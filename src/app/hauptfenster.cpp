@@ -1,6 +1,7 @@
 #include "hauptfenster.h"
 #include "ankreuzfeld.h"
 #include "prueferdialog.h"
+#include "einstellungendialog.h"
 #include "pdfausgabe.h"
 #include "version.h"
 
@@ -302,8 +303,13 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 
     // ---------------- Einstellungen, Prüferliste ----------------
     QSettings st;
+    m_einstellungen = Einstellungen::laden(st);
     m_lade = true;
-    const int idx = m_regelwerk->findData(st.value("regelwerk", QString::fromLatin1(Regelwerk::StandardId)));
+    // Fachrichtung beim Start: fest eingestellt oder die zuletzt verwendete
+    const QString startId = !m_einstellungen.startRegelwerk.isEmpty()
+        ? m_einstellungen.startRegelwerk
+        : st.value("regelwerk", QString::fromLatin1(Regelwerk::StandardId)).toString();
+    const int idx = m_regelwerk->findData(startId);
     m_regelwerk->setCurrentIndex(idx >= 0 ? idx : 0);
     m_lade = false;
     restoreGeometry(st.value("fenster/geometrie").toByteArray());
@@ -533,6 +539,10 @@ void Hauptfenster::baueMenue()
 
     QMenu *bearbeiten = menuBar()->addMenu(tr("&Bearbeiten"));
     bearbeiten->addAction(tr("&Prüfer und Ausschüsse …"), this, &Hauptfenster::prueferVerwalten);
+    bearbeiten->addSeparator();
+    QAction *aEinst = bearbeiten->addAction(tr("&Einstellungen …"), this, &Hauptfenster::einstellungenBearbeiten);
+    aEinst->setShortcut(QKeySequence::Preferences);
+    aEinst->setMenuRole(QAction::PreferencesRole);   // macOS: im Programm-Menü
 
     QMenu *hilfe = menuBar()->addMenu(tr("&Hilfe"));
     QAction *aHandbuch = hilfe->addAction(tr("&Handbuch"), this, &Hauptfenster::zeigeHandbuch);
@@ -554,7 +564,7 @@ void Hauptfenster::ausgabeblatt(bool niederschrift)
         ? QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString()
         : QFileInfo(m_dateiPfad).absolutePath();
     const QString pfad = QFileDialog::getSaveFileName(this, tr("Ausgabeblatt speichern"),
-                                                      ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p),
+                                                      ordner + QLatin1Char('/') + ausgabeblattDateiname(art, p, m_einstellungen.dateinamen),
                                                       tr("PDF-Dateien (*.pdf)"));
     if (pfad.isEmpty())
         return;
@@ -649,6 +659,17 @@ void Hauptfenster::zeigeRegularien()
     lay->addWidget(knoepfe);
     dlg->resize(760, 820);
     dlg->show();
+}
+
+void Hauptfenster::einstellungenBearbeiten()
+{
+    EinstellungenDialog dlg(m_einstellungen, sammle(), this);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    m_einstellungen = dlg.einstellungen();
+    QSettings st;
+    m_einstellungen.speichern(st);
+    statusBar()->showMessage(tr("Einstellungen gespeichert"), 3000);
 }
 
 void Hauptfenster::ueberPihkx()
@@ -1012,7 +1033,7 @@ bool Hauptfenster::speichern()
 bool Hauptfenster::speichernUnter()
 {
     const QString ordner = QSettings().value("ordner", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString();
-    const QString vorschlag = m_dateiPfad.isEmpty() ? ordner + QLatin1Char('/') + sammle().dateinamenVorschlag()
+    const QString vorschlag = m_dateiPfad.isEmpty() ? ordner + QLatin1Char('/') + m_einstellungen.dateinamen.dateiname(sammle())
                                                     : m_dateiPfad;
     QString pfad = QFileDialog::getSaveFileName(this, tr("Prüfling speichern"), vorschlag,
                                                 tr("PIHKX-Prüfling (*.json)"));
