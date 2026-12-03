@@ -76,6 +76,56 @@ struct SimZeile {
     Note noteGesamt() const { return noteAusPunkten(gesamt); }
 };
 
+// Ein Punkt des Stufendiagramms für Präsentation+Fachgespräch (T21b = 0..100):
+// gewertete Punkte und die exakten (ungerundeten) Werte jeder Stufe
+struct Stufe {
+    int praesentation = 0;
+    int projekt = 0;
+    int teil2 = 0;
+    int gesamt = 0;
+    bool bestanden = false;
+    double projektExakt = 0;
+    double teil2Exakt = 0;
+    double gesamtExakt = 0;
+};
+
+// Exakte Werte jeder Rechenstufe vor dem Runden. Jede Stufe rechnet – wie die
+// Niederschrift – mit den gerundeten Werten der Stufe darunter.
+struct Exakt {
+    double projekt = 0;
+    double mepBereich = 0;   // Bereich mit MEP (nur wenn mep != Keine)
+    double teil2 = 0;
+    double gesamt = 0;
+};
+
+// Ergebnisfläche Präsentation+Fachgespräch × MEP-Punkte für einen MEP-Bereich
+enum class Zone {
+    OhneMep,           // schon ohne MEP bestanden (MEP dann nicht zulässig)
+    MitMep,            // MEP zulässig, mit diesen MEP-Punkten bestanden
+    MepReichtNicht,    // MEP zulässig, diese MEP-Punkte reichen nicht
+    AuchMitMepNicht,   // nicht bestanden, auch MEP 100 gäbe nicht den Ausschlag
+    MepUnzulaessig     // Bereich ist schon ausreichend oder kein Bereich gewählt
+};
+
+struct FlaechenPunkt {
+    Zone zone = Zone::MepUnzulaessig;
+    int teil2 = 0;
+    int gesamt = 0;
+    bool bestanden = false;
+};
+
+struct Flaeche {
+    static constexpr int N = 101;   // Punkte 0..100 je Achse
+    Mep mep = Mep::Keine;
+    std::vector<FlaechenPunkt> punkte;   // Index praesentation * N + mepPunkte
+    int mepAb[N];                        // je T21b: erste MEP-Punktzahl mit Bestehen (-1: keine)
+    int ohneMepAb = -1;                  // erster T21b-Wert, ab dem ohne MEP bestanden ist (-1: nie)
+    const FlaechenPunkt &bei(int praesentation, int mepPunkte) const
+    {
+        return punkte[static_cast<std::size_t>(praesentation * N + mepPunkte)];
+    }
+};
+
 class Rechner {
 public:
     explicit Rechner(const Regelwerk &regeln = Regelwerk::standard());
@@ -113,6 +163,17 @@ public:
     // Simulation der MEP-Punkte (0..100) im Bereich mep. Leer, wenn die MEP
     // dort nicht zulässig ist.
     std::vector<SimZeile> simuliereMep(const Eingabe &e, Mep mep) const;
+
+    // Alle 101 Stufen von T21b (gleiche Annahmen wie simulierePraesentation),
+    // für das Stufendiagramm
+    std::vector<Stufe> stufenPraesentation(const Eingabe &e) const;
+
+    // Ergebnisfläche T21b (0..100) × MEP-Punkte (0..100) im Bereich mep. Die
+    // Zulässigkeit der MEP wird für jeden T21b-Wert neu geprüft (wie bewerte()).
+    Flaeche flaeche(const Eingabe &e, Mep mep) const;
+
+    // exakte Werte jeder Stufe (mep != Keine: MEP mit mepPunkte eingerechnet)
+    Exakt exakt(const Eingabe &e, Mep mep, int mepPunkte) const;
 
     // erster Punktwert, ab dem bestanden ist (-1: nie)
     static int bestandenAb(const std::vector<SimZeile> &zeilen);

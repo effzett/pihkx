@@ -1,4 +1,5 @@
 #include "hauptfenster.h"
+#include "simulationsfenster.h"
 #include "einstellungendialog.h"
 #include "pdfausgabe.h"
 #include "prueferdialog.h"
@@ -95,7 +96,9 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
     }
     aussen->addWidget(schluessel);
     setCentralWidget(zentral);
+    m_simFenster = new SimulationsFenster(m_sitzung, this);
     baueMenue();
+    connect(m_simFenster, &SimulationsFenster::sichtbarGeaendert, m_simAktion, &QAction::setChecked);
 
     connect(m_sitzung, &Sitzung::aenderungsStatus, this, &Hauptfenster::aktualisiereTitel);
 
@@ -119,6 +122,8 @@ Hauptfenster::Hauptfenster(QWidget *parent) : QMainWindow(parent)
 
     waehleAnsicht(m_einstellungen.ansicht);
     aktualisiereTitel();
+    if (st.value("simulation/offen", false).toBool())
+        m_simAktion->trigger();
 }
 
 void Hauptfenster::closeEvent(QCloseEvent *event)
@@ -131,6 +136,9 @@ void Hauptfenster::closeEvent(QCloseEvent *event)
     st.setValue("regelwerk", m_sitzung->regelwerkId());
     st.setValue("ausschuss", m_sitzung->ausschussId());
     st.setValue("fenster/geometrie", saveGeometry());
+    st.setValue("simulation/offen", m_simFenster->isVisible());
+    if (m_simFenster->isVisible())
+        st.setValue("simulation/geometrie", m_simFenster->saveGeometry());
     event->accept();
 }
 
@@ -205,6 +213,19 @@ void Hauptfenster::baueMenue()
     }
     for (int i = 0; i < m_ansichtAktionen.size(); ++i)
         m_ansichtAktionen[i]->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | (Qt::Key_1 + i)));
+    ansichtMenue->addSeparator();
+    m_simAktion = ansichtMenue->addAction(tr("&Simulationsfenster (Ergebnisfläche, Stufen)"));
+    m_simAktion->setCheckable(true);
+    m_simAktion->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S));
+    connect(m_simAktion, &QAction::triggered, this, [this](bool an) {
+        if (an) {
+            m_simFenster->show();
+            m_simFenster->raise();
+            m_simFenster->activateWindow();
+        } else {
+            m_simFenster->hide();
+        }
+    });
 
     QMenu *hilfe = menuBar()->addMenu(tr("&Hilfe"));
     QAction *aHandbuch = hilfe->addAction(tr("&Handbuch"), this, &Hauptfenster::zeigeHandbuch);

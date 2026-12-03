@@ -27,6 +27,8 @@ set(PIHKX_APP_SOURCES
     dashboardansicht.cpp
     bogenansicht.h
     bogenansicht.cpp
+    simulationsfenster.h
+    simulationsfenster.cpp
 )
 
 if(APPLE)
