@@ -7,7 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
-## [1.3.0] – unveröffentlicht
+## [1.3.0] – 2026-12-03
 
 ### Neu
 - Simulationsfenster (Menü „Ansicht“, Strg+Alt+S; auf dem Mac Cmd+Alt+S): eigenes Fenster, das
