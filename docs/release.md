@@ -49,4 +49,14 @@ Programme brauchen weder `ditto` noch eine neue Signatur.
 
 Das Release enthält: `PIHKX-x.y.z-win64-setup.exe`, `PIHKX-x.y.z-win64.zip`,
 `PIHKX-x.y.z-macos-arm64.dmg`, `PIHKX-macos-arm64.dmg` (fester Name für das
-Installationsskript), `PIHKX-Handbuch-x.y.z.pdf` (falls im Repo) und `SHA256SUMS.txt`.
+Installationsskript), `PIHKX-x.y.z-linux-x86_64.AppImage`, `PIHKX-Handbuch-x.y.z.pdf` (falls im Repo)
+und `SHA256SUMS.txt`.
+
+## Linux lokal
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j"$(nproc)"
+tools/linux-appimage.sh build dist/PIHKX-test-linux-x86_64.AppImage
+```
+
+Braucht Qt 6 (qmake über `$QMAKE` oder im PATH) und lädt linuxdeploy beim ersten Lauf von GitHub.
