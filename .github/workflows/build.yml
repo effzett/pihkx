@@ -1,9 +1,11 @@
 name: Build & Release
 
-# Baut PIHKX fuer Windows (x64) und macOS (Apple Silicon) und fuehrt die Tests aus.
+# Baut PIHKX fuer Windows (x64), macOS (Apple Silicon) und Linux (x86_64, AppImage)
+# und fuehrt die Tests aus.
 # - Jeder Push / Pull Request: Build + Tests + Artefakte (Actions-Tab)
 # - Push eines Tags im Format x.y.z (z. B. 0.2.0) auf einem master-Commit:
-#   zusaetzlich GitHub-Release mit Setup + ZIP (Windows) und DMG (macOS).
+#   zusaetzlich GitHub-Release mit Setup + ZIP (Windows), DMG (macOS) und
+#   AppImage (Linux).
 #   Die Versionsnummer kommt aus dem Tag. Tags ausserhalb von master
 #   werden gebaut, aber nicht veroeffentlicht.
 
@@ -29,6 +31,10 @@ jobs:
           - os: macos-latest
             name: macos
             qt_arch: clang_64
+          # Linux: Ubuntu 24.04 (glibc 2.39); 22.04-Runner sind abgekuendigt
+          - os: ubuntu-24.04
+            name: linux
+            qt_arch: linux_gcc_64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -160,6 +166,26 @@ jobs:
           # Kopie mit festem Namen fuer install-macos.sh (releases/latest/download/...)
           cp "$DMG" PIHKX-macos-arm64.dmg
 
+      # ---------------- Linux ----------------
+      - name: Build + Test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          # OpenGL-Header fuer Qt-CMake; xcb-Bibliotheken, damit linuxdeploy sie ins AppImage legt
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libegl1 libfontconfig1
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DPIHKX_VERSION=${{ steps.ver.outputs.version }} "-DPIHKX_BUILD=${{ steps.ver.outputs.build }}"
+          cmake --build build -j"$(nproc)"
+          ctest --test-dir build --output-on-failure
+
+      - name: Paketieren (Linux, AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          export QMAKE="${QT_ROOT_DIR:+$QT_ROOT_DIR/bin/qmake}"
+          tools/linux-appimage.sh build "dist/PIHKX-${{ steps.ver.outputs.datei }}-linux-x86_64.AppImage"
+
       - name: Artefakt hochladen
         uses: actions/upload-artifact@v7
         with:
@@ -168,6 +194,7 @@ jobs:
             dist/*.zip
             dist/*-setup.exe
             dist/*.dmg
+            dist/*.AppImage
           if-no-files-found: error
 
   release:
@@ -237,5 +264,15 @@ jobs:
             ditto --norsrc --noextattr --noacl /Volumes/PIHKX*/PIHKX.app ~/Applications/PIHKX.app
             codesign --force --deep -s - ~/Applications/PIHKX.app
             ```
+
+            **Linux (x86_64, z. B. Ubuntu ab 24.04, Debian 13, Fedora ab 40):** eine Datei ohne Installation:
+
+            ```
+            chmod +x PIHKX-${{ github.ref_name }}-linux-x86_64.AppImage
+            ./PIHKX-${{ github.ref_name }}-linux-x86_64.AppImage
+            ```
+
+            Fehlt FUSE 2 (Meldung „libfuse.so.2“), entweder `libfuse2` (Ubuntu: `libfuse2t64`)
+            installieren oder mit `--appimage-extract-and-run` starten.
 
             PIHKX ist ein eigenständiges Programm und kann neben PIHK installiert sein.
