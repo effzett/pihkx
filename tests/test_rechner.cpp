@@ -183,6 +183,74 @@ static void testNiederschriften()
     }
 }
 
+// Stufendiagramm und Ergebnisfläche müssen zu Simulation und bewerte() passen
+static void testStufenUndFlaeche()
+{
+    Rechner r;
+    // Grenzfall C der Notiz: T1 48, Doku 50, T21b 48, T22 45, T23 52, WiSo 51
+    Eingabe e;
+    e.teil1 = 48; e.doku = 50; e.praesentation = 48;
+    e.schrift1 = 45; e.schrift2 = 52; e.wiso = 51;
+    const Flaeche f = r.flaeche(e, Mep::Schrift1);
+    CHECK_EQ(f.mepAb[48], 62);
+    CHECK(f.bei(48, 61).zone == Zone::MepReichtNicht);
+    CHECK(f.bei(48, 62).zone == Zone::MitMep);
+    // in T23 ist keine MEP möglich (52 ist schon ausreichend)
+    const Flaeche f2 = r.flaeche(e, Mep::Schrift2);
+    CHECK(f2.bei(48, 100).zone == Zone::MepUnzulaessig);
+
+    // Grenzfall A: T1 65, Doku 70, T21b 68, T22 60, T23 58, WiSo 25 -> WiSo-MEP ab 39
+    Eingabe a;
+    a.teil1 = 65; a.doku = 70; a.praesentation = 68;
+    a.schrift1 = 60; a.schrift2 = 58; a.wiso = 25;
+    CHECK_EQ(r.flaeche(a, Mep::Wiso).mepAb[68], 39);
+
+    // Exakte Werte: Projekt (50+48):2 = 49; Teil 2 aus gerundeten Bereichen
+    const Exakt x = r.exakt(e, Mep::Schrift1, 62);
+    CHECK(x.projekt == 49.0);
+    CHECK(x.mepBereich > 50.66 && x.mepBereich < 50.67);   // (45*2+62):3 = 50,67
+
+    // Vergleich mit bewerte() und simulierePraesentation über viele Eingaben
+    unsigned zufall = 12345;
+    auto naechste = [&zufall](int bis) { zufall = zufall * 1103515245u + 12345u; return int((zufall >> 8) % unsigned(bis + 1)); };
+    for (int fall = 0; fall < 300; ++fall) {
+        Eingabe z;
+        z.teil1 = naechste(100); z.doku = 20 + naechste(80); z.praesentation = naechste(100);
+        z.schrift1 = 20 + naechste(60); z.schrift2 = 20 + naechste(60); z.wiso = 20 + naechste(60);
+        for (Mep mep : AlleMep) {
+            const Flaeche fl = r.flaeche(z, mep);
+            for (int p = 0; p <= 100; p += 7)
+                for (int m = 0; m <= 100; m += 3) {
+                    Eingabe b = z;
+                    b.praesentation = p;
+                    b.mep = mep;
+                    b.mepPunkte = m;
+                    const Ergebnis erg = r.bewerte(b);
+                    const FlaechenPunkt &fp = fl.bei(p, m);
+                    CHECK_EQ(fp.bestanden, erg.bestehen.bestanden());
+                    CHECK_EQ(fp.gesamt, erg.gesamt);
+                    CHECK_EQ(fp.teil2, erg.teil2);
+                    CHECK_EQ(fp.zone == Zone::MitMep || fp.zone == Zone::MepReichtNicht, erg.mepAngewendet);
+                }
+        }
+        const auto stufen = r.stufenPraesentation(z);
+        const auto sim = r.simulierePraesentation(z);
+        CHECK_EQ(stufen.size(), std::size_t(101));
+        for (const SimZeile &zeile : sim) {
+            const Stufe &st = stufen[std::size_t(zeile.ab)];
+            CHECK_EQ(st.projekt, zeile.bereich);
+            CHECK_EQ(st.teil2, zeile.teil2);
+            CHECK_EQ(st.gesamt, zeile.gesamt);
+            CHECK_EQ(st.bestanden, zeile.bestanden);
+        }
+        for (const Stufe &st : stufen) {
+            CHECK_EQ(Rechner::runde(int(st.projektExakt * 2 + 0.25), 2), st.projekt);
+            CHECK(st.teil2Exakt >= st.teil2 - 0.5 && st.teil2Exakt < st.teil2 + 0.5);
+            CHECK(st.gesamtExakt >= st.gesamt - 0.5 && st.gesamtExakt < st.gesamt + 0.5);
+        }
+    }
+}
+
 int main()
 {
     testNoten();
@@ -193,5 +261,6 @@ int main()
     testUngenuegendDurchMepBehebbar();
     testRegelwerke();
     testNiederschriften();
+    testStufenUndFlaeche();
     TEST_ENDE();
 }

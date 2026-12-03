@@ -174,6 +174,91 @@ std::vector<SimZeile> Rechner::simuliereMep(const Eingabe &e, Mep mep) const
     });
 }
 
+Exakt Rechner::exakt(const Eingabe &e, Mep mep, int mepPunkte) const
+{
+    const Regelwerk &rw = m_regeln;
+    Exakt x;
+    x.projekt = double(e.doku * rw.gewichtDoku + e.praesentation * rw.gewichtPraesentation)
+                / (rw.gewichtDoku + rw.gewichtPraesentation);
+    if (mep != Mep::Keine)
+        x.mepBereich = double(rohwert(e, mep) * rw.mepGewichtSchriftlich + mepPunkte * rw.mepGewichtMuendlich)
+                       / (rw.mepGewichtSchriftlich + rw.mepGewichtMuendlich);
+    const Bereichswerte w = werte(e, mep, mepPunkte);
+    const int gT = rw.info(Bereich::Teil1).gewicht;
+    const int gP = rw.info(Bereich::Projekt).gewicht;
+    const int g1 = rw.info(Bereich::Schrift1).gewicht;
+    const int g2 = rw.info(Bereich::Schrift2).gewicht;
+    const int gW = rw.info(Bereich::Wiso).gewicht;
+    const int summe2 = w.projekt * gP + w.schrift1 * g1 + w.schrift2 * g2 + w.wiso * gW;
+    x.teil2 = double(summe2) / (gP + g1 + g2 + gW);
+    x.gesamt = double(w.teil1 * gT + summe2) / (gT + gP + g1 + g2 + gW);
+    return x;
+}
+
+std::vector<Stufe> Rechner::stufenPraesentation(const Eingabe &e) const
+{
+    const Ergebnis basis = bewerte(e);
+    const Mep mep = basis.mepAngewendet ? e.mep : Mep::Keine;
+    std::vector<Stufe> stufen;
+    stufen.reserve(101);
+    for (int i = 0; i <= 100; ++i) {
+        Eingabe s = e;
+        s.praesentation = i;
+        const Bereichswerte w = werte(s, mep, e.mepPunkte);
+        const Exakt x = exakt(s, mep, e.mepPunkte);
+        Stufe st;
+        st.praesentation = i;
+        st.projekt = w.projekt;
+        st.teil2 = teil2(w);
+        st.gesamt = gesamt(w);
+        st.bestanden = pruefe(w).bestanden();
+        st.projektExakt = x.projekt;
+        st.teil2Exakt = x.teil2;
+        st.gesamtExakt = x.gesamt;
+        stufen.push_back(st);
+    }
+    return stufen;
+}
+
+Flaeche Rechner::flaeche(const Eingabe &e, Mep mep) const
+{
+    Flaeche f;
+    f.mep = mep;
+    f.punkte.resize(static_cast<std::size_t>(Flaeche::N * Flaeche::N));
+    for (int p = 0; p < Flaeche::N; ++p) {
+        Eingabe s = e;
+        s.praesentation = p;
+        s.mep = Mep::Keine;
+        s.mepPunkte = 0;
+        const Bereichswerte ohne = werte(s, Mep::Keine, 0);
+        const bool bestOhne = pruefe(ohne).bestanden();
+        if (bestOhne && f.ohneMepAb < 0)
+            f.ohneMepAb = p;
+        const bool zul = !bestOhne && mepZulaessig(s, mep);
+        Zone sonst = Zone::MepUnzulaessig;
+        if (bestOhne)
+            sonst = Zone::OhneMep;
+        else if (mep != Mep::Keine && !istAusreichend(rohwert(s, mep)))
+            sonst = Zone::AuchMitMepNicht;
+        f.mepAb[p] = -1;
+        for (int m = 0; m < Flaeche::N; ++m) {
+            FlaechenPunkt &fp = f.punkte[static_cast<std::size_t>(p * Flaeche::N + m)];
+            const Bereichswerte w = zul ? werte(s, mep, m) : ohne;
+            fp.teil2 = teil2(w);
+            fp.gesamt = gesamt(w);
+            fp.bestanden = pruefe(w).bestanden();
+            if (zul) {
+                fp.zone = fp.bestanden ? Zone::MitMep : Zone::MepReichtNicht;
+                if (fp.bestanden && f.mepAb[p] < 0)
+                    f.mepAb[p] = m;
+            } else {
+                fp.zone = sonst;
+            }
+        }
+    }
+    return f;
+}
+
 int Rechner::bestandenAb(const std::vector<SimZeile> &zeilen)
 {
     for (const auto &z : zeilen)
