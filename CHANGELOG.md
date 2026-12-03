@@ -7,6 +7,25 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.3.0] – unveröffentlicht
+
+### Neu
+- Simulationsfenster (Menü „Ansicht“, Strg+Alt+S; auf dem Mac Cmd+Alt+S): eigenes Fenster, das
+  sich beliebig aufziehen und auf einen zweiten Bildschirm legen lässt; es folgt dem Prüfling in
+  jeder Ansicht. Offen/geschlossen, Größe, Lage und Darstellung werden gemerkt.
+  - Ergebnisfläche P+F × MEP: für einen MEP-Bereich zeigt eine Fläche über T21b (0–100) und die
+    MEP-Punkte (0–100), wo die Prüfung ohne MEP, mit MEP oder auch mit MEP 100 nicht bestanden
+    ist; dicke Linien markieren die Bestehensgrenzen. Fadenkreuz per Klick/Ziehen oder mit zwei
+    Reglern, wahlweise magnetisch an den Grenzen einrastend; Färbung nach Bestehen oder
+    Gesamtnote. Eine Legende im Bild nennt alle Stufen exakt und gerundet mit Note.
+  - Stufendiagramm P+F: Treppenkurven Teil 2.1, Teil 2 und Gesamt über T21b mit Farbverlauf nach
+    Noten, Cursor mit Ablese-Linien und Legende; ein zweiter Regler (oder Ziehen links neben der
+    y-Achse) sucht umgekehrt das kleinste P+F für einen Zielwert der gewählten Kurve.
+  - „Werte übernehmen“ oder Doppelklick trägt P+F und ggf. die MEP in den Prüfling ein.
+  - Ist in keinem schriftlichen Bereich eine MEP möglich, zeigt das Fenster das Stufendiagramm.
+- Rechenkern: `Rechner::flaeche`, `stufenPraesentation` und `exakt`; Tests gleichen sie mit
+  `bewerte()` und den Simulationstabellen ab.
+
 ## [1.2.0] – 2026-12-01
 
 ### Neu
