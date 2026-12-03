@@ -774,6 +774,54 @@ Prüfungsergebnis -- \emph{BESTANDEN} oder \emph{NICHT BESTANDEN} mit den nicht 
 Bestehensregeln -- und der Prüfungsausschuss. Rechts Zeitmessung, Simulationen und \emph{Datei} wie
 im Dashboard.
 
+\subsection{Simulationsfenster}
+\label{sec:simfenster}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{simulation-flaeche}
+  \caption{Simulationsfenster: Ergebnisfläche P+F~$\times$~MEP}
+\end{figure}
+Das Simulationsfenster (Menü \emph{Ansicht}, Strg+Alt+S, auf dem Mac Cmd+Alt+S) ist ein eigenes
+Fenster neben dem Hauptfenster. Es lässt sich beliebig aufziehen, z.\,B. auf einem zweiten
+Bildschirm für den ganzen Ausschuss, und gilt für jede Ansicht: Jede Änderung der Punkte rechnet
+die Grafik neu. Ob es offen ist, seine Lage und die gewählte Darstellung merkt sich \pihkx.
+Fadenkreuz und Regler zeigen nur eine Vorschau; erst \emph{Werte übernehmen} oder ein
+Doppelklick in die Grafik trägt die Werte in den Prüfling ein.
+
+\subsubsection*{Ergebnisfläche P+F $\times$ MEP}
+Waagerecht die Punkte für Präsentation und Fachgespräch (T21b), senkrecht die Punkte der
+Ergänzungsprüfung im gewählten Bereich. Jedes der $101\times101$ Felder ist mit dem Rechenkern
+ausgewertet -- einschließlich der Zulässigkeit der MEP, die für jeden T21b--Wert neu geprüft wird:
+\begin{itemize}
+\item dunkelgrün: schon ohne MEP bestanden (eine MEP ist dann nicht zulässig),
+\item hellgrün: mit diesen MEP--Punkten bestanden,
+\item orange: MEP zulässig, die Punkte reichen aber nicht,
+\item rot: auch mit 100~MEP--Punkten nicht bestanden,
+\item grau: MEP in diesem Bereich nicht zulässig (Bereich schon ausreichend).
+\end{itemize}
+Die dicke Treppe ist die Bestehensgrenze mit MEP, die senkrechte Linie die Grenze ohne MEP. So
+sieht der Ausschuss auf einen Blick, welche MEP--Punktzahl bei welchem T21b--Wert nötig ist --
+egal, ob zuerst T21b, zuerst die MEP oder beides zugleich bewertet wird. Wahlweise färbt
+\emph{Gesamtnote} die Fläche nach der Note des Gesamtergebnisses. Mit \emph{Magnetisch einrasten}
+springt das Fadenkreuz an die Stufenkanten (bis 2~Punkte) und auf die Bestehensgrenze (bis
+3~Punkte). Die Legende im Bild nennt für die Stelle des Fadenkreuzes jede Stufe exakt und
+gerundet (z.\,B. \emph{Teil~2: 49,88 $\to$ 50}) mit Note und Bestehen.
+
+\subsubsection*{Stufendiagramm P+F}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{simulation-stufen}
+  \caption{Simulationsfenster: Stufendiagramm P+F}
+\end{figure}
+Die Treppenkurven zeigen Teil~2.1 (Projekt), Teil~2 und Gesamt in Abhängigkeit von T21b bei sonst
+gleichen Punkten -- dieselben Annahmen wie die Simulationstabelle. Der Hintergrund ist nach den
+Noten eingefärbt, die rote gestrichelte Linie ist die Bestehensgrenze 50. Der Cursor zeigt mit
+Ablese--Linien die Werte aller drei Kurven, die Legende nennt sie exakt und gerundet. Umgekehrt
+wählt der zweite Regler (oder Ziehen links neben der y--Achse) einen Zielwert der
+\emph{Bezugskurve}; \pihkx sucht dann das kleinste T21b, das ihn erreicht. Der Zielwert rastet an
+den Notengrenzen ein. Ist in keinem schriftlichen Bereich eine MEP möglich, zeigt das Fenster
+statt der Ergebnisfläche dieses Diagramm.
+
 % =====================================================================
 \section{Prüfung der Berechnung}
 \label{sec:pruefung}
@@ -855,6 +903,8 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+03.12.2026 & Simulationsfenster mit Ergebnisfläche P+F~$\times$~MEP und Stufendiagramm P+F & 1.3.0\\
 \hline
 01.12.2026 & Menü \emph{Ansicht}, Ansichten \emph{Tabellenblatt}, \emph{Notenskala}, \emph{Karten}, \emph{Dashboard} und \emph{Bewertungsbogen}; Arbeitsordner; Neuer Prüfling inkl.\ Anwesenheit & 1.2.0\\
 \hline

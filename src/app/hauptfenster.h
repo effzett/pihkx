@@ -13,6 +13,7 @@
 #include <QMap>
 
 class Ansicht;
+class SimulationsFenster;
 class QAction;
 class QStackedWidget;
 
@@ -26,6 +27,7 @@ public:
     bool oeffneDatei(const QString &pfad);
     void waehleAnsicht(const QString &id);
     QString aktuelleAnsicht() const;
+    SimulationsFenster *simulationsFenster() const { return m_simFenster; }
     pihkx::Sitzung *sitzung() const { return m_sitzung; }
 
     // (Kennung, Menütext) aller Ansichten
@@ -71,4 +73,6 @@ private:
     QStackedWidget *m_stapel = nullptr;
     QMap<QString, Ansicht *> m_ansichten;
     QList<QAction *> m_ansichtAktionen;
+    SimulationsFenster *m_simFenster = nullptr;
+    QAction *m_simAktion = nullptr;
 };
