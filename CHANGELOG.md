@@ -7,6 +7,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.4.0] – unveröffentlicht
+
+### Neu
+- Linux als dritte Plattform: Release enthält `PIHKX-x.y.z-linux-x86_64.AppImage` (Qt 6.8.3
+  eingebaut, keine Installation nötig; gebaut auf Ubuntu 24.04, läuft auf Distributionen mit
+  glibc ab 2.39). Gebaut und getestet wird in GitHub Actions wie Windows und macOS;
+  `tools/linux-appimage.sh` packt einen fertigen Build mit linuxdeploy, Startmenü-Eintrag in
+  `resources/linux/pihkx.desktop`.
+
 ## [1.3.0] – 2026-12-03
 
 ### Neu
