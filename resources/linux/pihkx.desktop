@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PIHKX
+GenericName=IHK-Prüfungsrechner
+Comment=Ergebnisse der IHK-Abschlussprüfung Fachinformatiker berechnen und dokumentieren
+Exec=PIHKX
+Icon=pihkx
+Terminal=false
+Categories=Office;Education;
+Keywords=IHK;Prüfung;Fachinformatiker;Noten;

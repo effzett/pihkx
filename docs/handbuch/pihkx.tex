@@ -841,11 +841,13 @@ Entwürfen~1 bis~5 -- sind mit Version~1.2.0 umgesetzt (Abschnitt~\ref{sec:ansic
 
 % =====================================================================
 \section{Plattform}
-Das Programm läuft unter Microsoft Windows und Apple macOS. Es basiert auf Qt~6 und wird über
+Das Programm läuft unter Microsoft Windows, Apple macOS und Linux. Es basiert auf Qt~6 und wird über
 \emph{GitHub Actions} gebaut und getestet.
 \begin{itemize}
 \item Windows 10/11, 64 Bit (x64)
 \item macOS ab Version 12 auf Apple Silicon (M1 und neuer), nativ ohne Rosetta.
+\item Linux x86\_64 als AppImage, für Distributionen mit glibc ab 2.39 (z.\,B. Ubuntu ab 24.04,
+      Debian~13, Fedora ab~40).
 \end{itemize}
 
 % =====================================================================
@@ -879,6 +881,21 @@ codesign --force --deep -s - ~/Applications/PIHKX.app
 \end{verbatim}
 }
 
+\subsection{Linux}
+Eine einzelne Datei \ffile{PIHKX-x.y.z-linux-x86\_64.AppImage}, die Qt bereits enthält. Ausführbar
+machen und starten:
+{\small
+\begin{verbatim}
+chmod +x PIHKX-x.y.z-linux-x86_64.AppImage
+./PIHKX-x.y.z-linux-x86_64.AppImage
+\end{verbatim}
+}
+Meldet das System, dass \ffile{libfuse.so.2} fehlt, entweder das Paket \ffile{libfuse2}
+(Ubuntu ab 24.04: \ffile{libfuse2t64}) installieren oder das AppImage mit
+\ffile{--appimage-extract-and-run} starten. Einstellungen liegen in
+\ffile{\textasciitilde/.config/zenmeister/PIHKX.conf}. Einen Eintrag im Startmenü legen
+Werkzeuge wie \emph{Gear Lever} oder \emph{AppImageLauncher} an.
+
 \begin{marker}
 Das Programm ist weder von Microsoft noch von Apple signiert bzw. notarisiert; es enthält keinen
 Schadcode. \textbf{Windows:} SmartScreen warnt beim ersten Start -- \emph{„Weitere Informationen“},
@@ -903,6 +920,8 @@ die Bewertung durch den Prüfungsausschuss.
 \begin{tabular}{|l|p{10cm}|r|}
 \hline
 Datum & Änderung & Version\\
+\hline
+in Arbeit & Linux als dritte Plattform (AppImage) & 1.4.0\\
 \hline
 03.12.2026 & Simulationsfenster mit Ergebnisfläche P+F~$\times$~MEP und Stufendiagramm P+F & 1.3.0\\
 \hline
