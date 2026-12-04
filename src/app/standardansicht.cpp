@@ -264,11 +264,15 @@ StandardAnsicht::StandardAnsicht(Sitzung *sitzung, QWidget *parent) : Ansicht(si
             m_sitzung->setzePunkte(Sitzung::Feld::Praesentation, it->data(Qt::UserRole).toInt());
     });
     connect(m_simMep, &QTableWidget::cellClicked, this, [this](int row, int) {
-        auto *it = m_simMep->item(row, 0);
+        const auto *it = m_simMep->item(row, 0);
         if (!it)
             return;
-        if (m_sitzung->setzeMepBereich(static_cast<Mep>(it->data(Qt::UserRole + 1).toInt())))
-            m_sitzung->setzeMepPunkte(it->data(Qt::UserRole).toInt());
+        // Werte vorher lesen: setzeMepBereich() löst über Sitzung::geaendert ein
+        // Neuaufbauen von m_simMep aus, danach ist 'it' bereits gelöscht.
+        const auto bereich = static_cast<Mep>(it->data(Qt::UserRole + 1).toInt());
+        const int punkte = it->data(Qt::UserRole).toInt();
+        if (m_sitzung->setzeMepBereich(bereich))
+            m_sitzung->setzeMepPunkte(punkte);
     });
     connect(m_ausschuss, &QComboBox::activated, this,
             [this] { m_sitzung->waehleAusschuss(m_ausschuss->currentData().toString()); });
