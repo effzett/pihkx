@@ -7,6 +7,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.4.1] – 2026-12-04
+
+### Behoben
+- Absturz (macOS: `EXC_BAD_ACCESS`) beim Klick in die MEP-Simulationstabelle, wenn der Klick
+  den MEP-Bereich wechselte (z. B. erste Auswahl aus der Vorschau). Die Tabelle wurde dabei neu
+  aufgebaut und der Klick-Handler las anschließend noch aus der bereits gelöschten Zeile.
+
 ## [1.4.0] – 2026-12-03
 
 ### Neu
