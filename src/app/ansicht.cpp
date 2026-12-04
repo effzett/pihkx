@@ -9,6 +9,8 @@
 #include <QHBoxLayout>
 #include <QSignalBlocker>
 #include <QHeaderView>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QStringList>
 #include <QTableWidget>
 
@@ -246,6 +248,32 @@ void setzeRollen(QTableWidget *tabelle, const QList<PrueferEintrag> &pruefer)
                 b->setChecked(werte[c]);
             }
     }
+}
+
+bool waehleAusschuss(QWidget *eltern, pihkx::Sitzung *sitzung, const QString &id)
+{
+    if (sitzung->verwirftDateiRollen(id)) {
+        QString ziel;
+        for (const auto &a : sitzung->ausschussAuswahl())
+            if (a.first == id)
+                ziel = a.second;
+        QMessageBox box(QMessageBox::Question, QObject::tr("Ausschuss wechseln"),
+                        QObject::tr("Die Rollen aus der Datei (Ausschuss „%1“) lassen sich nicht auf „%2“ "
+                                    "übertragen, weil die beteiligten Prüfer dort nicht eingetragen sind.")
+                            .arg(sitzung->dateiAusschussName(), ziel),
+                        QMessageBox::NoButton, eltern);
+        box.setInformativeText(QObject::tr("Über die Auswahl „%1 (nur in der Datei)“ lassen sie sich "
+                                           "wiederherstellen. Gespeichert wird die gerade gewählte Besetzung.")
+                                   .arg(sitzung->dateiAusschussName()));
+        QPushButton *wechseln = box.addButton(QObject::tr("Wechseln"), QMessageBox::AcceptRole);
+        QPushButton *abbrechen = box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(abbrechen);
+        box.exec();
+        if (box.clickedButton() != wechseln)
+            return false;
+    }
+    sitzung->waehleAusschuss(id);
+    return true;
 }
 
 } // namespace ansicht

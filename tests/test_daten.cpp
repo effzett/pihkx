@@ -543,6 +543,131 @@ static void testSitzung()
     CHECK(s.istGeaendert());
 }
 
+// Austausch von Prüflingsdateien zwischen Prüfern mit eigenen Prüferlisten
+static void testAustausch()
+{
+    // Frank: eigener Ausschuss mit eigenen IDs
+    PrueferListe frank;
+    const QString fa = frank.neuerPruefer(QStringLiteral("Hans Müller")).id;
+    const QString fb = frank.neuerPruefer(QStringLiteral("Eva Schmidt")).id;
+    auto &fx = frank.neuerAusschuss(QStringLiteral("FISI Frank"), QStringLiteral("FISI-2020"));
+    fx.mitglieder = {fa, fb};
+    Sitzung sf;
+    sf.setzeListe(frank);
+    sf.setzeName(QStringLiteral("Prüfling"));
+    sf.setzeRolle(0, Sitzung::Rolle::Erstkorrektur, true);
+    sf.setzeRolle(0, Sitzung::Rolle::Anwesend, true);
+    sf.setzeRolle(1, Sitzung::Rolle::Zweitkorrektur, true);
+    const Pruefling datei = sf.alsPruefling();
+
+    // Kollege: anderer Ausschuss, andere Schreibweise, andere IDs
+    PrueferListe kollege;
+    const QString ka = kollege.neuerPruefer(QStringLiteral("Müller, Hans")).id;
+    const QString kb = kollege.neuerPruefer(QStringLiteral("Schmidt, Eva")).id;
+    auto &kx = kollege.neuerAusschuss(QStringLiteral("FISI Kollege"), QStringLiteral("FISI-2020"));
+    kx.mitglieder = {ka, kb};
+    const QString kid = kx.id;
+    Sitzung sk;
+    sk.setzeListe(kollege);
+    sk.lade(datei);
+    CHECK(sk.ausschussId() == QLatin1String(Sitzung::DateiAusschussId));
+    CHECK(sk.dateiAusschussName() == QStringLiteral("FISI Frank"));
+    CHECK_EQ(sk.pruefer().size(), 2);
+    CHECK(sk.pruefer()[0].k1 && sk.pruefer()[0].anwesend && sk.pruefer()[1].k2);
+    CHECK(!sk.istGeaendert());
+    // unverändert speichern: Besetzung bleibt
+    CHECK_EQ(sk.alsPruefling().pruefer.size(), 2);
+    CHECK(sk.alsPruefling().ausschussName == QStringLiteral("FISI Frank"));
+
+    // Wechsel auf eigenen Ausschuss verwirft Rollen → wird gemeldet
+    CHECK(sk.verwirftDateiRollen(kid));
+    CHECK(!sk.verwirftDateiRollen(QLatin1String(Sitzung::DateiAusschussId)));
+    sk.waehleAusschuss(kid);
+    CHECK(sk.ausschussId() == kid);
+    CHECK(!sk.pruefer()[0].k1 && !sk.pruefer()[1].k2);
+    CHECK(!sk.verwirftDateiRollen(QLatin1String(Sitzung::DateiAusschussId)));
+    // zurück: Prüfer und Rollen aus der Datei sind wieder da
+    sk.waehleAusschuss(QLatin1String(Sitzung::DateiAusschussId));
+    CHECK_EQ(sk.pruefer().size(), 2);
+    CHECK(sk.pruefer()[0].name == QStringLiteral("Hans Müller"));
+    CHECK(sk.pruefer()[0].k1 && sk.pruefer()[0].anwesend && sk.pruefer()[1].k2);
+    CHECK_EQ(sk.alsPruefling().pruefer.size(), 2);
+    // Rollen im Datei-Ausschuss ändern, hin und zurück: Änderung bleibt
+    sk.setzeRolle(1, Sitzung::Rolle::Anwesend, true);
+    sk.waehleAusschuss(kid);
+    sk.waehleAusschuss(QLatin1String(Sitzung::DateiAusschussId));
+    CHECK(sk.pruefer()[1].anwesend);
+    // Fachrichtungswechsel und zurück: ebenfalls wiederherstellbar
+    sk.setzeRegelwerk(QStringLiteral("FIAE-2020"));
+    sk.setzeRegelwerk(QStringLiteral("FISI-2020"));
+    sk.waehleAusschuss(QLatin1String(Sitzung::DateiAusschussId));
+    CHECK(sk.pruefer()[0].k1 && sk.pruefer()[1].k2);
+
+    // Datei des Kollegen ohne Rollen: kein Verlust, keine Rückfrage nötig
+    Pruefling ohneRollen = datei;
+    for (PrueferEintrag &e : ohneRollen.pruefer)
+        e.k1 = e.k2 = e.anwesend = false;
+    sk.lade(ohneRollen);
+    CHECK(!sk.verwirftDateiRollen(kid));
+
+    // Eigene Datei, deren Prüfer im Zielausschuss stehen: keine Rückfrage
+    sf.lade(datei);
+    CHECK(sf.ausschussId() == fx.id);
+    CHECK(!sf.verwirftDateiRollen(fx.id));
+
+    // Nach einer fremden Datei eine eigene öffnen: kein Rest des Datei-Ausschusses
+    sk.lade(datei);
+    Pruefling eigene = sk.alsPruefling();
+    eigene.ausschussId = kid;
+    eigene.ausschussName = QStringLiteral("FISI Kollege");
+    eigene.pruefer = {{ka, QStringLiteral("Müller, Hans"), false, true, true}};
+    sk.lade(eigene);
+    CHECK(sk.ausschussId() == kid);
+    CHECK(sk.dateiAusschussName().isEmpty());
+    CHECK(sk.pruefer()[0].k2);
+    for (const auto &a : sk.ausschussAuswahl())
+        CHECK(a.first != QLatin1String(Sitzung::DateiAusschussId));
+}
+
+// Prüflingsdatei mit doppelten/leeren Prüfereinträgen, Prüferliste mit doppelter Ausschuss-ID
+static void testRobustesLaden()
+{
+    QJsonObject root = Pruefling().toJson(QStringLiteral("test"));
+    root["regelwerk"] = QStringLiteral("FISI-2020");
+    QJsonArray pa;
+    auto eintrag = [](const QString &id, const QString &name, bool k1, bool k2, bool an) {
+        QJsonObject o;
+        o["id"] = id;
+        o["name"] = name;
+        o["erstkorrektur"] = k1;
+        o["zweitkorrektur"] = k2;
+        o["anwesend"] = an;
+        return o;
+    };
+    pa.append(eintrag(QStringLiteral("x"), QStringLiteral("Anna"), true, false, false));
+    pa.append(eintrag(QStringLiteral("x"), QStringLiteral("Anna"), false, false, true));
+    pa.append(eintrag(QString(), QString(), true, false, false));
+    pa.append(QJsonValue(42));
+    pa.append(eintrag(QString(), QStringLiteral("Ohne ID"), false, true, false));
+    root["pruefer"] = pa;
+    Pruefling p;
+    QString fehler;
+    CHECK(Pruefling::fromJson(root, p, &fehler));
+    CHECK_EQ(p.pruefer.size(), 2);
+    CHECK(p.pruefer[0].k1 && p.pruefer[0].anwesend);
+    CHECK(p.pruefer[1].name == QStringLiteral("Ohne ID") && p.pruefer[1].k2);
+
+    PrueferListe l;
+    l.neuerAusschuss(QStringLiteral("A"), QStringLiteral("FISI-2020"));
+    QJsonObject lj = l.toJson();
+    QJsonArray aa = lj.value("ausschuesse").toArray();
+    aa.append(aa.first());
+    lj["ausschuesse"] = aa;
+    PrueferListe ziel;
+    CHECK(!PrueferListe::fromJson(lj, ziel, &fehler));
+    CHECK(fehler.contains(QStringLiteral("doppelt")));
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -557,5 +682,7 @@ int main(int argc, char **argv)
     testWiederholung(tmp.path());
     testMepGeplant(tmp.path());
     testSitzung();
+    testAustausch();
+    testRobustesLaden();
     TEST_ENDE();
 }

@@ -48,6 +48,9 @@ public:
     QList<QPair<QString, QString>> ausschussAuswahl() const;   // (id, Anzeige)
     QString ausschussId() const { return m_ausschussId; }
     QString dateiAusschussName() const { return m_dateiAusschussName; }
+    // true, wenn ein Wechsel zu Ausschuss id Rollen aus der Datei nicht übernehmen kann
+    // (aktuell Datei-Ausschuss, beteiligte Prüfer im Zielausschuss nicht vorhanden)
+    bool verwirftDateiRollen(const QString &id) const;
     const QList<PrueferEintrag> &pruefer() const { return m_p.pruefer; }
     BesetzungsBefund besetzung() const { return pruefeBesetzung(m_p.pruefer); }
 
@@ -97,6 +100,7 @@ private:
     PrueferListe m_liste;
     QString m_ausschussId;
     QString m_dateiAusschussName;
+    QList<PrueferEintrag> m_dateiPruefer;   // Prüfer/Rollen des Datei-Ausschusses (für den Rückweg)
     Pruefungsuhr *m_uhr = nullptr;
     bool m_geaendert = false;
 };

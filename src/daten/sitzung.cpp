@@ -183,8 +183,14 @@ void Sitzung::setzeUebernommen(Bereich b, bool an)
 
 void Sitzung::baueEintraege(const QString &id)
 {
+    const bool warDatei = m_ausschussId == QLatin1String(DateiAusschussId);
+    const bool wirdDatei = id == QLatin1String(DateiAusschussId);
+    if (warDatei && !wirdDatei)
+        m_dateiPruefer = m_p.pruefer;   // Rollen aus der Datei für den Rückweg sichern
     m_ausschussId = id;
-    if (id != QLatin1String(DateiAusschussId)) {
+    if (wirdDatei) {
+        m_p.pruefer = m_dateiPruefer;
+    } else {
         QList<PrueferEintrag> neu;
         if (const Ausschuss *a = m_liste.findeAusschuss(id)) {
             for (const QString &pid : a->mitglieder) {
@@ -206,6 +212,17 @@ void Sitzung::baueEintraege(const QString &id)
         m_p.pruefer = neu;
     }
     emit ausschussGeaendert();
+}
+
+bool Sitzung::verwirftDateiRollen(const QString &id) const
+{
+    if (m_ausschussId != QLatin1String(DateiAusschussId) || id == m_ausschussId)
+        return false;
+    const Ausschuss *a = m_liste.findeAusschuss(id);
+    for (const PrueferEintrag &e : m_p.pruefer)
+        if ((e.k1 || e.k2 || e.anwesend) && !(a && a->mitglieder.contains(e.id)))
+            return true;
+    return false;
 }
 
 void Sitzung::waehleAusschuss(const QString &id)
@@ -271,6 +288,7 @@ void Sitzung::neu(bool auchAnwesenheit)
         m_dateiAusschussName.clear();
         const auto auswahl = ausschussAuswahl();
         baueEintraege(auswahl.isEmpty() ? QString() : auswahl.first().first);
+        m_dateiPruefer.clear();
     } else {
         emit ausschussGeaendert();
     }
@@ -298,6 +316,9 @@ void Sitzung::lade(const Pruefling &p)
         // neuen Prüfling den Ausschuss aus der Prüferliste nehmen – den bisherigen, wenn er
         // zur Fachrichtung passt, sonst den ersten. Kein leerer Pseudo-Ausschuss.
         m_dateiAusschussName.clear();
+        if (m_ausschussId == QLatin1String(DateiAusschussId))
+            m_ausschussId.clear();   // kein Datei-Ausschuss mehr: nichts sichern
+        m_dateiPruefer.clear();
         const auto auswahl = ausschussAuswahl();
         QString id = auswahl.isEmpty() ? QString() : auswahl.first().first;
         for (const auto &x : auswahl)
@@ -306,6 +327,8 @@ void Sitzung::lade(const Pruefling &p)
         baueEintraege(id);
     } else if (a && a->regelwerk == p.regelwerk) {
         m_dateiAusschussName.clear();
+        m_ausschussId.clear();   // vorherigen Datei-Ausschuss nicht sichern
+        m_dateiPruefer.clear();
         baueEintraege(a->id);   // aktuelle Mitglieder mit den Rollen aus der Datei
         // Prüfer aus der Datei, die nicht mehr im Ausschuss sind, trotzdem zeigen
         for (const PrueferEintrag &e : p.pruefer) {
@@ -322,6 +345,8 @@ void Sitzung::lade(const Pruefling &p)
     } else {
         m_dateiAusschussName = p.ausschussName.isEmpty() ? tr("unbekannter Ausschuss") : p.ausschussName;
         m_p.pruefer = p.pruefer;
+        m_dateiPruefer = p.pruefer;
+        m_ausschussId.clear();
         baueEintraege(QLatin1String(DateiAusschussId));
     }
     emit geaendert();

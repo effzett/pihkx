@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 # Versionsnummer: hier pflegen. Der Release-Build setzt sie aus dem Git-Tag
 # (cmake -DPIHKX_VERSION=x.y.z).
-set(PIHKX_VERSION "1.4.2" CACHE STRING "Versionsnummer von PIHKX")
+set(PIHKX_VERSION "1.5.0" CACHE STRING "Versionsnummer von PIHKX")
 
 project(PIHKX VERSION ${PIHKX_VERSION} LANGUAGES CXX)
 
