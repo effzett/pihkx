@@ -165,6 +165,8 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
     neu.ausschussName = a.value("name").toString();
 
     for (const QJsonValue &v : root.value("pruefer").toArray()) {
+        if (!v.isObject())
+            continue;
         const QJsonObject o = v.toObject();
         PrueferEintrag e;
         e.id = o.value("id").toString();
@@ -172,7 +174,19 @@ bool Pruefling::fromJson(const QJsonObject &root, Pruefling &ziel, QString *fehl
         e.k1 = o.value("erstkorrektur").toBool();
         e.k2 = o.value("zweitkorrektur").toBool();
         e.anwesend = o.value("anwesend").toBool();
-        neu.pruefer.append(e);
+        if (e.id.isEmpty() && e.name.trimmed().isEmpty())
+            continue;   // leerer Eintrag
+        // gleiche ID mehrfach (z. B. von Hand bearbeitet): eine Zeile, Rollen vereinigen
+        bool doppelt = false;
+        for (PrueferEintrag &x : neu.pruefer)
+            if (!e.id.isEmpty() && x.id == e.id) {
+                x.k1 = x.k1 || e.k1;
+                x.k2 = x.k2 || e.k2;
+                x.anwesend = x.anwesend || e.anwesend;
+                doppelt = true;
+            }
+        if (!doppelt)
+            neu.pruefer.append(e);
     }
     neu.pruefungszeitSekunden = root.value("pruefungszeitSekunden").toInt();
     const QJsonValue wv = root.value("wiederholung");

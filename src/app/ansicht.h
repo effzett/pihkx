@@ -78,6 +78,9 @@ QTableWidget *neueSimulationstabelle(QWidget *parent);
 QTableWidget *neuePrueferTabelle(QWidget *parent);
 // Zeilen mit Ankreuzfeldern neu aufbauen; Häkchen ändern die Rollen in der Sitzung
 void baueRollen(QTableWidget *tabelle, pihkx::Sitzung *sitzung);
+// Ausschuss wählen; verwirft der Wechsel Rollen aus der Datei, vorher nachfragen.
+// false = abgebrochen (Auswahlfeld dann mit baueAusschuss() zurücksetzen)
+bool waehleAusschuss(QWidget *eltern, pihkx::Sitzung *sitzung, const QString &id);
 // Häkchen an die Sitzung angleichen, ohne die Tabelle neu aufzubauen
 void setzeRollen(QTableWidget *tabelle, const QList<pihkx::PrueferEintrag> &pruefer);
 

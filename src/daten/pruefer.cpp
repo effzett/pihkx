@@ -134,6 +134,10 @@ bool PrueferListe::fromJson(const QJsonObject &root, PrueferListe &ziel, QString
             setze(fehler, tr("Ausschuss ohne ID in der Prüferliste (%1).").arg(a.name));
             return false;
         }
+        if (neu.findeAusschuss(a.id)) {
+            setze(fehler, tr("Ausschuss-ID doppelt in der Prüferliste (%1).").arg(a.name));
+            return false;
+        }
         for (const QJsonValue &m : o.value("mitglieder").toArray()) {
             const QString id = m.toString();
             // unbekannte oder doppelte Verweise still überspringen

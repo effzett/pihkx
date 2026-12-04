@@ -359,7 +359,10 @@ BogenAnsicht::BogenAnsicht(Sitzung *sitzung, QWidget *parent) : Ansicht(sitzung,
             m_sitzung->setzeRegelwerk(m_regelwerk->currentData().toString());
     });
     connect(m_ausschuss, &QComboBox::activated, this,
-            [this] { m_sitzung->waehleAusschuss(m_ausschuss->currentData().toString()); });
+            [this] {
+                if (!ansicht::waehleAusschuss(this, m_sitzung, m_ausschuss->currentData().toString()))
+                    baueAusschuss();
+            });
     connect(m_wiederholung, &QCheckBox::toggled, m_sitzung, &Sitzung::setzeWiederholung);
     connect(m_simPraes, &QTableWidget::cellClicked, this, [this](int row, int) {
         if (auto *it = m_simPraes->item(row, 0))

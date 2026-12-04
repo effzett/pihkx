@@ -275,7 +275,10 @@ StandardAnsicht::StandardAnsicht(Sitzung *sitzung, QWidget *parent) : Ansicht(si
             m_sitzung->setzeMepPunkte(punkte);
     });
     connect(m_ausschuss, &QComboBox::activated, this,
-            [this] { m_sitzung->waehleAusschuss(m_ausschuss->currentData().toString()); });
+            [this] {
+                if (!ansicht::waehleAusschuss(this, m_sitzung, m_ausschuss->currentData().toString()))
+                    baueAusschuss();
+            });
     connect(verwalten, &QPushButton::clicked, this, &Ansicht::prueferVerwaltenGewuenscht);
 
     // ---------------- Sitzung → Anzeige ----------------

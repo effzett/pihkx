@@ -7,13 +7,26 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
-## [1.4.2] – unveröffentlicht
+## [1.5.0] – unveröffentlicht
+
+Austausch von Prüflingsdateien zwischen Prüfern mit eigenen Prüferlisten abgesichert.
+
+### Neu
+- Rückfrage, bevor ein Wechsel vom Ausschuss aus der Datei auf einen eigenen Ausschuss Rollen
+  verwirft (die beteiligten Prüfer stehen dort nicht – z. B. andere Kennungen beim Kollegen).
 
 ### Behoben
+- Nach dem Wechsel auf einen eigenen Ausschuss und zurück auf „… (nur in der Datei)“ erschienen
+  die Prüfer des eigenen Ausschusses ohne Rollen; beim Speichern ging die Besetzung aus der Datei
+  verloren. Prüfer und Rollen aus der Datei werden jetzt wiederhergestellt (auch nach einem
+  Fachrichtungswechsel).
 - Eine Prüflingsdatei ohne Ausschuss und ohne Prüfer (z. B. erzeugte Testdaten) zeigte den
   Pseudo-Ausschuss „unbekannter Ausschuss (nur in der Datei)“ mit leerer Prüfertabelle; Rollen
   ließen sich nicht vergeben. Jetzt wird wie bei einem neuen Prüfling der Ausschuss aus der
   Prüferliste genommen (der bisherige, wenn er zur Fachrichtung passt, sonst der erste).
+- Prüflingsdatei: doppelt eingetragene Prüfer werden zu einer Zeile zusammengefasst (Rollen
+  vereinigt), leere Einträge übersprungen.
+- Prüferliste: doppelte Ausschuss-IDs werden beim Laden gemeldet statt still überdeckt.
 
 ## [1.4.1] – 2026-12-04
 

@@ -746,7 +746,10 @@ NotenskalaAnsicht::NotenskalaAnsicht(Sitzung *sitzung, QWidget *parent) : Ansich
             m_sitzung->setzeRegelwerk(m_regelwerk->currentData().toString());
     });
     connect(m_ausschuss, &QComboBox::activated, this,
-            [this] { m_sitzung->waehleAusschuss(m_ausschuss->currentData().toString()); });
+            [this] {
+                if (!ansicht::waehleAusschuss(this, m_sitzung, m_ausschuss->currentData().toString()))
+                    baueAusschuss();
+            });
     connect(m_wiederholung, &QCheckBox::toggled, m_sitzung, &Sitzung::setzeWiederholung);
     const struct {
         QCheckBox *c;

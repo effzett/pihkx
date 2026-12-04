@@ -635,8 +635,16 @@ Prüfern stehen nur die beteiligten mit ID, Name und Rolle in der Datei, keine K
 \item Punkte sind ganze Zahlen von 0 bis 100; das Datum steht im Format JJJJ--MM--TT.
 \item \texttt{mep} ist \texttt{null} oder nennt den Bereich (\texttt{schrift1} = T22,
       \texttt{schrift2} = T23, \texttt{wiso} = T24).
-\item Ist der Ausschuss beim Öffnen nicht (mehr) in der Prüferliste, zeigt \pihkx Prüfer und Rollen
-      aus der Datei und weist darauf hin.
+\item Ist der Ausschuss beim Öffnen nicht (mehr) in der Prüferliste -- etwa bei einer Datei von
+      einem anderen Prüfer, dessen Prüferliste eigene Kennungen hat --, zeigt \pihkx Prüfer und
+      Rollen aus der Datei unter \glqq\emph{Name} (nur in der Datei)\grqq{} und weist darauf hin.
+      Die Datei lässt sich so unverändert ansehen, drucken und speichern.
+\item Wer stattdessen einen eigenen Ausschuss wählt, wird gefragt, wenn Rollen aus der Datei dort
+      nicht übertragen werden können. Die Auswahl \glqq\ldots{} (nur in der Datei)\grqq{} bleibt
+      erhalten und stellt Prüfer und Rollen aus der Datei jederzeit wieder her; gespeichert wird die
+      gerade gewählte Besetzung.
+\item Enthält die Datei weder Ausschuss noch Prüfer, wird der Ausschuss aus der eigenen
+      Prüferliste genommen.
 \item Bei einer Wiederholungsprüfung kommt (ab 1.1) das Objekt \texttt{wiederholung} mit der
       Liste \texttt{uebernommen} der übernommenen Bereiche hinzu (\texttt{teil1},
       \texttt{projekt}, \texttt{schrift1}, \texttt{schrift2}, \texttt{wiso}).
@@ -921,7 +929,7 @@ die Bewertung durch den Prüfungsausschuss.
 \hline
 Datum & Änderung & Version\\
 \hline
-in Arbeit & Prüfling ohne Ausschuss öffnet mit dem Ausschuss aus der Prüferliste & 1.4.2\\
+in Arbeit & Austausch von Prüflingsdateien zwischen Prüfern abgesichert & 1.5.0\\
 \hline
 04.12.2026 & Absturz beim Klick in die MEP-Simulation behoben & 1.4.1\\
 \hline
