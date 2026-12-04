@@ -517,6 +517,24 @@ static void testSitzung()
           || s.alsPruefling().ausschussName == QStringLiteral("FIAE 1"));
     CHECK(signale > 0);
 
+    // Laden einer Datei ohne Ausschuss und ohne Prüfer: Ausschuss aus der Prüferliste
+    {
+        Pruefling leer;
+        leer.regelwerk = QStringLiteral("FISI-2020");
+        leer.punkte = e;
+        s.lade(leer);   // vorher Datei-Ausschuss bzw. FIAE → erster FISI-Ausschuss
+        CHECK(s.dateiAusschussName().isEmpty());
+        CHECK(s.ausschussId() == x1);
+        CHECK_EQ(s.pruefer().size(), 2);
+        CHECK(!s.pruefer()[0].k1 && !s.pruefer()[0].anwesend);
+        CHECK(!s.istGeaendert());
+        s.waehleAusschuss(y1);
+        s.setzeGeaendert(false);
+        s.lade(leer);   // bisheriger Ausschuss passt zur Fachrichtung → bleibt
+        CHECK(s.ausschussId() == y1);
+        CHECK(s.dateiAusschussName().isEmpty());
+    }
+
     // Uhr: Start/Stopp markiert geändert, Laden nicht
     s.setzeGeaendert(false);
     s.uhr()->setzeSekunden(30);

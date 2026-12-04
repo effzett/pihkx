@@ -7,6 +7,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 `PIHKX_VERSION` in `CMakeLists.txt`, `\vnr` in `docs/handbuch/version.tex` und die oberste
 Versionsüberschrift hier. Ein Release entsteht nur über ein Tag `x.y.z` auf `master`.
 
+## [1.4.2] – unveröffentlicht
+
+### Behoben
+- Eine Prüflingsdatei ohne Ausschuss und ohne Prüfer (z. B. erzeugte Testdaten) zeigte den
+  Pseudo-Ausschuss „unbekannter Ausschuss (nur in der Datei)“ mit leerer Prüfertabelle; Rollen
+  ließen sich nicht vergeben. Jetzt wird wie bei einem neuen Prüfling der Ausschuss aus der
+  Prüferliste genommen (der bisherige, wenn er zur Fachrichtung passt, sonst der erste).
+
 ## [1.4.1] – 2026-12-04
 
 ### Behoben

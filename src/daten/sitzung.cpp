@@ -292,7 +292,19 @@ void Sitzung::lade(const Pruefling &p)
 
     // Ausschuss: aus der Prüferliste, sonst so wie in der Datei
     const Ausschuss *a = m_liste.findeAusschuss(p.ausschussId);
-    if (a && a->regelwerk == p.regelwerk) {
+    const bool ohneAusschuss = p.ausschussId.isEmpty() && p.ausschussName.isEmpty() && p.pruefer.isEmpty();
+    if (ohneAusschuss) {
+        // Datei ohne Ausschuss und ohne Prüfer (z. B. erzeugte Testdaten): wie bei einem
+        // neuen Prüfling den Ausschuss aus der Prüferliste nehmen – den bisherigen, wenn er
+        // zur Fachrichtung passt, sonst den ersten. Kein leerer Pseudo-Ausschuss.
+        m_dateiAusschussName.clear();
+        const auto auswahl = ausschussAuswahl();
+        QString id = auswahl.isEmpty() ? QString() : auswahl.first().first;
+        for (const auto &x : auswahl)
+            if (!m_ausschussId.isEmpty() && x.first == m_ausschussId)
+                id = m_ausschussId;
+        baueEintraege(id);
+    } else if (a && a->regelwerk == p.regelwerk) {
         m_dateiAusschussName.clear();
         baueEintraege(a->id);   // aktuelle Mitglieder mit den Rollen aus der Datei
         // Prüfer aus der Datei, die nicht mehr im Ausschuss sind, trotzdem zeigen
